@@ -1,0 +1,4 @@
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/\.well-known/
+RewriteCond %{HTTP_HOST} ^www\.aurum\.virtualproperty\.my$ [NC]
+RewriteRule ^(.*)$ https://aurum.virtualproperty.my/$1 [R=301,L]
