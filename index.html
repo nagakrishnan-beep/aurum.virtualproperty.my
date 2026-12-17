@@ -1,7 +1,7 @@
 <!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Aurum Hills | Residensi Bukit Emas</title>
 <style>*{box-sizing:border-box}body{margin:0;color:#163831;background:#edece2;font:14px Arial;overflow:hidden}canvas{display:block;touch-action:none;cursor:grab}header,aside,footer,nav{position:absolute;z-index:1}header{top:5%;left:4%;pointer-events:none}small{letter-spacing:2px;font:bold 10px Arial}h1{font:normal clamp(29px,4vw,54px) Georgia;margin:5px 0;letter-spacing:-.04em}aside{right:4%;top:5%}button{background:#fffffff2;border:none;border-radius:32px;padding:12px 16px;color:inherit;font:bold 13px Arial;cursor:pointer}button:hover,.on{background:#153e34;color:white}footer{bottom:3%;left:4%;right:4%}nav{bottom:13%;left:4%;right:3%;display:flex;flex-wrap:wrap;gap:5px}#note,span{background:#fffef5ee;border-radius:7px;padding:7px 10px;font-size:12px;display:inline-block}span{position:absolute;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;background:#163831;color:white;z-index:1}#error{position:absolute;top:45%;left:8%;right:8%}@media(max-width:650px){button{padding:9px;font-size:11px}aside{top:12%}footer{bottom:2%}nav{bottom:14%}header{top:3%}small{font-size:9px}}@media(min-width:651px) and (max-width:990px){nav button{padding:10px 9px;font-size:11px}}@media(max-height:480px){nav{bottom:20%;gap:3px}nav button{padding:6px;font-size:10px}aside{top:4%}footer{bottom:1%}}</style>
 <header><small>LOT 593 &nbsp; / &nbsp; RESIDENSI BUKIT EMAS</small><h1>Aurum Hills</h1></header>
-<aside><button title="Zoom out">−</button> <button title="Zoom in">+</button> <button>Orbit</button><button id="light">Dusk</button></aside>
+<aside><button title="Zoom out">−</button> <button title="Zoom in">+</button> <button>Orbit</button><select id="light" aria-label="Time of day"><option>Sunrise</option><option selected>Day</option><option>Dusk</option><option>Night</option></select></aside>
 <nav><button class=on>Estate</button><button>North park</button><button>Play area</button><button>East path</button><button>Family walk</button><button>Pickleball</button><button>Basketball</button><button>Joggers</button></nav>
 <footer><div id=note>Drag to rotate · Pinch or scroll to zoom · Illustrative terrain</div></footer><div id=error>Loading 3D model… If it stays here, open the file in Chrome with WebGL enabled.</div>
 <script>const T=(()=>{/*The MIT License
@@ -39,8 +39,14 @@ const root=new T.Group();root.position.set(-515,0,-279);scene.add(root);
 let seed=593;const rand=()=> (seed=seed*16807%2147483647)/2147483647,cube=new T.BoxGeometry(),ball=new T.IcosahedronGeometry(1,1),disc=new T.CylinderGeometry(.5,.5,1,40),groups={},o=new T.Object3D();
 const hill=(x,z)=>Math.max(0,Math.min(1,(x-688)/27))*Math.max(0,Math.min(1,(z-242)/18,(306-z)/34))*3;
 const rise=x=>.032*(x-515),slope=new T.Matrix4().set(1,0,0,0,.032,1,0,-16.48,0,0,1,0,0,0,0,1);
-let pad=null;
-function box(x,z,w,d,h,c,y=0,a=0,g=cube){o.position.set(x,y+h/2,z);o.rotation.set(0,-a,0);o.scale.set(w,h,d);o.updateMatrix();if(pad===null)o.matrix.premultiply(slope);else o.matrix.elements[13]+=rise(pad);(groups[c+g.id]??={g,c,m:[]}).m.push(o.matrix.clone())}
+let pad=null,garden=false;
+function box(x,z,w,d,h,c,y=0,a=0,g=cube){
+if(garden){
+ const dx=x-405,dz=z-150;
+ x=405+dx*Math.cos(.26)-dz*Math.sin(.26);
+ z=150+dx*Math.sin(.26)+dz*Math.cos(.26);a+=.26
+}
+o.position.set(x,y+h/2,z);o.rotation.set(0,-a,0);o.scale.set(w,h,d);o.updateMatrix();if(pad===null)o.matrix.premultiply(slope);else o.matrix.elements[13]+=rise(pad);(groups[c+g.id]??={g,c,m:[]}).m.push(o.matrix.clone())}
 function line(p,w,c,y=.1,h=.1){p.forEach(([x,z],i)=>{if(!i)return;let [u,v]=p[i-1];box((x+u)/2,(z+v)/2,Math.hypot(x-u,z-v)+w*.11,w,h,c,y,Math.atan2(z-v,x-u))})}
 function patch(p,c,y){let s=new T.Shape(p.map(([x,z])=>new T.Vector2(x,-z))),m=new T.Mesh(new T.ShapeGeometry(s),new T.MeshStandardMaterial({color:c,side:T.DoubleSide}));m.material.map=surface('grass',.14);m.material.color.set('#c6cb9c');m.rotation.x=-Math.PI/2;m.position.y=y;m.updateMatrix();m.matrix.premultiply(slope);m.matrixAutoUpdate=false;m.receiveShadow=true;root.add(m)}
 const maps={},plantings=[];
@@ -53,7 +59,7 @@ function finish(c){
  return new T.MeshStandardMaterial(spec?{map:surface(spec[0],spec[1]),color:spec[2],roughness:.84}:{color:c,roughness:.78})
 }
 async function nativeMesh(key){
- let raw=new Float32Array(await (await fetch(key+'.bin')).arrayBuffer()),pos=[],colors=[],uv=[],leaves=key==='16022462',trunk=key==='15475654';
+ let raw=new Float32Array(await fetch(key+'.bin').then(res=>{if(!res.ok)throw Error(key);return res.arrayBuffer()})),pos=[],colors=[],uv=[],leaves=key==='16022462',trunk=key==='15475654';
  for(let i=0;i<raw.length;i+=4){
  let [x,y,z,m]=raw.subarray(i,i+4);pos.push(x,y,z);
  let tint=leaves?(Math.floor(i/12)%3===0?0xfff8c8:0xecffa8):trunk?0x856544:m?0x6c7776:0xe6dfcf;
@@ -105,6 +111,17 @@ patch([[545,176],[740,231],[729,313],[724,391],[701,384],[719,317],[722,272],[70
 const xy=(u,v)=>[538+u*.16,175+v*.16];
 const north=[[151,204],[161,163],[140,131],[146,100],[178,81],[209,95],[239,165],[291,181],[340,139],[389,157],[384,212],[403,258],[446,275],[485,263],[538,211],[581,203],[671,226],[696,255],[696,311],[724,341],[776,350],[812,391],[850,403],[911,405],[955,427],[1000,432]].map(p=>xy(...p));
 const curve=new T.CatmullRomCurve3([...north,[717,257],[724,266],[731,278],[726,306],[728,320],[721,342],[723,354],[718,375],[708,380]].map(([x,z])=>new T.Vector3(x,.65,z)));
+// Project each track end onto its adjacent road and span both lanes.
+const crossings=[north[0],[708,380]].map(([x,z],i)=>{
+ const [[a,b],[c,d]]=i?roads[1].slice(-2):roads[1].slice(1,3);
+ const angle=Math.atan2(d-b,c-a),tx=Math.cos(angle),tz=Math.sin(angle);
+ const offset=(x-a)*tz-(z-b)*tx,side=Math.sign(offset);
+ const point=k=>[x+(side*k-offset)*tz,z-(side*k-offset)*tx];
+ line([[x,z],point(5)],2.85,'#efd094',.2,.35);
+ line([point(-5),point(-7)],2.85,'#efd094',.14,.15);
+ for(let k=-4.5;k<5;k++)box(...point(k),3.3,.54,.035,'#fffdf4',.305,angle);
+ return point(0)
+});
 const pts=curve.getPoints(360).map(v=>[v.x,v.z]);for(let i=1;i<pts.length;i++){
 let [x,z]=pts[i],[u,v]=pts[i-1],h=hill(x,z);
 line([[u,v],[x,z]],2.85,'#efd094',.39+h,.19);
@@ -164,7 +181,7 @@ for(let i=0;i<28;i++){let z=259+i*2.7,x=739-i*.13;box(x,z,4,2.74,4, '#919282',0)
 for(let i=0;i<8;i++){box(698+i,239, .75,3,.22,cream,.39);box(698+i,236,1,1,1,'#456442',.34)}
 box(379,141,26,18,.55,metal,8,.25);
 for(let i=-4;i<=4;i++)box(377+i*2.35,149+i*.6,2,.36,5,'#40555a',.5,.25);
-box(405,150,23,15,.28,'#8fab68',.22);
+garden=true;box(405,150,23,15,.28,'#8fab68',.22);
 for(let j=0;j<4;j++)for(let i=-10;i<=10;i++){
  let x=j<2?405+i:405+(j===2?-11:11),z=j<2?150+(j?7:-7):150+i*.65;
  if(j===1&&i>=-1&&i<=1)continue;
@@ -193,6 +210,8 @@ for(let i=0;i<440;i++){
  if(rand()<.55)for(let j=0;j<5;j++)box(x+.055*Math.sin(j*1.257),z+.055*Math.cos(j*1.257),.052,.069,.064,i>=300?'#d86e94':i%3?'#ffedba':'#dd8666',y+.08,j*1.257,flowers)
 }
 for(let i=0;i<34;i++){let a=i*2.4,b=.45+rand()*1.89;box(411.4+b*Math.sin(a),151+b*Math.cos(a),.12,.18,.14,'#aa9177',.72,a,ball)}
+line([[405,158],[405,165.8]],1.65,'#d6d1bc',.24,.26);
+garden=false;
 for(let i=0;i<4;i++){let x=649+i*1.36;box(x,222,.99,.57,.16,wood,1.55);for(let s of [-1,1])box(x+s*.46,222,.05,.05,2.8,metal,1.55)}
 box(651,222,6,.18,.2,'#e9ab39',4.32);
 for(let s of [-1,1]){box(651+s*3,222,.19,.19,3.6,metal,.8);box(661,220+s*1.3,3.6,.56,.19,'#ffac46',1.52);box(661,220+s*1.3,.45,.48,.68,metal,.85);for(let a of [-1,1])box(661+a*1.48,220+s*1.3,.66,.72,.17,'#338996',1.7)}
@@ -290,8 +309,26 @@ let prevScale=1;
 cv.addEventListener('gesturestart',e=>{e.preventDefault();prevScale=1});
 cv.addEventListener('gesturechange',e=>{e.preventDefault();if(fingers.size<2&&e.scale>0)zoomBy(prevScale/e.scale);prevScale=e.scale},{passive:false});
 
-let dusk=false;
-document.querySelector('#light').onclick=e=>{dusk=!dusk;e.target.textContent=dusk?'Day':'Dusk';sun.color.set(dusk?0xffb166:0xfff3df);sun.intensity=dusk?1.4:2.05;sun.position.set(-250,dusk?150:440,220);scene.children.find(a=>a.isHemisphereLight).intensity=dusk?.62:1.65;document.body.style.background=dusk?'#394d59':'#edece2';document.querySelector('header').style.color=dusk?'#ffefd2':'#163831';root.children.forEach(m=>{if(m.material?.color.getHex()===0xffe0a1||m.material?.color.getHex()===0x40555a)m.material.emissive.set(dusk?0xffae52:0)})}
+const times={
+ Sunrise:[215,112,160,0xffbc83,1.83,0xffecdc,1.26,'#f6ddc2'],
+ Day:[-158,280,205,0xfff3df,2.05,0xfffefa,1.65,'#edece2'],
+ Dusk:[-240,95,105,0xffa35e,1.55,0xffd6cc,.86,'#596879'],
+ Night:[115,170,-185,0x9cbbff,.82,0x8baaff,.54,'#14243d']
+};
+const lightControl=document.querySelector('#light');
+let lighting=times.Day;
+lightControl.onchange=()=>{
+ lighting=times[lightControl.value];
+ const [,,,color,power,sky,fill,bg]=lighting;
+ sun.color.set(color);sun.intensity=power;
+ const hemi=scene.children.find(m=>m.isHemisphereLight);
+ hemi.color.set(sky);hemi.intensity=fill;
+ document.body.style.background=bg;
+ const evening=fill<1;
+ root.children.forEach(({material:m})=>{
+ if(m?.emissive&&[0xffe0a1,0x40555a].includes(m.color.getHex()))m.emissive.set(evening?0xffae52:0)
+ })
+};
 function resize(){r.setSize(innerWidth,innerHeight)}resize();window.onresize=resize;
 const tau=2*Math.PI,pi=Math.PI,clamp=v=>Math.min(1,Math.max(0,v)),mix=(a,b,t)=>a+(b-a)*t;
 function actor(i,color,size=1.2,hat=null){return person(size,color,i%2?'#212c4c':'#344858',hat,['#bc754a','#8f523b','#dfa473','#ac6746'][i%4],0,0,-i-1)}
@@ -363,26 +400,27 @@ const studio=new T.Group();scene.add(studio);studio.visible=false;
 let rev=0;
 function estate(){rev++;if(studio.visible)select(0);root.visible=true;studio.visible=false}
 async function architecture(i){
- const id=++rev;select(1);closeSheet();note.textContent='Loading architectural model…';
- const [g,m]=await nativeMesh(['typeA','typeB','bungalow','hall'][i]);if(id!==rev)return;
+ const id=++rev;closeSheet();note.textContent='Loading architectural model…';
+ let g,m;try{[g,m]=await nativeMesh(['typeA','typeB','bungalow','hall'][i])}catch(e){if(id===rev)note.textContent='Model unavailable · Retry from the menu';return}if(id!==rev)return;
+ select(1);
  studio.clear();let model=new T.Mesh(g,m);model.castShadow=model.receiveShadow=true;studio.add(model);
  let base=new T.Mesh(new T.BoxGeometry(46,.34,45),new T.MeshStandardMaterial({color:0xd8ceba}));base.position.y=-.24;studio.add(base);base.receiveShadow=true;
- studio.visible=true;root.visible=false;target=[515,279,i===3?35:47,i===2?-1.16:-.27,.26];current=target.slice();note.textContent=['Aurelle','Aurora','Auvera','Multipurpose Hall'][i]+' · SketchUp study · Partial geometry and indicative finishes'
+ studio.visible=true;root.visible=false;target=[515,279,i===3?35:47,i===2?-1.16:-.27,.26];current=target.slice();note.textContent=['Type A · Aurelle','Type B · Aurora','Type C · Auvera','Multipurpose Hall'][i]+' · Illustrative 3D model'
 }
 function focusLight(){
  let [x,z,w]=current,dist=Math.max(28,Math.min(335,w*.76)),cam9=sun.shadow.camera;
- let u=x-515,v=z-279;
- sun.target.position.set(u,0,v);sun.position.set(u-158,dusk?95:280,v+205);
+ const step=dist/1024;let u=Math.round((x-515)/step)*step,v=Math.round((z-279)/step)*step;
+ sun.target.position.set(u,0,v);sun.position.set(u+lighting[0],lighting[1],v+lighting[2]);
  Object.assign(cam9,{left:-dist,right:dist,top:dist,bottom:-dist});cam9.updateProjectionMatrix();
 }
 scene.add(sun.target);sun.shadow.normalBias=.025;sun.shadow.bias=-.00004;
 function frame(t){requestAnimationFrame(frame);let dt=Math.min(60,t-last);if(dt<20)return;last=t;
 animatePark(t/1000);family.visible=mode===4;if(mode===4){let f=paused?Number(bar.value)/duration:Math.max(0,Math.min(1,(t-start)/duration));bar.value=f*duration;let distance=f*(lengthPath-3.6);walkers.forEach(w=>w(distance,!paused&&f<1));let center=curve.getPointAt((distance+1.9)/lengthPath);target[0]=center.x;target[1]=center.z;if(f===1){buttons[7].textContent='Replay';note.textContent='End of east path · Indicative alignment'}}
 if(mode===7){target[0]=jog[3].body.position.x;target[1]=jog[3].body.position.z}if(spin)target[3]+=dt*.00017;
-current=current.map((v,i)=>v+(target[i]-v)*(1-Math.exp(-dt/240)));
+current=current.map((v,i)=>Math.abs(target[i]-v)<.0001?target[i]:v+(target[i]-v)*(1-Math.exp(-dt/240)));
 let [x,z,size,a,b]=current,aspect=innerWidth/innerHeight,s=size*Math.max(1,aspect*.85)/2;
 Object.assign(cam,{left:-s,right:s,top:s/aspect,bottom:-s/aspect});cam.updateProjectionMatrix();cam.position.set(x-515+800*Math.sin(a)*Math.cos(b),rise(x)+800*Math.sin(b),z-279+800*Math.cos(a)*Math.cos(b));cam.lookAt(x-515,rise(x)+hill(x,z)+(mode===4||mode===7?1.7:mode>=5?2:0),z-279);focusLight();r.render(scene,cam);
-let taken=[];[[627,222],[610,207],[657,222],[678,227],[723,343]].forEach(([u,v],i)=>{let p=new T.Vector3(u-515,10+rise(u),v-279).project(cam),l=(1+p.x)*innerWidth/2,h=(1-p.y)*innerHeight/2;let ok=root.visible&&[[0],[1,2,3],[],[4],[],[],[],[]][mode].includes(i)&&l>50&&l<innerWidth-50&&h>105&&h<innerHeight-110&&!taken.some(q=>Math.abs(l-q)<108);tags[i].style.display=ok?'block':'none';if(ok){taken.push(l);tags[i].style.left=l+'px';tags[i].style.top=h+'px'}});document.querySelector('#error').hidden=true}
+let taken=[];[[627,222],[610,207],[657,222],[678,227],[723,343]].forEach(([u,v],i)=>{let p=new T.Vector3(u-515,10+rise(u),v-279).project(cam),l=(1+p.x)*innerWidth/2,h=(1-p.y)*innerHeight/2;let ok=root.visible&&[[0],[1,2,3],[],[4],[],[],[],[]][mode].includes(i)&&l>50&&l<innerWidth-50&&h>105&&h<innerHeight-110&&!taken.some(q=>Math.abs(l-q)<108);tags[i].style.opacity=ok?1:0;if(ok){taken.push(l);tags[i].style.left=l+'px';tags[i].style.top=h+'px'}});document.querySelector('#error').hidden=true}
 requestAnimationFrame(frame)
 </script><style>
 nav{display:none}aside{top:15px;right:14px;display:grid;gap:5px}aside button{min-height:41px}
@@ -413,15 +451,15 @@ function view(id,caption='Artist’s impression'){
  gallery.firstElementChild.innerHTML=`<img src="${id}.jpg" alt="${caption}"><p>${caption} · <a target="_blank" href="${id}.jpg">Full size</a></p>`;gallery.showModal()
 }
 function hero(id,label='Artist’s impression'){return `<button class="hero" onclick="view('${id}','${label}')"><img src="${id}.jpg" alt="${label}"><div>${label} &nbsp; ↗</div></button>`}
-function fly(name,x,z,w){select(1);target=[x,z,w,-.18,.66];note.textContent=name+' · Illustrative model';closeSheet()}
-function locate(i){let [n,x,z,w]=spots[i];fly(n,x,z,w);if(i===1){target[3]=.25;target[4]=.73;target[2]=39}if(i>=9&&i<=11){target[4]=i===11?.37:.77;target[3]=-.13}}
+function fly(name,x,z,w){estate();select(1);target=[x,z,w,-.18,.66];note.textContent=name+' · Illustrative model';closeSheet()}
+function locate(i){let [n,x,z,w]=spots[i];fly(n,x,z,w);if(i===1){target[3]=-.26;target[4]=.95;target[2]=innerWidth>700?42:34}if(i>=9&&i<=11){target[4]=i===11?.37:.77;target[3]=-.13}}
 function spot(i){let [n,x,z,w,id]=spots[i],zen=i===1;
 let text=['Near the entrance and garden.','A winding garden walk connects a shaded pergola, open lawn and circular stone garden.','A textured footpath beside the garden.','Estate overview showing the park along the residential edge.','A planted seating circle along the park walk.','An open-air court on the northern park walk.','Outdoor exercise equipment along the landscaped path.','A shared play area beside the basketball court.','The court sits below the hillside lounge.','An open timber terrace above the sheltered lounge.','The hillside recreation area overlooks the basketball court.','A shaded seating area beneath the curved wellness deck.','The trail follows the eastern hillside. Levels are indicative.'][i];
-sheet(n,(id!==undefined?hero(id,zen?'Zen Wellness Garden':'Artist’s impression'):'')+'<p>'+text+'</p>'+button('Locate on 3D plan','locate('+i+')','primary')+(i===0?button('View SketchUp study','architecture(3)','row'):''),()=>menu(1))}
+sheet(n,(id!==undefined?hero(id,zen?'Zen Wellness Garden':'Artist’s impression'):'')+'<p>'+text+'</p>'+button('Locate on 3D plan','locate('+i+')','primary')+(i===0?button('View 3D model','architecture(3)','row'):''),()=>menu(1))}
 function home(i){let key='ABC'[i],name=['Aurelle','Aurora','Auvera'][i],img=[4,6,1][i];
- sheet(name+' · Type '+key,hero(img)+'<p>'+homes[key].length+(i===2?' bungalow':' semi-detached homes')+'</p>'+button('View floor plans',"view('b-"+(13+i)+"','Floor plans')",'primary')+button('View SketchUp study','architecture('+i+')','row')+button('Locate example on plan',"fly('"+name+"',...homes['"+key+"'][0],48)",'row')+(i===1?button('Living & dining','view(16)','row')+button('Family corner','view(5)','row'):'')+button('360° tour · Coming soon','menu(3)','row'),()=>menu(2))}
-function menu(i){estate();highlight(i);
-if(i===0)sheet('Explore Aurum Hills',hero(8)+button('View estate in 3D','select(0);closeSheet()','primary')+button('Family walk','select(4);closeSheet()','row')+button('Follow a jogger','select(7);closeSheet()','row')+button('Switch daylight / dusk',"document.querySelector('#light').click()",'row')+'<p>Homes, facilities and terrain are illustrative.</p>');
+ sheet(name+' · Type '+key,hero(img)+'<p>'+homes[key].length+(i===2?' bungalow':' semi-detached homes')+'</p>'+button('View floor plans',"view('b-"+(13+i)+"','Floor plans')",'primary')+button('View 3D model','architecture('+i+')','row')+button('Locate example on plan',"fly('"+name+"',...homes['"+key+"'][0],48)",'row')+(i===1?button('Living & dining','view(16)','row')+button('Family corner','view(5)','row'):'')+button('360° tour · Coming soon','menu(3)','row'),()=>menu(2))}
+function menu(i){rev++;highlight(i);
+if(i===0)sheet('Explore Aurum Hills',hero(8)+button('View estate in 3D','estate();select(0);closeSheet()','primary')+button('Family walk','estate();select(4);closeSheet()','row')+button('Follow a jogger','estate();select(7);closeSheet()','row')+crossings.map(([x,z],j)=>button((j?'East':'North')+' zebra crossing','fly(&quot;Track crossing&quot;,'+x+','+z+',34)','row')).join('')+'<p>Homes, facilities and terrain are illustrative.</p>');
 if(i===1)sheet('Facilities',[['Gardens & walks',1,2,3,4,12],['Sports & play',5,6,7,8],['Hall & hillside',0,10,9,11]].map(([category,...ids])=>'<h3>'+category+'</h3>'+ids.map(j=>button('<b>'+String.fromCharCode(65+j)+'</b>'+spots[j][0],'spot('+j+')','row')).join('')).join(''));
 if(i===2)sheet('Residences',['Aurelle','Aurora','Auvera'].map((n,j)=>button(`<img alt="" src="${[4,6,1][j]}.jpg"><div>${n}<small>Type ${'ABC'[j]} · ${j===2?'Bungalow':'Semi-D'}</small></div>`,'home('+j+')','row house')).join(''));
 if(i===3)sheet('360° tours','<p>The aerial panorama and show home tours are coming soon.</p>'+hero(8)+button('Browse residences','menu(2)','primary'));
@@ -432,7 +470,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gallery.open)close
 </script>
 <style>
 body{font:15px Arial;color:#183d34}#dock{border-radius:19px;padding:6px;background:#12382f}#dock button{border-radius:14px}#dock button:last-child{background:#e4c78f;color:#12382f}#dock button.active{background:#345f50;color:white}
-aside{background:#fffdf5;border-radius:17px;overflow:hidden;gap:0;box-shadow:0 4px 18px #17342918}aside button{border-radius:0;background:none;border-bottom:1px solid #ece8dd}#light,.reading header,.reading footer,.reading span{display:none!important}
+aside{background:#fffdf5;border-radius:17px;overflow:hidden;gap:0;box-shadow:0 4px 18px #17342918}aside button{border-radius:0;background:none;border-bottom:1px solid #ece8dd}header,.reading header,.reading footer,.reading span{display:none!important}
 #sheet{left:24px;top:24px;bottom:auto;transform:none;max-height:calc(100dvh - 120px);width:min(385px,45vw);padding:0 20px 20px;scrollbar-width:thin}
 #sheet .cap{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fffdf5;z-index:1;font: bold 10px Arial;letter-spacing:2px;color:#765a2d}
 #sheet .cap button{padding:15px 0;background:none;color:#466a5b;font-size:13px}
@@ -447,3 +485,10 @@ aside{background:#fffdf5;border-radius:17px;overflow:hidden;gap:0;box-shadow:0 4
 @media(max-width:700px){#sheet{top:auto;bottom:calc(82px + env(safe-area-inset-bottom));left:2vw;width:96vw;max-height:69dvh}#sheet h2{font-size:27px}#dock button{font-size:clamp(10px,3vw,13px)}aside button{min-width:46px}#sheet .hero img{max-height:26dvh;object-fit:contain;background:#efeee6}}
 </style>
 <style>#sheet button.primary:hover{background:#285947}#sheet button.hero:hover{background:#eee9d9;color:#173b33}</style>
+<style>
+#light{font:600 13px Arial;color:#163831;background:#fffdf5;border:0;min-height:44px;padding:0 7px;cursor:pointer}
+aside button{min-height:44px}body>span{opacity:0;transition:opacity .2s}
+#note{background:#12382f;color:white;max-width:90vw}
+@media(max-width:700px){.reading aside{display:none}#dock button{font-size:12px}}
+@media(max-height:480px){dialog img{height:52dvh}#sheet{max-height:calc(100dvh - 94px)}}
+</style>
