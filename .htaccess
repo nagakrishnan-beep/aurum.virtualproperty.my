@@ -2,3 +2,19 @@ RewriteEngine On
 RewriteCond %{REQUEST_URI} !^/\.well-known/
 RewriteCond %{HTTP_HOST} ^www\.aurum\.virtualproperty\.my$ [NC]
 RewriteRule ^(.*)$ https://aurum.virtualproperty.my/$1 [R=301,L]
+
+# Keep the entry document fresh on direct and directory-index requests.
+<IfModule LiteSpeed>
+RewriteRule ^(index\.html)?$ - [E=Cache-Control:no-cache]
+</IfModule>
+<IfModule mod_headers.c>
+<FilesMatch "\\.html?$">
+Header unset Cache-Control
+Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+Header always set CDN-Cache-Control "no-store"
+Header always set Expires "Thu, 01 Jan 1970 00:00:00 GMT"
+</FilesMatch>
+<FilesMatch "\\.(jpg|png|bin)$">
+Header set Cache-Control "public, no-cache, must-revalidate"
+</FilesMatch>
+</IfModule>
