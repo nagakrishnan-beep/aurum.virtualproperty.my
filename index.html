@@ -502,7 +502,37 @@ const bar=document.createElement('input');bar.type='range';bar.min=0;bar.max=dur
 let paused=false;
 bar.oninput=()=>{paused=true;buttons[7].textContent='Resume'};
 let views=[[515,280,555,-.43,.76],[629,222,217,-.29,.83],[657,222,28,-.42,.69],[722,321,165,1.44,.86],[562,204,19,-1.35,.67],[610.5,207,29,-1.21,.75],[678,228,31,-1.02,.65],[610,216,24,-.3,.68]],current=views[0].slice(),target=current.slice(),mode=0,spin=false,start=0,drag,last=0;
-const buttons=[...document.querySelectorAll('button:not(#light)')],note=document.querySelector('#note'),tags=['North park','Pickleball','Playground','Basketball','East path'].map(t=>{let s=document.createElement('span');s.textContent=t;document.body.append(s);return s});
+const buttons=[...document.querySelectorAll('button:not(#light)')],note=document.querySelector('#note');
+// Short estate labels. Shared buildings use one label at a time.
+const landmarks=[
+ ['Water Tower',13,26],['North Park',3,2],['Zen Garden',1,3],['Sky Deck',9,10],['East Trail',12,4],
+ ['Multipurpose Hall',0,8],['Playground',7,5],['Pickleball',5,2],['Basketball',8,6],
+ ['Outdoor Gym',6,2],['Courtyard',4,3],['Reflexology Walk',2,1],
+ ['The Nest',10,7],['Canopy Lounge',11,4]
+].map(([name,id,height])=>{
+ const el=document.createElement('span');el.textContent=name;el.className='landmark';document.body.append(el);
+ return {el,id,height,point:new T.Vector3()}
+});
+function labelEstate(size){
+ const boxes=[],W=innerWidth,H=innerHeight,small=W<550,detail=size<285;
+ const enabled=!movie&&root.visible&&mode<=3&&size>18&&!document.body.classList.contains('reading');
+ for(const item of landmarks){
+  const {el,id,height,point}=item,[title,u,v]=id===13?['Water Tower',706,432]:spots[id];
+  let show=enabled&&boxes.length<(small?4:7);
+  if(id===13)show=show&&size>85;
+  if(id===3)show=show&&!detail;
+  if([4,5,6,7,8,2].includes(id))show=show&&detail;
+  if(id>=9&&id<=11)show=show&&(note.textContent.startsWith(spots[10][0])?id===10:note.textContent.startsWith(spots[11][0])?id===11:id===9);
+  if(show){
+   point.set(u-515,height+rise(u),v-279).project(cam);
+   const x=Math.round((1+point.x)*W/2),y=Math.round((1-point.y)*H/2)-7,w=(item.width??=el.offsetWidth)/2;
+   show=x>w+9&&x<W-w-9&&y>96&&y<H-126&&(small||x+w<W-75||y>271)&&!boxes.some(b=>Math.abs(x-b.x)<w+b.w+10&&Math.abs(y-b.y)<42);
+   if(show){boxes.push({x,y,w});el.style.left=x+'px';el.style.top=y+'px'}
+  }
+  if(item.visible!==show){item.visible=show;el.style.opacity=show?'1':'0';el.setAttribute('aria-hidden',String(!show))}
+ }
+}
+
 function select(n){if(n===4&&mode===4&&+bar.value<duration){paused=!paused;start=performance.now()-Number(bar.value);buttons[7].textContent=paused?'Resume':'Pause';return}
 mode=n;document.querySelector("header").style.visibility=n>=2?"hidden":"visible";paused=false;bar.value=0;bar.style.display=n===4?'block':'none';buttons[7].textContent=n===4?'Pause':'Family walk';target=views[n].slice();spin=false;start=performance.now();buttons.forEach((b,i)=>b.classList.toggle('on',i===n+3));note.textContent=['Drag to rotate · Pinch or scroll to zoom · Illustrative terrain','Pedestrian path · Seating circles, courts, outdoor gym and play area','Playground · Equipment and planting are schematic','East path · Indicative alignment along the estate edge','Family walk · Drag to rotate or use the slider to explore','Pickleball · Rally on the north court','Basketball · Half-court practice','Jogging · Following a runner along the pedestrian path'][n]}
 buttons.forEach((b,i)=>b.onclick=()=>{if(i>=3)select(i-3);else if(i===2){spin=!spin;b.classList.toggle('on',spin)}else target[2]=Math.min(1050,Math.max(10,target[2]*(i?.78:1.28)))});
@@ -1088,7 +1118,7 @@ if(mode===7){target[0]=jog[0].body.position.x;target[1]=jog[0].body.position.z}i
 current=current.map((v,i)=>Math.abs(target[i]-v)<.0001?target[i]:v+(target[i]-v)*(1-Math.exp(-dt/240)));
 let [x,z,size,a,b]=current,aspect=innerWidth/innerHeight,s=size*Math.max(1,aspect*.85)/2;
 Object.assign(cam,{left:-s,right:s,top:s/aspect,bottom:-s/aspect});cam.updateProjectionMatrix();cam.position.set(x-515+800*Math.sin(a)*Math.cos(b),rise(x)+800*Math.sin(b),z-279+800*Math.cos(a)*Math.cos(b));cam.lookAt(x-515,rise(x)+hill(x,z)+(mode===4||mode===7?1.7:mode>=5?2:0),z-279);if(root.visible&&location.hash==="#water-tower")cam.position.y+=12*ramp(1-Math.hypot(x-706,z-432)/55);porchLight.intensity=studio.visible&&lighting[5]<1?46:0;focusLight();if(showing>=0)renderStreet(aspect,size,a,b);else r.render(scene,cam);
-let taken=[];[[627,222],[610,207],[657,222],[678,227],[723,343]].forEach(([u,v],i)=>{let p=new T.Vector3(u-515,10+rise(u),v-279).project(cam),l=(1+p.x)*innerWidth/2,h=(1-p.y)*innerHeight/2;let ok=!movie&&root.visible&&[[0],[1,2,3],[],[4],[],[],[],[]][mode].includes(i)&&l>50&&l<innerWidth-50&&h>105&&h<innerHeight-110&&!taken.some(q=>Math.abs(l-q)<108);tags[i].style.opacity=ok?1:0;if(ok){taken.push(l);tags[i].style.left=l+'px';tags[i].style.top=h+'px'}});document.querySelector('#error').hidden=true}
+labelEstate(size);document.querySelector('#error').hidden=true}
 </script><style>
 nav{display:none}aside{top:15px;right:14px;display:grid;gap:5px}aside button{min-height:41px}
 header{top:22px;left:5%}footer{bottom:calc(86px + env(safe-area-inset-bottom));text-align:center;pointer-events:none}input{pointer-events:auto;display:block;margin:auto}
@@ -1154,7 +1184,7 @@ aside{background:#fffdf5;border-radius:17px;overflow:hidden;gap:0;box-shadow:0 4
 <style>#sheet button.primary:hover{background:#285947}#sheet button.hero:hover{background:#eee9d9;color:#173b33}</style>
 <style>
 #light{font:600 13px Arial;color:#163831;background:#fffdf5;border:0;min-height:44px;padding:0 7px;cursor:pointer}
-aside button{min-height:44px}body>span{opacity:0;transition:opacity .2s}
+aside button{min-height:44px}body>span{opacity:0;transition:opacity .2s}.landmark{left:-300px;top:0;font-weight:600;box-shadow:0 2px 7px #132f3026}.landmark:after{content:'';position:absolute;left:50%;bottom:-3px;width:7px;height:7px;background:inherit;transform:translateX(-50%) rotate(45deg)}
 #note{background:#12382f;color:white;max-width:90vw}
 @media(max-width:700px){.reading aside{display:none}#dock button{font-size:12px}}
 @media(max-height:480px){dialog img{height:52dvh}#sheet{max-height:calc(100dvh - 94px)}}
