@@ -171,7 +171,83 @@ box(380,143,24,21,.32,'#ddd7c8',.14,.26);
 box(382,142,14,16,7,'#f7efdc',.45,.26);
 box(376,157,10,14,.14,'#ddd7c8',.22,.26);
 for(let i=0;i<5;i++)box(367+i*.93,144-i*3.45,5,.13,.04,'#fffefa',.49,.26);
-box(709,434,34,25,7,'#eee8d9',0,.26);
+// Tangki Air — JSA June 2026. Local metres, C–E along Z.
+// Site placement and finishes are illustrative. KOSONG bays stay open.
+{
+ const X=706,Z=432,A=.278,C=Math.cos(A),S=Math.sin(A);
+ const concrete='#dbd5c5',edge='#ebe5d7',steel='#445958',walk='#a9aca4',tank='#dedbcc';
+ const at=(x,z,w,d,h,y,c=concrete,a=0)=>box(X+x*C-z*S,Z+x*S+z*C,w,d,h,c,y,A+a);
+ function bar(x,z,y,u,v,t,w=.055,c=steel){
+  const start=new T.Vector3(X+x*C-z*S,rise(X)+y,Z+x*S+z*C);
+  const end=new T.Vector3(X+u*C-v*S,rise(X)+t,Z+u*S+v*C);
+  const dir=end.clone().sub(start);
+  o.position.lerpVectors(start,end,.5);o.scale.set(w,dir.length()+.013,w);
+  o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());o.updateMatrix();
+  (groups[c+cube.id]??={g:cube,c,m:[]}).m.push(o.matrix.clone())
+ }
+ function guard(x,z,u,v,y,h=y){
+  const n=Math.ceil(Math.hypot(u-x,v-z)/1.55);
+  for(let j=0;j<=n;j++){const f=j/n;at(x+(u-x)*f,z+(v-z)*f,.059,.059,1.04,y+(h-y)*f,steel)}
+  for(const k of [.5,1.03])bar(x,z,y+k,u,v,h+k,k===.5?.04:.063)
+ }
+ // Graded compound and road access, with an opening in the west fence.
+ at(0,0,27,21,.12,.03,'#b6b8aa');
+ at(-17.7,4,8.6,3.7,.12,.035,'#c1bfb4');
+ for(const s of [-1,1])guard(-13.4,s*10.4,13.4,s*10.4,.15);
+ guard(13.4,-10.4,13.4,10.4,.15);guard(-13.4,-10.4,-13.4,2,.15);guard(-13.4,6,-13.4,10.4,.15);
+ pad=X;
+ const grid=[-5.9,-1.883,1.884,5.9],rows=[-5.3,0,5.3],base=.72;
+ for(const x of grid)for(const z of rows){
+  at(x,z,1.24,1.24,1.06,-.51,walk);at(x,z,.51,.51,20.42,.48)
+ }
+ for(let i=0;i<=5;i++){
+  const y=base+i*4;
+  for(const x of grid)at(x,0,.31,10.62,.45,y-.45);
+  for(const z of rows)at(0,z,12.25,.35,.48,y-.48,edge)
+ }
+ function flight(x,z,u,v,y,n){
+  const dx=(u-x)/n,dz=(v-z)/n,dy=4/24;
+  for(let j=0;j<n;j++)at(x+dx*(j+.5),z+dz*(j+.5),Math.abs(dx)||1.05,Math.abs(dz)||1.05,.18,y+dy*(j+1)-.18,walk);
+  for(const s of [-.5,.5]){
+   const a=dx?0:s,b=dz?0:s;
+   bar(x+a,z+b,y-.09,u+a,v+b,y+n*dy-.09,.13,steel);
+   guard(x+a,z+b,u+a,v+b,y+.07,y+n*dy+.07)
+  }
+ }
+ for(let i=0;i<5;i++){
+  const y=base+4*i;
+  at(-4.09,-.67,2.4,1.1,.16,y-.16,walk);
+  if(i)guard(-5.29,-.12,-2.89,-.12,y);
+  else for(let j=0;j<4;j++)at(-4.09,.97-j*.31,1.52,.315,.145,.15+j*.1425,walk);
+  if(i===4)break;
+  flight(-4.68,-1.22,-4.68,-4.18,y,12);
+  at(-4.09,-4.73,2.4,1.1,.16,y+1.84,walk);
+  guard(-5.29,-5.28,-2.89,-5.28,y+2);
+  flight(-3.5,-4.18,-3.5,-1.22,y+2,12)
+ }
+ const roof=base+20,top=roof+4.625;
+ at(-3.5,-4.45,1.12,6.5,.17,roof-4.17,walk);
+ guard(-2.94,-1.22,-2.94,-6.58,roof-4);
+ guard(-4.06,-1.22,-4.06,-7.7,roof-4);
+ guard(-4.06,-7.7,-2.94,-7.7,roof-4);
+ flight(-2.94,-7.13,3.06,-7.13,roof-4,24);
+ at(3.62,-6.56,1.12,2.28,.2,roof-.2,walk);
+ guard(4.18,-7.7,4.18,-6.48,roof);guard(3.06,-7.7,4.18,-7.7,roof);
+ at(0,0,14.2,13,.28,roof-.28,edge);
+ at(0,0,11.8,10.6,4.625,roof,tank);
+ at(0,0,11.95,10.75,.15,top-.15,edge);
+ for(const [w,d,y] of [[7.04,6.44,roof],[5.86,5.26,top]]){
+  for(const s of [-1,1])guard(s*w,-d,s*w,d,y);
+  guard(-w,d,w,d,y);
+  if(y===roof){guard(-w,-d,3.06,-d,y);guard(4.18,-d,w,-d,y)}
+  else{guard(-w,-d,.45,-d,y);guard(1.35,-d,w,-d,y)}
+ }
+ for(const x of [.45,1.35])at(x,-5.6,.06,.06,5.63,roof,steel);
+ for(let i=1;i<=16;i++)at(.9,-5.6,.9,.05,.05,roof+i*.285,steel);
+ for(const z of [-4.2,4.2])at(0,z,.6,.6,.09,top,steel);
+ pad=null;
+}
+
 for(let i=0;i<30;i++)tree(289+i*.87,319-i*5.2,.74);
 patch([[545,176],[740,231],[729,313],[724,391],[701,384],[721.6,314],[725.6,270],[724,262],[718,254],[709,249],[538,203.8]],'#83a762',.33);
 const xy=(u,v)=>[538+u*.16,175+v*.16];
@@ -1011,7 +1087,7 @@ if(root.visible&&!movie?.stop){
 if(mode===7){target[0]=jog[0].body.position.x;target[1]=jog[0].body.position.z}if(spin)target[3]+=dt*.00017;
 current=current.map((v,i)=>Math.abs(target[i]-v)<.0001?target[i]:v+(target[i]-v)*(1-Math.exp(-dt/240)));
 let [x,z,size,a,b]=current,aspect=innerWidth/innerHeight,s=size*Math.max(1,aspect*.85)/2;
-Object.assign(cam,{left:-s,right:s,top:s/aspect,bottom:-s/aspect});cam.updateProjectionMatrix();cam.position.set(x-515+800*Math.sin(a)*Math.cos(b),rise(x)+800*Math.sin(b),z-279+800*Math.cos(a)*Math.cos(b));cam.lookAt(x-515,rise(x)+hill(x,z)+(mode===4||mode===7?1.7:mode>=5?2:0),z-279);porchLight.intensity=studio.visible&&lighting[5]<1?46:0;focusLight();if(showing>=0)renderStreet(aspect,size,a,b);else r.render(scene,cam);
+Object.assign(cam,{left:-s,right:s,top:s/aspect,bottom:-s/aspect});cam.updateProjectionMatrix();cam.position.set(x-515+800*Math.sin(a)*Math.cos(b),rise(x)+800*Math.sin(b),z-279+800*Math.cos(a)*Math.cos(b));cam.lookAt(x-515,rise(x)+hill(x,z)+(mode===4||mode===7?1.7:mode>=5?2:0),z-279);if(root.visible&&location.hash==="#water-tower")cam.position.y+=12*ramp(1-Math.hypot(x-706,z-432)/55);porchLight.intensity=studio.visible&&lighting[5]<1?46:0;focusLight();if(showing>=0)renderStreet(aspect,size,a,b);else r.render(scene,cam);
 let taken=[];[[627,222],[610,207],[657,222],[678,227],[723,343]].forEach(([u,v],i)=>{let p=new T.Vector3(u-515,10+rise(u),v-279).project(cam),l=(1+p.x)*innerWidth/2,h=(1-p.y)*innerHeight/2;let ok=!movie&&root.visible&&[[0],[1,2,3],[],[4],[],[],[],[]][mode].includes(i)&&l>50&&l<innerWidth-50&&h>105&&h<innerHeight-110&&!taken.some(q=>Math.abs(l-q)<108);tags[i].style.opacity=ok?1:0;if(ok){taken.push(l);tags[i].style.left=l+'px';tags[i].style.top=h+'px'}});document.querySelector('#error').hidden=true}
 </script><style>
 nav{display:none}aside{top:15px;right:14px;display:grid;gap:5px}aside button{min-height:41px}
@@ -1322,4 +1398,8 @@ function changeCut(i){
 }
 </script>
 
-<script>requestAnimationFrame(frame)</script>
+<script>if(location.hash==='#water-tower'){
+ current=target=[706,432,innerWidth<550?36:59,-1.94,.39];
+ note.textContent='Tangki Air · Water tower · Illustrative model'
+}
+requestAnimationFrame(frame)</script>
