@@ -122,7 +122,7 @@ o.position.set(x,y+h/2,z);o.rotation.set(0,-a,0);o.scale.set(w,h,d);o.updateMatr
 function line(p,w,c,y=.1,h=.1){
  for(let i=1;i<p.length;i++){
  const [x,z]=p[i-1],dx=p[i][0]-x,dz=p[i][1]-z,L=Math.hypot(dx,dz),n=Math.ceil(L/3);
- for(let j=0;j<n;j++){const f=(j+.5)/n;box(x+dx*f,z+dz*f,L/n+.025,w,h,c,y,Math.atan2(dz,dx))}
+ for(let j=0;j<n;j++){const f=(j+.5)/n;box(x+dx*f,z+dz*f,L/n+.025,w,h,c,c==="#eae5d5"&&x+dx*f>700&&z+dz*f<280?y-.067:y,Math.atan2(dz,dx))}
  }}
 const basin=[[308,119],[334,120],[350,125],[345,149],[321,143]];
 
@@ -199,7 +199,7 @@ let roads=[
  [[335,229],[328,229],[322,232],[318,238],[308,280],[308,286],[312,292],[319,296],[538,350],[687,405]],
  [[319,296],[311,296],[305,300],[302,305],[297,327]],
  [[324,214],[318,238]],[[308,280],[302,305]]];
-for(let p of roads){for(let [x,z] of p){if((x===297&&z===327)||(x===677&&z===438)||(x===298&&z===119))continue;box(x,z,14,14,.095,"#eae5d5",.02,0,disc);box(x,z,10,10,.095,"#777d78",.14,0,disc)}line(p,14,'#eae5d5',.02);line(p,10,'#777d78',.14);for(let i=1;i<p.length;i++){let [x,z]=p[i-1],[u,v]=p[i],L=Math.hypot(u-x,v-z);for(let j=4;j<L-2;j+=9)if(!((x===533&&Math.abs(j-27)<4)||(x===714&&Math.abs(j-66)<4)))box(x+(u-x)*j/L,z+(v-z)*j/L,3,.16,.04,'#e0ddc9',.25,Math.atan2(v-z,u-x))}}
+for(let p of roads){for(let [x,z] of p){if((x===297&&z===327)||(x===677&&z===438)||(x===298&&z===119))continue;box(x,z,14,14,.095,"#eae5d5",x>704&&z<280?-.048:.02,0,disc);box(x,z,10,10,.095,"#777d78",.14,0,disc)}line(p,14,'#eae5d5',.02);line(p,10,'#777d78',.14);for(let i=1;i<p.length;i++){let [x,z]=p[i-1],[u,v]=p[i],L=Math.hypot(u-x,v-z);for(let j=4;j<L-2;j+=9)if(!((x===533&&Math.abs(j-27)<4)||(x===714&&Math.abs(j-66)<4)))box(x+(u-x)*j/L,z+(v-z)*j/L,3,.16,.04,'#e0ddc9',.25,Math.atan2(v-z,u-x))}}
 const northBays=[],driveVertices=[];const homes={};let rowNo=0;
 function row(x,z,n,t,pitch=26.3){
 const cosRow=Math.cos(t),sinRow=Math.sin(t);
@@ -1389,11 +1389,11 @@ function buildContext(){
   pieces[k].push([obj.matrix.clone(),new T.Color(col).multiplyScalar(.8+random()*.35)])
  }
  // AE1 entrance approach, approximate. Preserve the interior centre lines.
- const access=[[196,24],[226,41],[260,60],[278,79],[288,99],[294,115],[300,132],[305,147],[310,159],[311,173],[308,188],[301,217],[293,251],[285,286],[281,305],[279,319],[277,340],[274,375],[276,401],[283,426],[295,448],[321,470],[351,486],[389,495],[430,500],[470,512],[503,534],[530,561],[560,580],[599,589],[643,590],[689,588],[736,595],[767,600],[800,601],[828,597],[856,588],[884,574],[917,554],[946,542],[976,537],[1012,537],[1060,544],[1112,549],[1170,546],[1230,536]];
+ const access=[[-760,-541],[-420,-330],[-145,-194],[32,-123],[91,-82],[126,-38],[158,-2],[196,24],[226,41],[260,60],[278,79],[288,99],[294,115],[300,132],[305,147],[310,159],[311,173],[308,188],[301,217],[293,251],[285,286],[281,305],[279,319],[277,340],[274,375],[276,401],[283,426],[295,448],[321,470],[351,486],[389,495],[430,500],[470,512],[503,534],[530,561],[560,580],[599,589],[643,590],[689,588],[736,595],[767,600],[800,601],[828,597],[856,588],[884,574],[917,554],[946,542],[976,537],[1012,537],[1060,544],[1112,549],[1170,546],[1230,536]];
  const crowns=[0x304932,0x466435,0x61793e,0x365b3b,0x72874b];
  function grove(x,z,w){
   if(x>=252&&x<311&&Math.abs(z-(87+(x-260)*.84))<13+w*.86)return;
-  if(x<1260&&z<635&&z>0&&x>165){
+  if(x<1260&&z<635){
    for(let j=1;j<access.length;j++){
     const [a,b]=access[j-1],[c,d]=access[j],dx=c-a,dz=d-b;
     const t=ramp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz));
@@ -1470,8 +1470,8 @@ function buildContext(){
    for(const side of [-width/2,width/2]){
     const u=x-side*Math.sin(angle),v=z+side*Math.cos(angle);
     const h=height(u,v);
-    const tie=u>265&&u<330&&v>87&&v<360;
-    corners.push(u,tie?rise(u,v)+.151+lift:h+.14+lift,v)
+    const tie=ramp((u-256)/12)*ramp((v-72)/17)*ramp((382-v)/22)*ramp((336-u)/10);
+    corners.push(u,(rise(u,v)+.151)*tie+(h+.14)*(1-tie)+lift,v)
    }
    const j=i*2;if(i)ix.push(j-2,j-1,j,j,j-1,j+1)
   }
@@ -1481,7 +1481,7 @@ function buildContext(){
  // Public carriageway and landscaped service road. Both tie into the internal network.
  approach(access,16,0xb9b298,0);approach(access,14,0x373834,.084);
  // The existing C-B-A street serves as the inner frontage.
- for(const path of [[[301,124],[295,117]],[[298.2,321.7],[297.4,324.1],[295.8,325.5],[293,325.9],[288,324.8],[280,322]]]){
+ for(const path of [[[301,124],[295,117]],[[299,318],[298,321],[296.4,323.4],[294.2,324.8],[291.6,325.4],[289,325.1],[284,323.6],[280,322]]]){
    approach(path,10.1,0x383635,.094)
  }
  for(let i=0;i<250;i++){
@@ -1699,7 +1699,7 @@ document.getElementById('vista').onclick=function(){
  if(!contextGroup)buildContext();
  skyDome.visible=contextGroup.visible=scenic=true;planShadow.visible=false;
  this.textContent='Back to masterplan';
- current=[491,267,innerWidth<560?590:Math.max(460,655*innerHeight/innerWidth),innerWidth<560?-1.44:-.91,.605];target=current.slice();
+ current=[491,267,innerWidth<560?692:Math.max(460,655*innerHeight/innerWidth),innerWidth<560?-1.44:-.91,.605];target=current.slice();
  note.textContent='Illustrative surroundings · Drag to look around'
 };
 score.loop=true;score.volume=.32;
@@ -2051,7 +2051,7 @@ if(!location.hash||location.hash==='#cinematic')openArrival();
 function skyStudy(){
  if(!scenic)document.getElementById('vista').click();
  spin=false;buttons[2].classList.remove('on');
- current=innerWidth<560?[709,239,67,-.49,.89]:[702,239,54,-.24,.85];
+ current=innerWidth<560?[709,239,72,-.49,.89]:[702,239,54,-.24,.85];
  target=current.slice();note.textContent='Sky Wellness Deck · North Park'
 }
 if(location.hash==='#sky-deck')skyStudy();
@@ -2075,7 +2075,7 @@ function aerialStudy(){
  if(!scenic)document.getElementById('vista').click();
  const bungalow=location.hash==='#aerial-c';
  spin=false;buttons[2].classList.remove('on');dayLight('Dusk');
- current=bungalow?[614,302,innerWidth<560?222:252,.38,.238]:[509,265,innerWidth<560?590:Math.max(460,655*innerHeight/innerWidth),-.91,.605];
+ current=bungalow?[614,302,innerWidth<560?222:252,.38,.238]:[509,265,innerWidth<560?692:Math.max(460,655*innerHeight/innerWidth),-.91,.605];
  target=current.slice();note.textContent=(bungalow?'Type C · Bungalow':'Type A')+' · Illustrative surroundings'
 }
 if(!contextGroup){buildContext();planShadow.visible=false;skyDome.visible=false;skyDome.userData.cut.value=5000}
