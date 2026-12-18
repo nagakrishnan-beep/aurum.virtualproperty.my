@@ -196,7 +196,9 @@ body:has(#levels[open]) :is(aside,#angles,#dock,#note){visibility:hidden}
 .utilities{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:16px;display:flex;align-items:center;gap:6px;z-index:12}
 .utilities button,#arrival .utilities button{padding:9px 12px;font:600 12px Arial;color:#143d34;background:#fffcf1;border:1px solid #153e342b}
 #project{width:min(92vw,570px);max-height:86dvh;overflow:auto;text-align:left;background:#fffcf2;color:#143d34;padding:24px;line-height:1.5}
-#gallery img{width:auto;height:auto;object-fit:contain}#project h2{font:32px Georgia;margin:0}#project a{color:#185645}#project dt{font-weight:bold}#project dd{margin:0 0 10px;overflow-wrap:anywhere}
+#gallery img{width:auto;height:auto;object-fit:contain}#dock button.active{box-shadow:inset 0 -4px #f9dfaa;background:#345f50;color:white}
+#dock button:focus-visible{outline:2px solid white}
+#project h2{font:32px Georgia;margin:0}#project a{color:#185645}#project dt{font-weight:bold}#project dd{margin:0 0 10px;overflow-wrap:anywhere}
 #project button{float:right;background:#153e34;color:white}
 @media(max-width:940px){body>.utilities{bottom:calc(84px + env(safe-area-inset-bottom));left:9px}body:not(.reading) footer{bottom:calc(131px + env(safe-area-inset-bottom))}body.reading>.utilities{bottom:auto;top:9px}body.reading>#dayGo{visibility:hidden}.fallback #error{bottom:132px}}
 </style>
@@ -287,7 +289,7 @@ const spots=[
 ['Multipurpose Hall',377,144,65],['Zen Wellness Garden',413,153,53,"zen-7"],['Therapeutic Reflexology Walk',403,159,29],['Serene Recreational Park',628,222,204,7],['Garden Courtyard',630,216,29],['Open-air Pickleball Court',610,207,30,14],['Outdoor Fitness Station',620,221,14,11],['Children’s Playground',657,222,30,2],['Dedicated Basketball Court',678,228,32,10],['Sky Wellness Deck',719,239,32,3],['The Nest',720,242,46,9],['Hillside Canopy Lounge',717,238,33,13],['Tranquil Jogging & Biking Trail',723,293,104]];
 let active=0,backAction=null;
 const button=(title,fn,cls='')=>`<button class="${cls}" onclick="${fn}">${title}</button>`;
-function highlight(i){active=i;Array.from(dock.children).forEach((b,j)=>b.classList.toggle('active',i===Number(b.dataset.tab)))}
+function highlight(i){active=i;Array.from(dock.children).forEach((b,j)=>{const on=i===Number(b.dataset.tab);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))})}
 function closeSheet(){if(panel.querySelector("progress"))engine?.cancel();panel.innerHTML='';document.body.classList.remove('reading')}
 function sheet(title,html,back=null){
  backAction=back;document.body.classList.add('reading');
