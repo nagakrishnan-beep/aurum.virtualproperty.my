@@ -325,10 +325,42 @@ if(/^[0-9,]+$/.test(from.dataset.amount))from.textContent='From RM '+from.datase
 const project=document.getElementById('project');
 const unconfirmed='Pending confirmation';
 for(const dd of project.querySelectorAll('dd'))if(dd.textContent.includes('{{'))dd.textContent=unconfirmed;
+let bm=false;
+const ms={
+ '3D Estate':'Pelan 3D','Facilities':'Kemudahan','Homes':'Rumah','Enquire':'Pertanyaan','Project info':'Info projek','Residences':'Kediaman',
+ 'Call 019 917 7525':'Hubungi 019 917 7525','Name':'Nama','Phone':'Telefon','Preferred home':'Pilihan rumah','Choose a type':'Pilih jenis','Preferred viewing time':'Masa lawatan pilihan','Select a time':'Pilih masa',
+ 'Weekday morning':'Hari bekerja, pagi','Weekday afternoon':'Hari bekerja, petang','Weekend morning':'Hujung minggu, pagi','Weekend afternoon':'Hujung minggu, petang',
+ 'I agree to Golden Village Properties Sdn Bhd contacting me about this enquiry.':'Saya bersetuju untuk dihubungi oleh Golden Village Properties Sdn Bhd mengenai pertanyaan ini.',
+ 'Request a viewing':'Mohon lawatan','Sending…':'Sedang dihantar…','Thank you. Your viewing request has been received.':'Terima kasih. Permohonan lawatan anda telah diterima.',
+ 'Unable to send. Check your details or contact us on WhatsApp.':'Gagal dihantar. Semak butiran anda atau hubungi kami melalui WhatsApp.',
+ 'Developer':'Pemaju','Developer’s licence and validity':'Lesen pemaju dan tempoh sah','Advertising and Sales Permit and validity':'Permit iklan dan jualan serta tempoh sah',
+ 'Approving authority and building plan reference':'Pihak berkuasa yang meluluskan dan rujukan pelan bangunan','Land tenure':'Pegangan tanah','Restriction in interest':'Sekatan kepentingan',
+ 'Expected completion':'Jangkaan siap','Total units':'Jumlah unit','Pending confirmation':'Menunggu pengesahan','Prices on request':'Harga atas permintaan',
+ 'Close ×':'Tutup ×','‹ Back':'‹ Kembali','View floor plans':'Lihat pelan lantai','View 3D model':'Lihat model 3D','Get the price list':'Dapatkan senarai harga',
+ 'View 3D Masterplan  →':'Lihat Pelan Induk 3D  →'
+};
+for(const unit of unitNames)for(const name of [unit,unit.replace(/ ([A-Z][a-z]+)/,' · $1')])ms[name]=name.replace('Type','Jenis');
+const en=Object.fromEntries(Object.entries(ms).map(([a,b])=>[b,a]));
+function translate(){
+ document.documentElement.lang=bm?'ms':'en';
+ for(const root of document.querySelectorAll('#dock,#sheet,#project,#overview,.utilities,#arrival section,#pricePrompt')){
+  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(walk.nextNode()){
+   const node=walk.currentNode,key=node.data.trim(),value=(bm?ms:en)[key];
+   if(typeof value==='string'&&value!==key)node.data=node.data.replace(key,value)
+  }
+ }
+ document.querySelectorAll('.locale').forEach(b=>b.textContent=bm?'EN':'BM');
+ if(dock.firstChild)dock.firstChild.setAttribute('aria-label',bm?'Pelan 3D':'View estate in 3D')
+}
 function mountContact(el){
+ if(el===document.body){
+  const lang=document.createElement('button');lang.className='locale';lang.textContent='BM';lang.onclick=()=>{bm=!bm;translate()};project.prepend(lang)
+ }
  const tools=document.createElement('div');tools.className='utilities';
  const info=document.createElement('button');info.textContent='Project info';info.onclick=()=>project.showModal();
- tools.append(info);el.append(tools);
+ const lang=document.createElement('button');lang.className='locale';lang.textContent=bm?'EN':'BM';lang.onclick=()=>{bm=!bm;translate()};
+ tools.append(info,lang);el.append(tools);
  const a=document.createElement('a');a.className='wa floating';a.href=waLink();a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','WhatsApp');
  a.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 18 3 22l5-1.5A10 10 0 1 0 5 18Z"/><path d="M8 7q-2 5 6 9l2-2-3-1-1 1-3-3 1-1-1-3Z"/></svg>';el.append(a)
 }
@@ -359,6 +391,7 @@ function enquire(){
 highlight(0);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gallery.open)closeSheet()});
 
+new MutationObserver(translate).observe(panel,{childList:true,subtree:true});
 function initEstate(r){
 
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,1,2500),cv=r.domElement;
@@ -1995,7 +2028,7 @@ else{
 function openArrival(){
  if(document.getElementById('arrival'))return;
  const card=document.createElement('dialog');card.id='arrival';card.setAttribute('aria-label','Aurum Hills introduction');
- card.style.setProperty('--still','url("'+assets[innerHeight>innerWidth?'3.fcb89ee9294a.webp':'0.234cf5ec63c4.webp']+'")');
+ card.style.setProperty('--still','url("'+(innerHeight>innerWidth?'3.fcb89ee9294a.webp':'0.234cf5ec63c4.webp')+'")');
  card.innerHTML='<div class="tools"><button aria-label="Turn sound on" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="m16 10 5 5m0-5-5 5"/></svg></button><button>Pause film</button></div><section><small>RESIDENSI BUKIT EMAS</small><p>A day in your future home.</p><button autofocus>View 3D Masterplan &nbsp; →</button></section><em>Artist’s impression</em>';
  const [audio,toggle,enter]=card.querySelectorAll('button');
  const film=document.createElement('video');
@@ -2030,7 +2063,7 @@ function openArrival(){
   document.removeEventListener('visibilitychange',visibility);
   film.pause();project.append(overview);card.close();card.remove()
  };
- card.querySelector('section p').before(overview);mountContact(card);document.body.append(card);card.showModal();
+ card.querySelector('section p').before(overview);mountContact(card);document.body.append(card);card.showModal();translate();
  document.addEventListener('visibilitychange',visibility);
  if(!paused)film.src=source;
  controls();if(!paused&&!document.hidden)play()
