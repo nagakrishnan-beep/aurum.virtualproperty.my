@@ -731,7 +731,7 @@ function labelEstate(size){
  const enabled=!movie&&root.visible&&mode<=3&&size>18&&!document.body.classList.contains('reading');
  for(const item of landmarks){
   const {el,id,height,point}=item,[title,u,v]=id===13?['Water Tower',706,432]:spots[id];
-  let show=enabled&&!(scenic&&/^#(park|zen|sky-deck|deck-rear|frontage)$/.test(location.hash))&&boxes.length<(small?4:7);
+  let show=enabled&&!(/^#(park|zen|sky-deck|deck-rear|frontage)$/.test(location.hash))&&boxes.length<(small?4:7);
   if(id===13)show=show&&size>85;
   if(id===3)show=show&&!detail;
   if([4,5,6,7,8,2].includes(id))show=show&&detail;
@@ -746,11 +746,11 @@ function labelEstate(size){
  }
 }
 
-function select(n){endVista();if(n===4&&mode===4&&+bar.value<duration){paused=!paused;start=performance.now()-Number(bar.value);buttons[7].textContent=paused?'Resume':'Pause';return}
+function select(n){if(n===4&&mode===4&&+bar.value<duration){paused=!paused;start=performance.now()-Number(bar.value);buttons[7].textContent=paused?'Resume':'Pause';return}
 mode=n;document.querySelector("header").style.visibility=n>=2?"hidden":"visible";paused=false;bar.value=0;bar.style.display=n===4?'block':'none';buttons[7].textContent=n===4?'Pause':'Family walk';target=views[n].slice();spin=false;start=performance.now();buttons.forEach((b,i)=>b.classList.toggle('on',i===n+3));note.textContent=['Drag to rotate · Pinch or scroll to zoom · Illustrative terrain','Pedestrian path · Seating circles, courts, outdoor gym and play area','Playground · Equipment and planting are schematic','East path · Indicative alignment along the estate edge','Family walk · Drag to rotate or use the slider to explore','Pickleball · Rally on the north court','Basketball · Half-court practice','Jogging · Following a runner along the pedestrian path'][n]}
 buttons.forEach((b,i)=>b.onclick=()=>{if(i>=3)select(i-3);else if(i===2){spin=!spin;b.classList.toggle('on',spin)}else target[2]=Math.min(1050,Math.max(10,target[2]*(i?.78:1.28)))});
 const fingers=new Map();
-function zoomBy(f){if(scenic){target[2]=Math.max(90,Math.min(635,target[2]*f));return}target[2]=showing>=0?Math.max(19,Math.min(95,target[2]*f)):Math.max(7,Math.min(1050,target[2]*f))}
+function zoomBy(f){target[2]=showing>=0?Math.max(19,Math.min(95,target[2]*f)):Math.max(7,Math.min(1050,target[2]*f))}
 buttons[0].onclick=()=>zoomBy(1.28);buttons[1].onclick=()=>zoomBy(1/1.28);
 cv.addEventListener('wheel',e=>{
  e.preventDefault();
@@ -770,7 +770,7 @@ cv.onpointermove=e=>{
  if(!fingers.has(e.pointerId))return;
  fingers.set(e.pointerId,[e.clientX,e.clientY]);
  if(fingers.size===2)zoomBy(initialSize*startSpan/spanSize()/target[2]);
- else if(drag){target[3]=drag[2]+(e.clientX-drag[0])*.008;target[4]=Math.max(scenic?.13:showing>=0?-.026:.35,Math.min(1.56,drag[3]+(e.clientY-drag[1])*.006))}
+ else if(drag){target[3]=drag[2]+(e.clientX-drag[0])*.008;target[4]=Math.max(showing>=0?-.026:.35,Math.min(1.56,drag[3]+(e.clientY-drag[1])*.006))}
 };
 let prevScale=1;
 cv.addEventListener('gesturestart',e=>{e.preventDefault();prevScale=1});
@@ -1342,121 +1342,18 @@ function focusLight(){
  if(cam9.right!==dist){Object.assign(cam9,{left:-dist,right:dist,top:dist,bottom:-dist});cam9.updateProjectionMatrix()}
 }
 scene.add(sun.target);sun.shadow.normalBias=.055;sun.shadow.bias=-.000085;
-// Illustrative context only. Keep all site geometry and the sales camera independent.
-let scenic=false,contextGroup,skyDome,contextFog;
-const vistaCamera=new T.PerspectiveCamera(43,1,1,3300);
-function buildContext(){
- const group=contextGroup=new T.Group();root.add(group);
- let state=147;const random=()=>((state=Math.imul(1664525,state)+1013904223>>>0)/4294967296);
- const height=(x,z)=>{
-  const d=Math.hypot(x-515,z-279),mix=ramp((d-425)/360);
-  // AE2 shows a wooded bank beyond the court. Stay outside the surveyed site.
-  const offset=117+(x-335)*.28-z;
-  const bank=13*ramp((offset-20)/38)*ramp((117-offset)/45)*Math.exp(-((x-679)**2)/7600);
-  // EW Y/Z section, east boundary interpolated between existing site vertices.
-  const run=x-(z<313?741-10*(z-231)/82:731-5*(z-313)/142);
-  const bench=18.7+3.3*ramp((run-2)/.6)+3*ramp((run-2.6)/4.5)+6*ramp((run-9.1)/9)+2*ramp((run-20.1)/3);
-  const east=(bench-datumRL-rise(x,z))*ramp(run/2)*ramp((z-225)/22)*ramp((470-z)/25)*ramp((150-run)/85);
-  const recess=2.6*ramp((364-x)/10)*ramp((162-z)/10)*ramp((x-299-(z-119)*.42)/6)*ramp((z-112)/5);
-  const rolling=mix*(1-ramp((z-430)/68)*ramp((x-670)/65)*ramp((1360-x)/150));
-  const ground=bank+east+(rise(x,z)-.075-recess)*(1-rolling)+rolling*(11*Math.sin(x*.012)*Math.cos(z*.016)+6*Math.sin(z*.035+x*.01)+3);
-  // Extend the west tie-in through the illustrated approach, then ease uphill.
-  const weight=Math.max(ramp((295-x)/20)*ramp((z+80)/80),ramp((z-457)/29),ramp((z-352)/44)*ramp((446-x)/82));
-  const u=ramp((x-295)/510);
-  return ground+weight*(5.8-datumRL-.31+13.2*u*u*(3-2*u)-ground)
- };
- const terrain=new T.PlaneGeometry(3200,3200,360,360);
- terrain.rotateX(-Math.PI/2);terrain.translate(515,0,279);
- const pts=terrain.attributes.position;
- const dense=(t,k)=>Math.sign(t)*(Math.abs(t)<=800?Math.abs(t)*k:800*k+(Math.abs(t)-800)*(2-k));
- for(let i=0;i<pts.count;i++){
- const x=515+dense(pts.getX(i)-515,.33),z=279+dense(pts.getZ(i)-279,.25);
- pts.setXYZ(i,x,height(x,z),z);terrain.attributes.uv.setXY(i,.5+(x-515)/3200,.5-(z-279)/3200)
- }
- terrain.computeVertexNormals();
- const base=new T.Mesh(terrain,new T.MeshLambertMaterial({color:0xb1bf92,map:surface('grass',448)}));base.receiveShadow=true;group.add(base);
- // Rows of neighbouring roofs, earthworks and palm belts are inferred from the two views.
- // Bake contact shading into a single local map, avoiding thousands of extra shadow casters.
- const shade=document.createElement('canvas');shade.width=shade.height=smallGPU?1024:2048;
- const paint=shade.getContext('2d'),scale=shade.width/1600;
- paint.fillStyle='white';paint.fillRect(0,0,shade.width,shade.height);
- paint.setTransform(scale,0,0,scale,285*scale,521*scale);
- paint.beginPath();site.forEach(([x,z])=>paint.lineTo(x,z));paint.closePath();
- paint.shadowBlur=10*scale;paint.shadowColor='rgba(14,32,14,.48)';paint.fillStyle='#a7ab97';paint.fill();paint.shadowBlur=0;
+
+// Keep the model and its approach roads on a neutral presentation background.
+function buildFrontage(){
+ const group=new T.Group();root.add(group);
+ const random=()=>.58;
  const pieces=[[],[]],obj=new T.Object3D();
  function add(k,x,z,y,w,h,d,col,yaw=0){
   obj.position.set(x,y,z);obj.rotation.set(0,yaw,0);obj.scale.set(w,h,d);obj.updateMatrix();
   pieces[k].push([obj.matrix.clone(),new T.Color(col).multiplyScalar(.8+random()*.35)])
  }
  // AE1 entrance approach, approximate. Preserve the interior centre lines.
- const access=[[-760,-541],[-420,-330],[-145,-194],[32,-123],[91,-82],[126,-38],[158,-2],[196,24],[226,41],[260,60],[278,79],[288,99],[294,115],[300,132],[305,147],[310,159],[311,173],[308,188],[301,217],[293,251],[285,286],[281,305],[279,319],[277,340],[274,375],[276,401],[283,426],[295,448],[321,470],[351,486],[389,495],[430,500],[470,512],[503,534],[530,561],[560,580],[599,589],[643,590],[689,588],[736,595],[767,600],[800,601],[828,597],[856,588],[884,574],[917,554],[946,542],[976,537],[1012,537],[1060,544],[1112,549],[1170,546],[1230,536]];
- const crowns=[0x304932,0x466435,0x61793e,0x365b3b,0x72874b];
- function grove(x,z,w){
-  if(x>=252&&x<311&&Math.abs(z-(87+(x-260)*.84))<13+w*.86)return;
-  if(x<1260&&z<635){
-   for(let j=1;j<access.length;j++){
-    const [a,b]=access[j-1],[c,d]=access[j],dx=c-a,dz=d-b;
-    const t=ramp(((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz));
-    if(Math.hypot(x-a-t*dx,z-b-t*dz)<8+w*.86)return
-   }
-  }
-  const y=height(x,z);
-  if(w<14&&Math.abs(x-515)<730&&Math.abs(z-279)<730){
-   const g=paint.createRadialGradient(x,z,0,x,z,w*1.2);
-   g.addColorStop(0,'rgba(10,24,8,.84)');g.addColorStop(1,'rgba(10,24,8,0)');
-   paint.fillStyle=g;paint.fillRect(x-w*1.2,z-w*1.2,w*2.4,w*2.4)
-  }
-  add(0,x,z,y+w*.39,w*.78,w*(.55+random()*.29),w*.77,crowns[Math.floor(random()*5)],random()*3)
- }
- for(let i=0;i<13000;i++){
-  const x=515+(random()-.5)*2200,z=279+(random()-.5)*2200;
-  const u=(x-515)*.966+(z-279)*.258,v=(z-279)*.966-(x-515)*.258;
-  if(Math.abs(u)<287&&Math.abs(v)<155)continue;
-  if(v< -146&&v> -420&&Math.abs(u)<315)continue;
-  if(u< -280&&u> -435&&v<85)continue;
-  if(x>208&&x<295&&z>22&&z<415)continue;
-  const w=(Math.hypot(u,v)<480?5:10)+random()*7;grove(x,z,w)
- }
- for(let j=0;j<7;j++)for(let i=0;i<37;i++){
-  if(i%13===12)continue;
-  const u=i*14-246+j*8,v=-193-j*27,x=515+u*.966-v*.258,z=279+u*.258+v*.966,y=height(x,z);
-  add(1,x,z,y+2.8,12,9,14,0xd8d1bc,-.261);
-  add(1,x,z,y+7.7,13,1.3,15,j%3?0x686f70:0x988478,-.261);
-  if(i%2===0)grove(x+4,z-11,7+random()*3)
- }
- for(let i=0;i<1200;i++){
-  const x=255+random()*555,z=62+random()*470;
-  if(z>Math.max(326+(x-286)*.225,383+(x-539)*.414)+17&&x>322&&x<722)grove(x,z,4+random()*7);
-  else if(x>760&&z<473)grove(x,z,5+random()*8);
-  else if(x>365&&x<710&&z<117+(x-335)*.28-16)grove(x,z,5+random()*6)
- }
- for(let j=0;j<220;j++){
-  const x=598+random()*161;
-  grove(x,117+(x-335)*.28-31-random()*46,4+random()*5)
- }
- for(let i=0;i<138;i++){
-  const x=523+i%46*4.55+1.4*Math.sin(i),z=117+(x-335)*.28-5-5*Math.floor(i/46)+Math.sin(i*1.2)*2;
-  grove(x,z,4+2*Math.cos(i*.64))
- }
- for(let j=0;j<280;j++)grove(774+random()*91,215+random()*178,4+random()*6);
- for(let j=0;j<2;j++)for(let i=0;i<8;i++){
-  const x=945+i*22,z=493-j*29,y=height(x,z);
-  add(1,x,z,y+2,17,8,18,0xc9c7b4,0);
-  add(1,x,z,y+6.5,18,1.2,19,0x656362,0)
- }
- // Schematic inclined face on the outside of the court boundary.
- const face=[],tri=[],faceUV=[];
- for(let j=0;j<=24;j++){
-  const x=645+j*3,z=117+(x-335)*.28,depth=24*Math.sin(Math.PI*j/24);
-  const baseZ=z-6-1.5*Math.sin(j*.49),crestZ=z-7-depth;
-  face.push(x,rise(x,baseZ)-.4,baseZ,x,height(x,crestZ)+depth*.08-.25,crestZ);
-  faceUV.push(j*3,0,j*3,depth);
-  if(j>1&&j<23)grove(x,crestZ-1,2.2+random()*2.7);
-  const k=j*2;if(j)tri.push(k-2,k-1,k,k,k-1,k+1)
- }
- const faceGeo=new T.BufferGeometry();faceGeo.setAttribute('position',new T.Float32BufferAttribute(face,3));faceGeo.setAttribute("uv",new T.Float32BufferAttribute(faceUV,2));faceGeo.setIndex(tri);faceGeo.computeVertexNormals();
- group.add(new T.Mesh(faceGeo,new T.MeshLambertMaterial({color:0xb5ae97,map:surface("stone",.12),side:T.DoubleSide})));
- // Schematic approach along the short edge only. Keep the park side clear.
+ const access=[[260,60],[278,79],[288,99],[294,115],[300,132],[305,147],[310,159],[311,173],[308,188],[301,217],[293,251],[285,286],[281,305],[279,319],[277,340],[274,375]];
  function approach(path,width,color,lift){
   const points=[path[0]];
   for(let i=1;i<path.length;i++){
@@ -1469,24 +1366,21 @@ function buildContext(){
    const angle=Math.atan2(after[1]-before[1],after[0]-before[0]);
    for(const side of [-width/2,width/2]){
     const u=x-side*Math.sin(angle),v=z+side*Math.cos(angle);
-    const h=height(u,v);
-    const tie=ramp((u-256)/12)*ramp((v-72)/17)*ramp((382-v)/22)*ramp((336-u)/10);
-    corners.push(u,(rise(u,v)+.151)*tie+(h+.14)*(1-tie)+lift,v)
+    corners.push(u,rise(u,v)+.151+lift,v)
    }
    const j=i*2;if(i)ix.push(j-2,j-1,j,j,j-1,j+1)
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(corners,3));g.setIndex(ix);g.computeVertexNormals();
-  group.add(new T.Mesh(g,new T.MeshLambertMaterial({color,side:T.DoubleSide})))
+  const rgba=[];
+  for(let i=2;i<corners.length;i+=3)rgba.push(1,1,1,ramp((corners[i]-60)/41)*ramp((375-corners[i])/45));
+  g.setAttribute('color',new T.Float32BufferAttribute(rgba,4));
+  const m=new T.Mesh(g,new T.MeshLambertMaterial({color,side:T.DoubleSide,transparent:true,vertexColors:true,forceSinglePass:true}));m.renderOrder=lift*100;group.add(m)
  }
  // Public carriageway and landscaped service road. Both tie into the internal network.
- approach(access,16,0xb9b298,0);approach(access,14,0x373834,.084);
+ approach(access,24,0x91a478,-.13);approach(access,16,0xb9b298,0);approach(access,14,0x373834,.084);
  // The existing C-B-A street serves as the inner frontage.
  for(const path of [[[301,124],[295,117]],[[299,318],[298,321],[296.4,323.4],[294.2,324.8],[291.6,325.4],[289,325.1],[284,323.6],[280,322]]]){
    approach(path,10.1,0x383635,.094)
- }
- for(let i=0;i<250;i++){
-  const x=136+random()*144,z=75+random()*301;
-  if(x<232||z<136||z>318)grove(x,z,3+random()*5)
  }
  for(let j=1;j<access.length;j++){
   const [x,z]=access[j-1],[X,Z]=access[j],L=Math.hypot(X-x,Z-z),theta=Math.atan2(Z-z,X-x);
@@ -1507,69 +1401,8 @@ function buildContext(){
   const m=new T.InstancedMesh(k?cube:new T.IcosahedronGeometry(1,1),new T.MeshLambertMaterial(),list.length);
   list.forEach(([matrix,color],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,color)});group.add(m)
  });
- const contact=new T.CanvasTexture(shade);
- contact.repeat.set(2,2);contact.offset.set(-.5,-.5);
- base.material.aoMap=contact;base.material.aoMapIntensity=1;
- const sky=new T.TextureLoader().load('aurum-horizon.jpg');sky.colorSpace=T.SRGBColorSpace;sky.wrapS=T.RepeatWrapping;
- skyDome=new T.Mesh(new T.SphereGeometry(2750,48,24),new T.ShaderMaterial({
-  side:T.BackSide,depthWrite:false,uniforms:{pano:{value:sky},tone:{value:new T.Color()},haze:{value:new T.Color()}},
-  vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 ray;uniform sampler2D pano;uniform vec3 tone,haze;
-  void main(){vec3 dir=normalize(ray);float u=.578+atan(dir.z,dir.x)/6.2831853;
-  float v=.5-asin(dir.y)/3.14159265;v-=.25*max(0.,v-.5);
-  vec3 c=texture2D(pano,vec2(u,1.-min(v,.546)/.55)).rgb*tone;
-  gl_FragColor=vec4(mix(c,haze,smoothstep(.532,.549,v)),1.);
-  #include <colorspace_fragment>
-  }`
- }));
- // Sample the identical photographic ray on far geometry instead of a solid fog edge.
- const farBlend={value:0};
- skyDome.userData.cut=farBlend;
- group.children.forEach(({material})=>{
-  material.onBeforeCompile=shader=>{
-   Object.assign(shader.uniforms,skyDome.material.uniforms,{farBlend});
-   shader.fragmentShader='uniform sampler2D pano;uniform vec3 tone,haze;uniform float farBlend;\n'+shader.fragmentShader.replace('#include <fog_fragment>',`
-    float mixDist=length(vViewPosition)-farBlend;
-    if(mixDist>125.){
-     vec3 wr=normalize((-vViewPosition)*mat3(viewMatrix));
-     float py=.5-asin(wr.y)/3.14159265;py-=.25*max(0.,py-.5);
-     vec3 distant=texture2D(pano,vec2(.578+atan(wr.z,wr.x)/6.2831853,1.-min(py,.546)/.55)).rgb*tone;
-     distant=mix(distant,haze,smoothstep(.532,.549,py));
-     gl_FragColor.rgb=mix(gl_FragColor.rgb,linearToOutputTexel(vec4(distant,1.)).rgb,smoothstep(265.,930.,mixDist));
-    }`)
-  }
- });
- skyDome.userData.day=sky;
- skyDome.renderOrder=-100;group.add(skyDome);
- contextFog=new T.Fog(0xbccdd3,375,1480);
 }
-function vistaFrame(x,z,size,a,b,aspect){
- const d=size*1.11/Math.min(1,aspect*1.45),tilt=Math.max(.13,Math.min(.98,b));
- cam.position.set(x-515+d*Math.sin(a)*Math.cos(tilt),rise(x,z)+d*Math.sin(tilt),z-279+d*Math.cos(a)*Math.cos(tilt));
- cam.lookAt(x-515,rise(x,z),z-279);
- vistaCamera.aspect=aspect;vistaCamera.updateProjectionMatrix();
- cam.projectionMatrix.copy(vistaCamera.projectionMatrix);cam.projectionMatrixInverse.copy(vistaCamera.projectionMatrixInverse);
- skyDome.position.copy(cam.position).sub(root.position);
- const env=skyDome.userData;
- if(lightControl.value==='Dusk'&&!env.requested){
-  env.requested=true;
-  new T.TextureLoader().load('aurum-dusk.jpg',tex=>{
-   tex.colorSpace=T.SRGBColorSpace;tex.wrapS=T.RepeatWrapping;env.dusk=tex
-  })
- }
- const sunset=lightControl.value==='Dusk'&&env.dusk;
- skyDome.material.uniforms.pano.value=sunset||env.day;
- const [tone,haze]=({Day:[0xffffff,0x546950],Sunrise:[0xffd4ae,0x8f866a],Dusk:[sunset?0xffffff:0xc38d91,0x514941],Night:[0x28385a,0x233248]})[lightControl.value];
- skyDome.material.uniforms.tone.value.set(tone);contextFog.color.set(haze);skyDome.material.uniforms.haze.value.copy(contextFog.color);
- skyDome.userData.cut.value=d;contextFog.near=d+160;contextFog.far=d+1120;scene.fog=contextFog
-}
-function endVista(){
- if(!scenic)return;
- scenic=false;skyDome.visible=false;skyDome.userData.cut.value=5000;scene.fog=null;
- document.getElementById('vista').textContent='Surroundings';
- current=views[0].slice()
-}
-
+buildFrontage();
 function frame(t){requestAnimationFrame(frame);if(lost||document.hidden)return;const intro=document.getElementById("arrival");if(intro?.open&&!intro.style.opacity&&t-last<500)return;let dt=Math.min(movie?250:60,t-last);if(dt<12)return;last=t;motionStep=Math.min(.085,dt/1000);
 if(movie?.stop){dt=motionStep=0}else if(movie)advanceDay(dt/1000)
 parkClock+=motionStep;
@@ -1580,7 +1413,7 @@ if(root.visible&&!movie?.stop){
 if(mode===7){target[0]=jog[0].body.position.x;target[1]=jog[0].body.position.z}if(spin)target[3]+=dt*.00017;
 current=current.map((v,i)=>Math.abs(target[i]-v)<.0001?target[i]:v+(target[i]-v)*(1-Math.exp(-dt/240)));
 let [x,z,size,a,b]=current,aspect=innerWidth/innerHeight,s=size*Math.max(1,aspect*.85)/2;
-Object.assign(cam,{left:-s,right:s,top:s/aspect,bottom:-s/aspect});cam.updateProjectionMatrix();cam.position.set(x-515+800*Math.sin(a)*Math.cos(b),rise(x,z)+800*Math.sin(b),z-279+800*Math.cos(a)*Math.cos(b));cam.lookAt(x-515,rise(x,z)+hill(x,z)+(mode===4||mode===7?1.7:mode>=5?2:0),z-279);if(scenic&&root.visible)vistaFrame(x,z,size,a,b,aspect);if(root.visible&&location.hash==="#water-tower")cam.position.y+=12*ramp(1-Math.hypot(x-706,z-432)/55);porchLight.intensity=studio.visible&&lighting[5]<1?46:0;focusLight();if(showing>=0)renderStreet(aspect,size,a,b);else r.render(scene,cam);
+Object.assign(cam,{left:-s,right:s,top:s/aspect,bottom:-s/aspect});cam.updateProjectionMatrix();cam.position.set(x-515+800*Math.sin(a)*Math.cos(b),rise(x,z)+800*Math.sin(b),z-279+800*Math.cos(a)*Math.cos(b));cam.lookAt(x-515,rise(x,z)+hill(x,z)+(mode===4||mode===7?1.7:mode>=5?2:0),z-279);if(root.visible&&location.hash==="#water-tower")cam.position.y+=12*ramp(1-Math.hypot(x-706,z-432)/55);porchLight.intensity=studio.visible&&lighting[5]<1?46:0;focusLight();if(showing>=0)renderStreet(aspect,size,a,b);else r.render(scene,cam);
 labelEstate(size);document.querySelector('#error').hidden=true}
 </script><style>
 nav{display:none}aside{top:15px;right:14px;display:grid;gap:5px}aside button{min-height:41px}
@@ -1678,11 +1511,7 @@ aside button{width:46px;padding:0;display:grid;place-items:center}
 @media(max-width:350px){#dayGo{top:68px}}
 </style>
 <style>
-#vista{position:fixed;top:68px;left:16px;z-index:14;color:#12382f;background:#fffdf6;border:1px solid #15372f33;padding:0 14px;border-radius:20px;font:600 13px Arial;min-height:42px;box-shadow:0 3px 14px #112f2826;cursor:pointer}
-.playing #vista,.reading #vista,.plot #vista{display:none}
-@media(max-width:550px){#vista{left:10px;top:61px;font-size:12px}}
-@media(max-width:350px){#vista{top:116px}}
-</style><button id="vista">Surroundings</button><button id="dayGo">A day in Aurum</button><div id="periods" hidden></div>
+</style><button id="dayGo">A day in Aurum</button><div id="periods" hidden></div>
 <div id="story"><div aria-live="polite"></div><button></button><button></button><button></button><i></i></div>
 <script>
 let movie=null,parkClock=0;
@@ -1694,14 +1523,6 @@ Night:'M21 14A9 9 0 0 1 10 3a8 8 0 0 0 11 11M17 3v6m-3-3h6',
 Play:'M7 4l12 8-12 8Z',Pause:'M8 5v14m8-14v14',Exit:'M6 6l12 12M6 18 18 6',Mute:'M3 10h4l5-5v14l-5-5H3zM16 9q3 3 0 6m3-9q6 6 0 12',Unmute:'M3 10h4l5-5v14l-5-5H3zM16 10l5 5m0-5-5 5',Orbit:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 16C-3 10 22 3 22 10S5 19 3 16L3 12m0 4 4-1',Replay:'M4 10a8 8 0 1 1 1 7M4 4v6h6'};
 function glyph(k){return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="'+(k==='Play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+dayPaths[k]+'"/></svg>'}
 const goDay=document.querySelector('#dayGo'),periodMenu=document.querySelector('#periods'),periodBtn=document.createElement('button'),storyBar=document.querySelector('#story'),[hold,sound,endDay]=storyBar.querySelectorAll('button'),score=new Audio(),phases=Object.keys(times);
-document.getElementById('vista').onclick=function(){
- const exit=scenic;menu(0);if(exit)return;
- if(!contextGroup)buildContext();
- skyDome.visible=contextGroup.visible=scenic=true;planShadow.visible=false;
- this.textContent='Back to masterplan';
- current=[491,267,innerWidth<560?692:Math.max(460,655*innerHeight/innerWidth),innerWidth<560?-1.44:-.91,.605];target=current.slice();
- note.textContent='Illustrative surroundings · Drag to look around'
-};
 score.loop=true;score.volume=.32;
 function iconBtn(b,k,label=k){b.innerHTML=glyph(k);b.title=label;b.setAttribute('aria-label',label)}
 iconBtn(buttons[2],'Orbit');lightControl.after(periodBtn);
@@ -2049,43 +1870,39 @@ function openArrival(){
 }
 if(!location.hash||location.hash==='#cinematic')openArrival();
 function skyStudy(){
- if(!scenic)document.getElementById('vista').click();
+ menu(0);
  spin=false;buttons[2].classList.remove('on');
  current=innerWidth<560?[709,239,72,-.49,.89]:[702,239,54,-.24,.85];
  target=current.slice();note.textContent='Sky Wellness Deck · North Park'
 }
 if(location.hash==='#sky-deck')skyStudy();
 function groundView(){
- if(!scenic)document.getElementById('vista').click();
+ menu(0);
  current=location.hash==='#deck-rear'?[719,239,innerWidth<560?66:53,2.36,.74]:[308,220,innerWidth<560?252:269,innerWidth<560?-.1:-1.18,.89];
  target=current.slice();spin=false;
  note.textContent=location.hash==='#deck-rear'?'Sky Deck · Rear slope':'Public road · Illustrative frontage'
 }
 if(/^#(deck-rear|frontage)$/.test(location.hash))groundView();
 function parkStudy(){
- if(!scenic)document.getElementById('vista').click();
+ menu(0);
  spin=false;buttons[2].classList.remove('on');
  const west=location.hash==='#zen';
  current=west?innerWidth<560?[351,143,104,-1.83,.94]:[369,149,94,-.72,.68]:innerWidth<560?[674,229,128,1.29,1.0]:[645,221,133,.13,.73];
  target=current.slice();note.textContent=west?'Retention pond · Hall · Zen Garden':'North Park · Courts · Sky Deck'
 }
 if(/^#(park|zen)$/.test(location.hash))parkStudy();
-function aerialStudy(){
- document.getElementById('arrival')?.dismiss();
- if(!scenic)document.getElementById('vista').click();
- const bungalow=location.hash==='#aerial-c';
- spin=false;buttons[2].classList.remove('on');dayLight('Dusk');
- current=bungalow?[614,302,innerWidth<560?222:252,.38,.238]:[509,265,innerWidth<560?692:Math.max(460,655*innerHeight/innerWidth),-.91,.605];
- target=current.slice();note.textContent=(bungalow?'Type C · Bungalow':'Type A')+' · Illustrative surroundings'
+
+function legacyEstateLink(){
+ if(/^#(grounded|surroundings|aerial-[ac])$/.test(location.hash)){
+  history.replaceState(null,'',location.pathname+location.search+'#3d');
+  document.getElementById('arrival')?.dismiss();menu(0)
+ }
 }
-if(!contextGroup){buildContext();planShadow.visible=false;skyDome.visible=false;skyDome.userData.cut.value=5000}
-if(location.hash==='#surroundings')document.getElementById('vista').click();
-if(/^#aerial-[ac]$/.test(location.hash))aerialStudy();
+legacyEstateLink();
 window.addEventListener('hashchange',()=>{
  if(location.hash==='#3d'){document.getElementById('arrival')?.dismiss();if(movie)endDay.click();menu(0)}
  else if(/^#(deck-rear|frontage)$/.test(location.hash))groundView();else if(location.hash==='#sky-deck')skyStudy();else if(/^#(park|zen)$/.test(location.hash))parkStudy();else if(location.hash==='#cinematic'||!location.hash)openArrival()
- else if(/^#aerial-[ac]$/.test(location.hash))aerialStudy();
- else if(location.hash==='#surroundings'){if(scenic)endVista();document.getElementById('vista').click()}
+ else if(/^#(grounded|surroundings|aerial-[ac])$/.test(location.hash))legacyEstateLink()
  else if(location.hash==='#water-tower')location.reload()
 });
 </script>
