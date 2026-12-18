@@ -1980,9 +1980,11 @@ function openArrival(){
  card.innerHTML='<div class="tools"><button aria-label="Turn sound on" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="m16 10 5 5m0-5-5 5"/></svg></button><button>Pause film</button></div><section><small>RESIDENSI BUKIT EMAS</small><p>A day in your future home.</p><button autofocus>View 3D Masterplan &nbsp; →</button></section><em>Artist’s impression</em>';
  const [audio,toggle,enter]=card.querySelectorAll('button');
  const film=document.createElement('video');
- let paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const source=innerHeight>innerWidth?'aurum-portrait.mp4':'aurum-film.mp4';
+ film.poster=innerHeight>innerWidth?'3.jpg':'0.jpg';
+ let paused=navigator.connection?.saveData||matchMedia('(prefers-reduced-motion: reduce)').matches;
  film.className='shot';film.loop=true;film.playsInline=true;film.defaultMuted=film.muted=true;
- film.autoplay=!paused;film.preload=paused?'none':'auto';
+ film.autoplay=!paused;film.preload=paused?'none':'metadata';
  film.setAttribute('aria-label','A day at Aurum Hills');
  card.querySelector('section').before(film);
  function controls(){
@@ -1993,7 +1995,7 @@ function openArrival(){
  }
  function play(){
   paused=false;
-  film.play().catch(()=>{if(card.open)controls()})
+  if(!film.src)film.src=source;film.play().catch(()=>{if(card.open)controls()})
  }
  let counted=false;film.onplaying=()=>{if(!counted){track('film_play');counted=true}film.classList.add('ready');controls()};
  film.onpause=film.onvolumechange=controls;
@@ -2011,7 +2013,7 @@ function openArrival(){
  };
  card.querySelector('section p').before(overview);mountContact(card);document.body.append(card);card.showModal();
  document.addEventListener('visibilitychange',visibility);
- film.src=innerHeight>innerWidth?'aurum-portrait.mp4':'aurum-film.mp4';
+ if(!paused)film.src=source;
  controls();if(!paused&&!document.hidden)play()
 }
 if(!location.hash||location.hash==='#cinematic')openArrival();else project.append(overview);
