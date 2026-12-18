@@ -34,7 +34,7 @@
 <aside><button title="Zoom out">−</button> <button title="Zoom in">+</button> <button>Orbit</button><select id="light" aria-label="Time of day"><option>Sunrise</option><option selected>Day</option><option>Dusk</option><option>Night</option></select></aside>
 <nav><button class=on>Estate</button><button>North park</button><button>Play area</button><button>East path</button><button>Family walk</button><button>Pickleball</button><button>Basketball</button><button>Joggers</button></nav>
 <footer><div id=note>Drag to rotate · Pinch or scroll to zoom · Illustrative terrain</div></footer><div id=error>Loading 3D model…</div>
-<script async id="threeLib" src="three.r170.35fc18da0de5.js"></script>
+<script async id="threeLib" onerror="this.dataset.failed='yes'" src="three.r170.35fc18da0de5.js"></script>
 <style>
 nav{display:none}aside{top:15px;right:14px;display:grid;gap:5px}aside button{min-height:41px}
 header{top:22px;left:5%}footer{bottom:calc(86px + env(safe-area-inset-bottom));text-align:center;pointer-events:none}input{pointer-events:auto;display:block;margin:auto}
@@ -196,7 +196,17 @@ body:has(#levels[open]) :is(aside,#angles,#dock,#note){visibility:hidden}
 .utilities{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:16px;display:flex;align-items:center;gap:6px;z-index:12}
 .utilities button,#arrival .utilities button{padding:9px 12px;font:600 12px Arial;color:#143d34;background:#fffcf1;border:1px solid #153e342b}
 #project{width:min(92vw,570px);max-height:86dvh;overflow:auto;text-align:left;background:#fffcf2;color:#143d34;padding:24px;line-height:1.5}
-#gallery img{width:auto;height:auto;object-fit:contain}#dock button.active{box-shadow:inset 0 -4px #f9dfaa;background:#345f50;color:white}
+#gallery img{width:100%;height:clamp(140px,100dvh - 245px,73dvh);object-fit:contain}
+#levels .utilities,#gallery .utilities{position:static;justify-content:center;margin-top:4px;flex-shrink:0}
+#levels .floating,#gallery .floating{position:static;flex-shrink:0;color:white;padding:0;margin-left:auto}
+#project .floating{position:sticky;bottom:0;margin-left:auto;color:white}
+#arrival .floating{bottom:36px}
+@media(max-height:480px){
+ #levels .utilities{margin:0}#levels .floating{width:35px;height:35px}
+ #levels a{padding:2px 0}#levels .planHead h2{font-size:17px}
+ #arrival section{padding-bottom:65px}
+}
+#dock button.active{box-shadow:inset 0 -4px #f9dfaa;background:#345f50;color:white}
 #dock button:focus-visible{outline:2px solid white}
 #pricePrompt{position:fixed;z-index:15;bottom:calc(142px + env(safe-area-inset-bottom));right:12px;display:flex;background:#e4c78f;border-radius:20px;box-shadow:0 5px 24px #12382f33}
 #pricePrompt button{background:none;color:#143d34;padding:12px}
@@ -257,10 +267,11 @@ document.addEventListener('click',e=>{
 });
 const streetURL='street.6661d457b1eb.webp';
 
-let engine=null,failed=false,ready=false;
+let engine=null,failed=false,ready=false,entryPending=false;
 function staticEstate(){
  if(failed)return;
  failed=true;engine=null;
+ if(panel.querySelector('[onclick*="engine."]'))closeSheet();
  document.body.classList.remove('playing','plot','typeA');document.body.classList.add('fallback');
  const box=document.getElementById('staticPlan');box.hidden=false;
  const outline=[[290,117],[335,117],[741,231],[731,313],[726,455],[684,443],[539,383],[286,326],[308,156]],streets=[
@@ -276,7 +287,7 @@ function staticEstate(){
  for(let i=0;i<n;i++)plan+='<rect transform="translate('+(280+x/2)+' '+(110+z/2)+') rotate('+a*180/Math.PI+')" x="'+(i*p-10)+'" y="-7" width="20" height="14" fill="#fff5db" stroke="#91856d"/>';
  }
  box.innerHTML=plan+'</svg>';
- for(const [i,x,y] of [[0,20,11],[1,40,12],[3,59,18],[8,78,26],[9,91,41],[12,90,65]]){
+ for(const [i,x,y] of [[0,22,12],[1,33,2],[3,70,18],[8,81,29],[9,91,40],[12,92,55]]){
  const pin=document.createElement('button');pin.id='pin'+i;pin.style.left=x+'%';pin.style.top=y+'%';
  pin.textContent=({0:'Hall',1:'Zen Garden',3:'Park',8:'Court',9:'Sky Deck',12:'Trail'})[i];
  pin.setAttribute('aria-label',spots[i][0]);pin.onclick=()=>spot(i);box.append(pin)
@@ -284,7 +295,7 @@ function staticEstate(){
  const error=document.getElementById('error');error.hidden=false;error.textContent="Your device can't show the 3D view. Browse photos, homes and floor plans below.";
 }
 function pinFocus(i){
- closeSheet();document.getElementById('pin'+([0,1,3,8,9,12].includes(i)?i:i===2?1:i>=10?9:3)).focus()
+ closeSheet();document.getElementById('pin'+([0,1,3,8,9,12].includes(i)?i:i===2?1:i>=10?9:i===7?8:3)).focus()
 }
 
 const panel=document.querySelector('#sheet'),dock=document.querySelector('#dock'),gallery=document.querySelector('#gallery');
@@ -328,7 +339,7 @@ function priceLater(delay=45000){
 function home(i){priceLater(5000);track('home_view',{type:'ABC'[i]});preferred=i;updateContacts();let key='ABC'[i],name=['Aurelle','Aurora','Auvera'][i],img=[4,6,1][i];
  sheet(name+' · Type '+key,hero(img)+'<p>'+(i===2?'Bungalow':'Semi-detached homes')+'</p>'+button('View floor plans',"view('b-"+(13+i)+"','Floor plans')",'primary')+(engine?button('View 3D model','engine.architecture('+i+')','row')+button('Locate example on plan','engine.example('+i+')','row'):'')+(i===1?button('Living & dining','view(16)','row')+button('Family corner','view(5)','row'):''),()=>menu(2))}
 function menu(i){track('menu_open',{tab:['estate','facilities','homes','','enquire'][i]});engine?.cancel();highlight(i);
-if(i===0){closeSheet();if(engine)engine.reset();else staticEstate();return}
+if(i===0){closeSheet();if(engine)engine.reset();return}
 if(i===1)sheet('Facilities',[['Gardens & walks',1,2,3,4,12],['Sports & play',5,6,7,8],['Hall & hillside',0,10,9,11]].map(([category,...ids])=>'<h3>'+category+'</h3>'+ids.map(j=>button('<b>'+String.fromCharCode(65+j)+'</b>'+spots[j][0],'spot('+j+')','row')).join('')).join(''));
 if(i===2)sheet('Residences',hero('street','Artist’s impression · AI-assisted street concept')+(engine?button('Explore street in 3D','engine.showFacade(1,true)','primary'):'')+['Aurelle','Aurora','Auvera'].map((n,j)=>button(`<img ${imageAttrs([4,6,1][j])} alt="" src="${assets[[4,6,1][j]+'.webp']}"><div>${n}<small>Type ${'ABC'[j]} · ${j===2?'Bungalow':'Semi-D'}</small></div>`,'home('+j+')','row house')).join(''));
 if(i===3)return;
@@ -381,7 +392,12 @@ function mountContact(el){
  const a=document.createElement('a');a.className='wa floating';a.href=waLink();a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','WhatsApp');
  a.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 18 3 22l5-1.5A10 10 0 1 0 5 18Z"/><path d="M8 7q-2 5 6 9l2-2-3-1-1 1-3-3 1-1-1-3Z"/></svg>';el.append(a)
 }
-mountContact(document.body);mountContact(gallery);mountContact(document.getElementById('levels'));
+mountContact(document.body);
+for(const el of [gallery,document.getElementById('levels')]){
+ mountContact(el);
+ el.querySelector('.utilities').append(el.querySelector('.floating'))
+}
+project.append(document.querySelector('body>.floating').cloneNode(true));
 function enquire(){document.getElementById('pricePrompt')?.remove();clearTimeout(priceTimer);
  sheet('Enquire',`<a class="wa primary" target="_blank" rel="noopener" href="${waLink()}">WhatsApp</a><a href="tel:+60199177525">Call 019 917 7525</a>
  <form id="viewing" method="post" action="enquiry.php">
@@ -424,7 +440,7 @@ cv.addEventListener('webglcontextlost',e=>{
  clearTimeout(restoreTimer);restoreTimer=setTimeout(staticEstate,5000);
 });
 cv.addEventListener('webglcontextrestored',()=>{
- clearTimeout(restoreTimer);lost=false;last=performance.now();statusBox.hidden=true;statusBox.removeAttribute('style');r.shadowMap.needsUpdate=true
+ if(failed)return;clearTimeout(restoreTimer);lost=false;last=performance.now();statusBox.hidden=true;statusBox.removeAttribute('style');r.shadowMap.needsUpdate=true
 });
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
 const sun=new T.DirectionalLight(0xfff3df,2.05);sun.position.set(-250,440,220);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-315,right:315,top:315,bottom:-315,far:1100});sun.shadow.mapSize.setScalar(smallGPU?1024:2048);sun.shadow.bias=-.00018;sun.shadow.normalBias=.08;scene.add(sun,new T.HemisphereLight(0xfffefa,0xb6c7b2,1.65));
@@ -1804,7 +1820,7 @@ if(mode===7){target[0]=jog[0].body.position.x;target[1]=jog[0].body.position.z}i
 current=current.map((v,i)=>Math.abs(target[i]-v)<.0001?target[i]:v+(target[i]-v)*(1-Math.exp(-dt/240)));
 let [x,z,size,a,b]=current,aspect=innerWidth/innerHeight,s=size*Math.max(1,aspect*.85)/2;
 Object.assign(cam,{left:-s,right:s,top:s/aspect,bottom:-s/aspect});cam.updateProjectionMatrix();cam.position.set(x-515+800*Math.sin(a)*Math.cos(b),rise(x,z)+800*Math.sin(b),z-279+800*Math.cos(a)*Math.cos(b));cam.lookAt(x-515,rise(x,z)+hill(x,z)+(mode===4||mode===7?1.7:mode>=5?2:0),z-279);if(root.visible&&location.hash==="#water-tower")cam.position.y+=12*ramp(1-Math.hypot(x-706,z-432)/55);porchLight.intensity=studio.visible&&lighting[5]<1?46:0;focusLight();if(showing>=0)renderStreet(aspect,size,a,b);else r.render(scene,cam);
-labelEstate(size);if(!ready){ready=true;clearTimeout(launchDeadline)}document.querySelector('#error').hidden=true}
+labelEstate(size);if(!ready){ready=true;clearTimeout(launchDeadline);if(entryPending)track('enter_3d')}document.querySelector('#error').hidden=true}
 function fly(name,x,z,w){estate();select(1);target=[x,z,w,-.18,.66];note.textContent=name+' · Illustrative model';closeSheet()}
 function locate(i){let [n,x,z,w]=spots[i];fly(n,x,z,w);if(i===6){target=[620,221,14,-.82,.44]}if(i===1){target[3]=-.26;target[4]=.95;target[2]=innerWidth>700?59:51}if(i>=9&&i<=11){target[2]=i===10?65:46;target[4]=i===11?.31:.61;target[3]=i===11?-1.24:-.68}}
 
@@ -2039,7 +2055,7 @@ const launchDeadline=setTimeout(()=>{if(!ready)staticEstate()},15000);
 if(typeof T!=='undefined')bootEstate();
 else{
  const lib=document.getElementById('threeLib');
- lib.onload=()=>{if(!failed)bootEstate()};lib.onerror=staticEstate
+ lib.onload=()=>{if(!failed)bootEstate()};lib.onerror=staticEstate;if(lib.dataset.failed)staticEstate()
 }
 </script><script>
 function openArrival(){
@@ -2076,16 +2092,16 @@ function openArrival(){
   else if(!paused&&card.open)play()
  }
  card.oncancel=e=>e.preventDefault();
- card.dismiss=enter.onclick=()=>{if(engine)track('enter_3d');
+ card.dismiss=enter.onclick=()=>{if(ready&&engine)track('enter_3d');else if(!failed)entryPending=true;
   document.removeEventListener('visibilitychange',visibility);
-  priceLater();film.pause();project.append(overview);card.close();card.remove()
+  priceLater();film.pause();project.querySelector('dl').before(overview);card.close();card.remove()
  };
  card.querySelector('section p').before(overview);mountContact(card);document.body.append(card);card.showModal();translate();
  document.addEventListener('visibilitychange',visibility);
  if(!paused)film.src=source;
  controls();if(!paused&&!document.hidden)play()
 }
-if(!location.hash||location.hash==='#cinematic')openArrival();else{project.append(overview);priceLater()}
+if(!location.hash||location.hash==='#cinematic')openArrival();else{if(ready)track('enter_3d');else entryPending=true;project.querySelector('dl').before(overview);priceLater()}
 function legacyEstateLink(){
  if(/^#(grounded|surroundings|aerial-[ac])$/.test(location.hash)){
   history.replaceState(null,'',location.pathname+location.search+'#3d');

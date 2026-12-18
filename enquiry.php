@@ -27,10 +27,14 @@ if($name==='' || field('company')!=='' || field('consent')!=='yes' ||
 umask(0077);
 $root=realpath($_SERVER['DOCUMENT_ROOT'] ?? '');
 if(!$root || $root==='/') finish(503);
-$dir=getenv('AURUM_PRIVATE_DIR') ?: dirname($root).'/.aurum-leads';
+// Subdomains may live inside another site's public_html.
+$base=preg_replace('~/public_html(?:/.*)?$~','',$root);
+$dir=getenv('AURUM_PRIVATE_DIR') ?: ($base!==$root ? $base : dirname($root)).'/.aurum-leads';
 if(!is_dir($dir) && !@mkdir($dir,0700,true) && !is_dir($dir)) finish(503);
 $dir=realpath($dir);
 if(!$dir || str_starts_with($dir.'/',$root.'/') || (fileperms($dir)&0077)) finish(503);
+if (preg_match('~/public_html(?:/|$)~',$dir)) finish(503);
+if (!is_file($dir.'/.htaccess') && !file_put_contents($dir.'/.htaccess',"Require all denied\n")) finish(503);
 $bucket=hash('sha256',($_SERVER['REMOTE_ADDR'] ?? '').gmdate('YmdH'));
 $log=@fopen($dir.'/requests.ndjson','a+b');
 if(!$log || !flock($log,LOCK_EX)) finish(503);
