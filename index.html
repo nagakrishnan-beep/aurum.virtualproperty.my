@@ -287,7 +287,7 @@ const spots=[
 let active=0,backAction=null;
 const button=(title,fn,cls='')=>`<button class="${cls}" onclick="${fn}">${title}</button>`;
 function highlight(i){active=i;Array.from(dock.children).forEach((b,j)=>b.classList.toggle('active',i===Number(b.dataset.tab)))}
-function closeSheet(){panel.innerHTML='';document.body.classList.remove('reading')}
+function closeSheet(){if(panel.querySelector("progress"))engine?.cancel();panel.innerHTML='';document.body.classList.remove('reading')}
 function sheet(title,html,back=null){
  backAction=back;document.body.classList.add('reading');
  panel.innerHTML=`<div class="cap">${back?button('‹ Back','backAction()'):'AURUM HILLS'}${button('Close ×','closeSheet()')}</div><h2>${title}</h2>`+html;panel.scrollTop=0
@@ -1646,8 +1646,19 @@ function renderStreet(aspect,size,a,b){
 
 let hallAssets;
 async function architecture(i){
- if(i<3){showFacade(i);return}
- const id=++rev;closeSheet();note.textContent='Loading architectural model…';
+ if(i<3){
+  const task=++rev;
+  const progress=document.createElement('progress');
+  progress.setAttribute('aria-label','Preparing home');
+  const host=panel.querySelector('.cap')||note;
+  host.append(progress);
+  try{
+   await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+   if(task===rev)showFacade(i)
+  }finally{progress.remove()}
+  return
+ }
+ const id=++rev;closeSheet();note.innerHTML='Loading architectural model… <progress aria-label="Loading hall"></progress>';
  let g,m;try{[g,m]=await (hallAssets??=nativeMesh('hall').catch(e=>{hallAssets=null;throw e}))}catch(e){if(id===rev)note.textContent='Model unavailable · Retry from the menu';return}if(id!==rev)return;
  select(1);
  document.body.classList.remove('plot');showing=-1;cv.style.background='';studio.clear();let model=new T.Mesh(g,m);model.castShadow=model.receiveShadow=true;studio.add(model);
