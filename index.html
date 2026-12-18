@@ -206,6 +206,8 @@ body:has(#levels[open]) :is(aside,#angles,#dock,#note){visibility:hidden}
  #levels a{padding:2px 0}#levels .planHead h2{font-size:17px}
  #arrival section{padding-bottom:65px}
 }
+#dock #returnHome{flex:.77}
+@media(max-width:390px){#dock button{font-size:clamp(10px,3vw,12px);padding-inline:0}}
 #dock button.active{box-shadow:inset 0 -4px #f9dfaa;background:#345f50;color:white}
 #dock button:focus-visible{outline:2px solid white}
 #pricePrompt{position:fixed;z-index:15;bottom:calc(142px + env(safe-area-inset-bottom));right:12px;display:flex;background:#e4c78f;border-radius:20px;box-shadow:0 5px 24px #12382f33}
@@ -303,7 +305,7 @@ const spots=[
 ['Multipurpose Hall',377,144,65],['Zen Wellness Garden',413,153,53,"zen-7"],['Therapeutic Reflexology Walk',403,159,29],['Serene Recreational Park',628,222,204,7],['Garden Courtyard',630,216,29],['Open-air Pickleball Court',610,207,30,14],['Outdoor Fitness Station',620,221,14,11],['Children’s Playground',657,222,30,2],['Dedicated Basketball Court',678,228,32,10],['Sky Wellness Deck',719,239,32,3],['The Nest',720,242,46,9],['Hillside Canopy Lounge',717,238,33,13],['Tranquil Jogging & Biking Trail',723,293,104]];
 let active=0,backAction=null;
 const button=(title,fn,cls='')=>`<button class="${cls}" onclick="${fn}">${title}</button>`;
-function highlight(i){active=i;Array.from(dock.children).forEach((b,j)=>{const on=i===Number(b.dataset.tab);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))})}
+function highlight(i){active=i;Array.from(dock.querySelectorAll('[data-tab]')).forEach((b,j)=>{const on=i===Number(b.dataset.tab);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))})}
 function closeSheet(){if(panel.querySelector("progress"))engine?.cancel();panel.innerHTML='';document.body.classList.remove('reading')}
 function sheet(title,html,back=null){
  backAction=back;document.body.classList.add('reading');
@@ -355,7 +357,7 @@ const unconfirmed='Pending confirmation';
 for(const dd of project.querySelectorAll('dd'))if(dd.textContent.includes('{{'))dd.textContent=unconfirmed;
 let bm=false;
 const ms={
- '3D Estate':'Pelan 3D','Facilities':'Kemudahan','Homes':'Rumah','Enquire':'Pertanyaan','Project info':'Info projek','Residences':'Kediaman',
+ 'Home':'Utama','3D Estate':'Pelan 3D','Facilities':'Kemudahan','Homes':'Rumah','Enquire':'Pertanyaan','Project info':'Info projek','Residences':'Kediaman',
  'Call 019 917 7525':'Hubungi 019 917 7525','Name':'Nama','Phone':'Telefon','Preferred home':'Pilihan rumah','Choose a type':'Pilih jenis','Preferred viewing time':'Masa lawatan pilihan','Select a time':'Pilih masa',
  'Weekday morning':'Hari bekerja, pagi','Weekday afternoon':'Hari bekerja, petang','Weekend morning':'Hujung minggu, pagi','Weekend afternoon':'Hujung minggu, petang',
  'I agree to Golden Village Properties Sdn Bhd contacting me about this enquiry.':'Saya bersetuju untuk dihubungi oleh Golden Village Properties Sdn Bhd mengenai pertanyaan ini.',
@@ -379,7 +381,7 @@ function translate(){
   }
  }
  document.querySelectorAll('.locale').forEach(b=>b.textContent=bm?'EN':'BM');
- if(dock.firstChild)dock.firstChild.setAttribute('aria-label',bm?'Pelan 3D':'View estate in 3D')
+
 }
 function mountContact(el){
  if(el===document.body){
@@ -420,7 +422,23 @@ function enquire(){document.getElementById('pricePrompt')?.remove();clearTimeout
   }catch{submit.disabled=false;output.textContent='Unable to send. Check your details or contact us on WhatsApp.'}
  }
 }
-;['3D Estate','Facilities','Homes',null,'Enquire'].forEach((n,i)=>{if(!n)return;let b=document.createElement('button');b.dataset.tab=i;b.textContent=n;if(!i){b.title='View estate in 3D';b.setAttribute('aria-label',b.title);b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 11L12 3L22 11M5 9V21H10V14H14V21H19V9"/></svg>3D Estate'}b.onclick=()=>active===i&&panel.innerHTML?closeSheet():menu(i);dock.append(b)});
+const landingButton=document.createElement('button');
+landingButton.id='returnHome';
+landingButton.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 11L12 3L22 11M5 9V21H10V14H14V21H19V9"/></svg>Home';
+landingButton.onclick=()=>{
+ track('menu_open',{tab:'home'});
+ engine?.stop();engine?.cancel();closeSheet();highlight(0);engine?.reset();
+ clearTimeout(priceTimer);document.getElementById('pricePrompt')?.remove();
+ history.replaceState(null,'',location.pathname+location.search);
+ openArrival()
+};
+dock.append(landingButton);
+['3D Estate','Facilities','Homes',null,'Enquire'].forEach((name,i)=>{
+ if(!name)return;
+ const b=document.createElement('button');b.dataset.tab=i;b.textContent=name;
+ b.onclick=()=>active===i&&panel.innerHTML?closeSheet():menu(i);
+ dock.append(b)
+});
 highlight(0);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gallery.open)closeSheet()});
 

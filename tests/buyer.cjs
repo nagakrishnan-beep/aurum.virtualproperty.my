@@ -31,7 +31,9 @@ async function test(width,timeout){
  await Promise.resolve();
  assert.deepEqual(errors,[]);
  assert(q('#arrival').open);tap('#arrival section button');
- assert(!q('#staticPlan').hidden);assert.equal(q('#dock').children.length,4);
+ assert(!q('#staticPlan').hidden);assert.equal(q('#dock').children.length,5);
+ tap('#returnHome');assert(q('#arrival').open);assert.equal(q('#arrival h1').textContent,'Aurum Hills');
+ tap('#arrival section button');assert(!q('#arrival'));
  for(const btn of w.document.querySelectorAll('#staticPlan button')){btn.click();assert(q('#sheet h2'));w.closeSheet()}
  tap('[data-tab="1"]');assert(q('#sheet h2'));
  for(const i of [0,1,2]){
@@ -44,7 +46,9 @@ async function test(width,timeout){
  assert(decodeURIComponent(q('#sheet .wa').href).includes('Type C'));
  const form=q('#viewing');await form.onsubmit({preventDefault(){}});
  assert(w.dataLayer.some(e=>e[1]==='enquiry_submit'));
- tap('body>.utilities button');assert(q('#project').open);
+ tap('body>.utilities button');assert(q('#project').open);q('#project').close();
+ assert.equal(q('#returnHome').textContent,'Utama');tap('#returnHome');
+ assert(q('#arrival').open);assert(!q('#sheet h2'));
  assert.deepEqual(errors,[]);
  console.log(width,timeout?'timeout':'WebGL disabled','passed')
  }finally{w.close()}
