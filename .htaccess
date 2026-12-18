@@ -14,7 +14,7 @@ Header always set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
 Header always set CDN-Cache-Control "no-store"
 Header always set Expires "Thu, 01 Jan 1970 00:00:00 GMT"
 </FilesMatch>
-<FilesMatch "\\.(jpg|png|bin)$">
-Header set Cache-Control "public, no-cache, must-revalidate"
+<FilesMatch "\\.[a-f0-9]{12}\\.(jpg|webp|png|bin|js|mp4|mp3)$">
+Header set Cache-Control "public, max-age=31536000, immutable"
 </FilesMatch>
 </IfModule>
