@@ -33,7 +33,7 @@
 <p id="priceFrom" data-amount="{{PRICE_FROM}}">Prices on request</p></main>
 <aside><button title="Zoom out">−</button> <button title="Zoom in">+</button> <button>Orbit</button><select id="light" aria-label="Time of day"><option>Sunrise</option><option selected>Day</option><option>Dusk</option><option>Night</option></select></aside>
 <nav><button class=on>Estate</button><button>North park</button><button>Play area</button><button>East path</button><button>Family walk</button><button>Pickleball</button><button>Basketball</button><button>Joggers</button></nav>
-<footer><div id=note>Tap a home or label · Drag to rotate · Pinch or scroll to zoom</div></footer><div id=error>Loading 3D model…</div>
+<footer><div id=note>Tap a home · Double-tap to zoom · Two fingers to pan</div></footer><div id=error>Loading 3D model…</div>
 <script async id="threeLib" onerror="this.dataset.failed='yes'" src="three.r170.35fc18da0de5.js"></script>
 <style>
 nav{display:none}aside{top:15px;right:14px;display:grid;gap:5px}aside button{min-height:41px}
@@ -101,7 +101,22 @@ aside button{width:46px;padding:0;display:grid;place-items:center}
 @media(max-width:350px){#dayGo{top:68px}}
 </style>
 <style>
-</style><button id="dayGo">A day in Aurum</button><div id="periods" hidden></div>
+#explorer{position:fixed;left:14px;top:14px;z-index:13;display:grid;gap:6px;justify-items:start}
+#explorer>div{display:flex;align-items:center;padding:3px;background:#fffdf6;border-radius:16px;box-shadow:0 4px 20px #12382f20}
+#explorer :is(select,button){background:transparent;color:#12382f;border:none;border-radius:12px;font:600 13px Arial;height:42px;padding:0 10px;cursor:pointer}
+#explorer #perspective,#explorer button[aria-pressed=true]{background:#12382f;color:white}
+#explorer #alignPlan,#explorer #resetCamera{min-width:40px}
+#explorer #bearing{display:inline-block;color:#976421;font-size:20px}
+#explorer input{width:108px;accent-color:#12382f}
+:is(.plot,.reading,.playing,.fallback) #explorer,#explorer [hidden],.walking #dayGo,.walking aside button:nth-child(3){display:none!important}
+#dayGo{top:76px}
+@media(max-width:550px){
+ #explorer{left:9px;top:65px}
+ #explorer :is(select,button){padding:0 6px;font-size:12px}
+ #dayGo{top:10px;left:9px;font-size:11px}
+ #explorer input{width:90px}
+}
+</style><button id="dayGo">Guided tour</button><div id="periods" hidden></div>
 <div id="story"><div aria-live="polite"></div><button></button><button></button><button></button><i></i></div>
 
 <style>
@@ -353,12 +368,13 @@ function priceLater(delay=45000){
   document.body.append(prompt);translate();setTimeout(()=>prompt.remove(),15000)
  },delay)
 }
-function home(i){priceLater(5000);track('home_view',{type:'ABC'[i]});preferred=i;updateContacts();let key='ABC'[i],name=['Aurelle','Aurora','Auvera'][i],img=[4,6,1][i];
- sheet(name+' · Type '+key,hero(img)+'<p>'+(i===2?'Bungalow':'Semi-detached homes')+'</p>'+button('View floor plans',"view('b-"+(13+i)+"','Floor plans')",'primary')+(engine?button('View 3D model','engine.architecture('+i+')','row')+button('Locate example on plan','engine.example('+i+')','row'):'')+(i===1?button('Living & dining','view(16)','row')+button('Family corner','view(5)','row'):''),()=>menu(2))}
+const residenceTours=[null,null,null];
+function home(i,picked=false){priceLater(5000);track('home_view',{type:'ABC'[i]});preferred=i;updateContacts();let key='ABC'[i],name=['Aurelle','Aurora','Auvera'][i],img=[4,6,1][i];
+ sheet(name+' · Type '+key,hero(img)+'<p>'+(i===2?'Bungalow':'Semi-detached homes')+'</p>'+button('View floor plans',"view('b-"+(13+i)+"','Floor plans')",'primary')+(engine?button('View 3D model','engine.architecture('+i+')','row')+(picked?button('Street View at this home','engine.street()','row')+button('Locate this home','engine.pin()','row'):button('Locate example on plan','engine.example('+i+')','row')):'')+(residenceTours[i]?button('360° tour','location.href=residenceTours['+i+']','row'):'')+(i===1?button('Living & dining','view(16)','row')+button('Family corner','view(5)','row'):''),()=>menu(2))}
 function menu(i){track('menu_open',{tab:['estate','facilities','homes','','enquire'][i]});engine?.cancel();highlight(i);
 if(i===0){closeSheet();if(engine)engine.reset();return}
 if(i===1)sheet('Facilities',[['Gardens & walks',1,2,3,4,12],['Sports & play',5,6,7,8],['Hall & hillside',0,10,9,11]].map(([category,...ids])=>'<h3>'+category+'</h3>'+ids.map(j=>button('<b>'+String.fromCharCode(65+j)+'</b>'+spots[j][0],'spot('+j+')','row')).join('')).join(''));
-if(i===2)sheet('Residences',hero('street','Artist’s impression · AI-assisted street concept')+(engine?button('Explore street in 3D','engine.showFacade(1,true)','primary'):'')+['Aurelle','Aurora','Auvera'].map((n,j)=>button(`<img ${imageAttrs([4,6,1][j])} alt="" src="${assets[[4,6,1][j]+'.webp']}"><div>${n}<small>Type ${'ABC'[j]} · ${j===2?'Bungalow':'Semi-D'}</small></div>`,'home('+j+')','row house')).join(''));
+if(i===2)sheet('Residences',hero('street','Artist’s impression · AI-assisted street concept')+(engine?button('Street View','engine.street(true)','primary'):'')+['Aurelle','Aurora','Auvera'].map((n,j)=>button(`<img ${imageAttrs([4,6,1][j])} alt="" src="${assets[[4,6,1][j]+'.webp']}"><div>${n}<small>Type ${'ABC'[j]} · ${j===2?'Bungalow':'Semi-D'}</small></div>`,'home('+j+')','row house')).join(''));
 if(i===3)return;
 if(i===4)enquire()}
 const unitNames=['Type A Aurelle','Type B Aurora','Type C Auvera'];
@@ -666,7 +682,7 @@ for(const side of [-1,1]){
 box(u-8.55*sign*sinRow,v+8.55*sign*cosRow,4.2,3.9,2.4,'#b3c399',-2.4,t);
 }
 for(let d of (corner?[-3.6]:[-5.6,5.6])){
-let type=corner?'C':rowNo===11&&i===4?'A':rowNo<=2||rowNo===3&&i<3?'A':'B';
+let type=corner?'C':rowNo>=10?'A':'B'; // Rev B legend, lots 1–30 in pink
 
 let a=u+d*Math.cos(t),b=v+d*Math.sin(t);
 (homes[type]??=[]).push([a,b]);
@@ -674,9 +690,10 @@ function place(X,Z,w,l,h,col,y){box(a+X*Math.cos(t)-Z*sign*Math.sin(t),b+X*Math.
 // Pick the actual footprint in its local axes without testing every window and tree.
 const world=new T.Matrix4().makeRotationY(-t).setPosition(a-515,fixedRL,b-279);
 const half=corner?5.6:4.925,deep=corner?7.7:6.5;
-homeTargets.push({a,b,t,sign,world,inverse:world.clone().invert(),
- bounds:new T.Box3(new T.Vector3(-half,0,-deep),new T.Vector3(half,8.85,deep))});
 const lane=[0,1,1,2,1,2,2,3,2,3,3,3][rowNo];
+homeTargets.push({a,b,t,sign,type,lane,level:fixedRL,world,inverse:world.clone().invert(),
+ bounds:new T.Box3(new T.Vector3(-half,0,-deep),new T.Vector3(half,8.85,deep))});
+
 const streetPath=roads[lane],idx=lane===1?(a<533?0:1):a<streetPath[8][0]?7:8;
 const [ax,az]=streetPath[idx],[ex,ez]=streetPath[idx+1],dx=ex-ax,dz=ez-az;
 const depth=((az-b)*dx-(ax-a)*dz-sign*6.96*Math.hypot(dx,dz))/(sign*(cosRow*dx+sinRow*dz));
@@ -1236,7 +1253,7 @@ const landmarks=[
 });
 function labelEstate(size){
  const boxes=[],W=innerWidth,H=innerHeight,small=W<550,detail=size<285;
- const enabled=!movie&&root.visible&&mode<=3&&size>18&&!document.body.classList.contains('reading');
+ const enabled=!walk&&!filter.value&&!movie&&root.visible&&mode<=3&&size>18&&!document.body.classList.contains('reading');
  for(const item of landmarks){
   const {el,id,height,point}=item,[title,u,v]=id===13?['Water Tower',706,432]:spots[id];
   let show=enabled&&!(/^#(park|zen|sky-deck|deck-rear|frontage)$/.test(location.hash))&&boxes.length<(small?4:7);
@@ -1247,7 +1264,7 @@ function labelEstate(size){
   if(show){
    point.set(u-515,height+rise(u,v),v-279).project(cam);
    const x=Math.round((1+point.x)*W/2),y=Math.round((1-point.y)*H/2)-7,w=(item.width??=el.offsetWidth)/2;
-   show=x>w+9&&x<W-w-9&&y>96&&y<H-126&&(small||x+w<W-75||y>271)&&!boxes.some(b=>Math.abs(x-b.x)<w+b.w+10&&Math.abs(y-b.y)<42);
+   show=x>w+9&&x<W-w-9&&y>96&&(y>144||x-w>320)&&y<H-126&&(small||x+w<W-75||y>271)&&!boxes.some(b=>Math.abs(x-b.x)<w+b.w+10&&Math.abs(y-b.y)<42);
    if(show){boxes.push({x,y,w});el.style.left=x+'px';el.style.top=y+'px'}
   }
   if(item.visible!==show){item.visible=show;el.tabIndex=show?0:-1;el.style.pointerEvents=show?'auto':'none';el.style.opacity=show?'1':'0';el.setAttribute('aria-hidden',String(!show))}
@@ -1255,29 +1272,118 @@ function labelEstate(size){
 }
 
 function select(n){if(n===4&&mode===4&&+bar.value<duration){paused=!paused;start=performance.now()-Number(bar.value);buttons[7].textContent=paused?'Resume':'Pause';return}
-mode=n;paused=false;bar.value=0;bar.style.display=n===4?'block':'none';buttons[7].textContent=n===4?'Pause':'Family walk';target=views[n].slice();spin=false;start=performance.now();buttons.forEach((b,i)=>b.classList.toggle('on',i===n+3));note.textContent=['Tap a home or label · Drag to rotate · Pinch or scroll to zoom','Pedestrian path · Seating circles, courts, outdoor gym and play area','Playground · Equipment and planting are schematic','East path · Indicative alignment along the estate edge','Family walk · Drag to rotate or use the slider to explore','Pickleball · Rally on the north court','Basketball · Half-court practice','Jogging · Following a runner along the pedestrian path'][n]}
+mode=n;paused=false;bar.value=0;bar.style.display=n===4?'block':'none';buttons[7].textContent=n===4?'Pause':'Family walk';target=views[n].slice();spin=false;start=performance.now();buttons.forEach((b,i)=>b.classList.toggle('on',i===n+3));note.textContent=['Tap a home · Double-tap to zoom · Two fingers to pan','Pedestrian path · Seating circles, courts, outdoor gym and play area','Playground · Equipment and planting are schematic','East path · Indicative alignment along the estate edge','Family walk · Drag to rotate or use the slider to explore','Pickleball · Rally on the north court','Basketball · Half-court practice','Jogging · Following a runner along the pedestrian path'][n]}
 buttons.forEach((b,i)=>b.onclick=()=>{if(i>=3)select(i-3);else if(i===2){spin=!spin;b.classList.toggle('on',spin)}else target[2]=Math.min(1050,Math.max(10,target[2]*(i?.78:1.28)))});
 const picker=new T.Raycaster(),localRay=new T.Ray(),hitPoint=new T.Vector3();
 let press=null;
-function focusHome(e){
- const rect=cv.getBoundingClientRect();
- picker.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},cam);
- let nearest=Infinity,home=null;
- for(const h of homeTargets){
-  if(!localRay.copy(picker.ray).applyMatrix4(h.inverse).intersectBox(h.bounds,hitPoint))continue;
-  const distance=hitPoint.applyMatrix4(h.world).distanceTo(picker.ray.origin);
-  if(distance<nearest){nearest=distance;home=h}
+const explorer=document.createElement('div');
+explorer.id='explorer';
+explorer.innerHTML=`<div>
+<select id="perspective" aria-label="Viewing mode"><option>Estate View</option><option>Street View</option><option>Residence View</option></select>
+<select aria-label="Highlight homes" id="filterHomes"><option value="">All homes</option><option value="A">Type A</option><option value="B">Type B</option><option value="C">Type C</option></select>
+<button title="Align to plan" aria-label="Compass · Align to plan" id="alignPlan"><b id="bearing">↑</b></button>
+<button title="Reset camera" aria-label="Reset camera" id="resetCamera" style="font-size:20px">↺</button></div>
+<div hidden><select aria-label="Residential road"><option>Park road</option><option>Middle road</option><option>South road</option></select>
+<input type="range" aria-label="Along road" min="0" max="1000" value="0"><button aria-pressed="false">Play walk</button></div>`;
+document.body.append(explorer);
+const [perspective,filter,roadChoice]=explorer.querySelectorAll('select');
+const [align,resetCamera,playWalk]=explorer.querySelectorAll('button');
+const slider=explorer.querySelector('input'),eye=new T.PerspectiveCamera(68,1,.08,900);
+let walk=null,pickedHome=null,tapTimer,priorTap;
+const caps=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0xffb42c}),homeTargets.length);
+caps.frustumCulled=false;caps.visible=false;root.add(caps);
+filter.onchange=()=>{
+ caps.count=0;
+ for(const h of homeTargets)if(h.type===filter.value){
+  const m=h.world.clone().scale(new T.Vector3(h.type==='C'?11:10,.28,h.type==='C'?15:13));
+  m.setPosition(h.a,h.level+8.86,h.b);caps.setMatrixAt(caps.count++,m)
  }
- if(!home)return;
- const {a,b,t,sign}=home;
- fly('Street view',a,b,innerWidth<600?29:40);
+ caps.instanceMatrix.needsUpdate=true;caps.visible=!!caps.count;
+ if(caps.visible){select(0);note.textContent='Type '+filter.value+' · Tap a gold roof for details'}
+ else note.textContent='Tap a home or facility'
+};
+function clearNavigation(){
+ clearTimeout(tapTimer);priorTap=null;
+ if(walk){walk=null;cv.style.background='';document.body.classList.remove('walking')}
+ perspective.selectedIndex=0;filter.hidden=false;slider.parentElement.hidden=true;
+ filter.value='';caps.visible=false
+}
+function pathFor(lane){return lane===1?roads[1].slice(0,3):roads[lane].slice(7)}
+function roadPoint(lane,f){
+ const [p,q,r]=pathFor(lane),x=p[0]+(r[0]-p[0])*(.035+.93*f);
+ const [u,v]=x<q[0]?[p,q]:[q,r],slope=(v[1]-u[1])/(v[0]-u[0]);
+ return [x,u[1]+(x-u[0])*slope,Math.atan(slope)]
+}
+function autoplay(on){
+ walk.play=on;playWalk.textContent=on?'Pause':'Play walk';playWalk.setAttribute('aria-pressed',String(on))
+}
+function enterStreet(fresh=false){
+ const h=fresh?null:pickedHome,lane=h?.lane||roadChoice.selectedIndex+1;
+ estate();select(0);closeSheet();highlight(0);roadChoice.selectedIndex=lane-1;
+ const [p,,r]=pathFor(lane);
+ const f=h?Math.max(0,Math.min(1,((h.a-h.sign*17*Math.sin(h.t)-p[0])/(r[0]-p[0])-.035)/.93)):0;
+ walk={lane,f,yaw:h?Math.atan2(Math.sin(h.t)*h.sign,Math.cos(h.t)*h.sign):Math.PI/2+roadPoint(lane,f)[2],pitch:h ? .17 : .055};
+ eye.fov=68;autoplay(false);slider.value=f*1000;
+ perspective.selectedIndex=1;slider.parentElement.hidden=false;filter.hidden=true;
+ document.body.classList.add('walking');note.textContent='Drag to look around · Slide to move · Tap a home'
+}
+function renderWalk(aspect,dt){
+ if(walk.play){
+  walk.f=Math.min(1,walk.f+dt/90000);slider.value=walk.f*1000;
+  if(walk.f===1)autoplay(false)
+ }
+ const [x,z,t]=roadPoint(walk.lane,walk.f),X=x+4.35*Math.sin(t),Z=z-4.35*Math.cos(t);
+ eye.position.set(X-515,rise(X,Z)+1.92,Z-279);
+ eye.aspect=aspect;eye.updateProjectionMatrix();eye.rotation.set(walk.pitch,-walk.yaw,0,'YXZ');
+ cv.style.background=lightControl.value==='Night'?'#152438':'linear-gradient(#96bdd6,#fff9eb 58%,#d6d4be)';
+ r.render(scene,eye)
+}
+perspective.onchange=()=>{const i=perspective.selectedIndex;perspective.selectedIndex=walk?1:0;
+ if(i===2)menu(2);else if(i)enterStreet(true);else menu(0)};
+roadChoice.onchange=()=>enterStreet(true);
+slider.oninput=()=>{autoplay(false);walk.f=slider.value/1000};
+playWalk.onclick=()=>{if(walk.f>=1)walk.f=0;autoplay(!walk.play)};
+resetCamera.onclick=()=>walk?enterStreet(true):menu(0);
+align.onclick=()=>{if(walk)walk.yaw=0;else{spin=false;target[3]=current[3]-Math.atan2(Math.sin(current[3]),Math.cos(current[3]));buttons[2].classList.remove('on')}};
+function pin(){
+ const {a,b,t,sign}=pickedHome;
+ fly('Selected home',a,b,innerWidth<600?29:40);
  const yaw=-t+(sign<0?Math.PI:0)+.31;
  target[3]=current[3]+Math.atan2(Math.sin(yaw-current[3]),Math.cos(yaw-current[3]));
- target[4]=.45;
- highlight(0);note.textContent='Illustrative exterior · Tap Aurum Masterplan to reset'
+ target[4]=.45;highlight(0)
+}
+function tapAt(e){
+ if(priorTap&&Math.hypot(e.clientX-priorTap.clientX,e.clientY-priorTap.clientY)<28){
+  clearTimeout(tapTimer);priorTap=null;
+  if(walk){zoomBy(.65);return}
+  picker.setFromCamera({x:e.clientX*2/innerWidth-1,y:1-e.clientY*2/innerHeight},cam);
+  let y=0;
+  for(let i=0;i<4;i++){
+   picker.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-y),hitPoint);
+   y=rise(hitPoint.x+515,hitPoint.z+279)
+  }
+  target[0]=Math.max(285,Math.min(745,hitPoint.x+515));target[1]=Math.max(90,Math.min(465,hitPoint.z+279));zoomBy(.48);return
+ }
+ clearTimeout(tapTimer);priorTap=e;
+ tapTimer=setTimeout(()=>{priorTap=null;if(root.visible&&!movie&&!document.body.classList.contains('reading'))focusHome(e)},280)
+}
+function focusHome(e){
+ const rect=cv.getBoundingClientRect();
+ picker.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},walk?eye:cam);
+ let nearest=Infinity,chosen=null;
+ for(const h of homeTargets){
+  if(filter.value&&filter.value!==h.type)continue;
+  if(!localRay.copy(picker.ray).applyMatrix4(h.inverse).intersectBox(h.bounds,hitPoint))continue;
+  const distance=hitPoint.applyMatrix4(h.world).distanceTo(picker.ray.origin);
+  if(distance<nearest){nearest=distance;chosen=h}
+ }
+ if(!chosen)return;
+ pickedHome=chosen;if(walk)autoplay(false);
+ highlight(2);home('ABC'.indexOf(chosen.type),true)
+
 }
 const fingers=new Map();
-function zoomBy(f){target[2]=showing>=0?Math.max(19,Math.min(95,target[2]*f)):Math.max(7,Math.min(1050,target[2]*f))}
+function zoomBy(f){if(walk){eye.fov=Math.max(35,Math.min(85,eye.fov*f));return}target[2]=showing>=0?Math.max(19,Math.min(95,target[2]*f)):Math.max(7,Math.min(1050,target[2]*f))}
 buttons[0].onclick=()=>zoomBy(1.28);buttons[1].onclick=()=>zoomBy(1/1.28);
 cv.addEventListener('wheel',e=>{
  e.preventDefault();
@@ -1288,20 +1394,30 @@ let startSpan=0,initialSize=0;
 function spanSize(){const [a,b]=fingers.values();return Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]))}
 function resetGesture(){
  drag=null;
- if(fingers.size===2){startSpan=spanSize();initialSize=target[2]}
- if(fingers.size===1)drag=[...fingers.values().next().value,target[3],target[4]];
+ if(fingers.size===2){startSpan=spanSize();initialSize=walk?eye.fov:target[2];clearTimeout(tapTimer);priorTap=null}
+ if(fingers.size===1)drag=[...fingers.values().next().value,...(walk?[walk.yaw,walk.pitch]:[target[3],target[4]])];
 }
 cv.onpointerdown=e=>{
  press=!fingers.size&&e.button===0&&root.visible&&!movie&&mode<=3&&!document.body.classList.contains('reading')?[e.clientX,e.clientY,e.pointerId]:null;
  fingers.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);resetGesture();spin=false;buttons[2].classList.remove('on')};
 cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(!fingers.delete(e.pointerId))return;
  const tap=press&&press[2]===e.pointerId&&e.type==='pointerup'&&Math.hypot(e.clientX-press[0],e.clientY-press[1])<6;
- press=null;resetGesture();if(tap)focusHome(e)};
+ press=null;resetGesture();if(tap)tapAt(e)};
 cv.onpointermove=e=>{
  if(!fingers.has(e.pointerId))return;
  if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>=6)press=null;
+ const [px,py]=fingers.get(e.pointerId);
  fingers.set(e.pointerId,[e.clientX,e.clientY]);
- if(fingers.size===2)zoomBy(initialSize*startSpan/spanSize()/target[2]);
+ if(fingers.size===2){
+  zoomBy(initialSize*startSpan/spanSize()/(walk?eye.fov:target[2]));
+  if(!walk&&root.visible&&!movie&&mode<=3){
+   const scale=target[2]*Math.max(1,innerWidth/innerHeight*.85)/innerWidth/2;
+   const dx=(e.clientX-px)*scale,dy=(e.clientY-py)*scale/Math.sin(current[4]),c=Math.cos(current[3]),s=Math.sin(current[3]);
+   target[0]=Math.max(285,Math.min(745,target[0]-dx*c-dy*s));
+   target[1]=Math.max(90,Math.min(465,target[1]+dx*s-dy*c))
+  }
+ }
+ else if(drag&&walk){walk.yaw=drag[2]-(e.clientX-drag[0])*.006;walk.pitch=Math.max(-.7,Math.min(1.1,drag[3]+(e.clientY-drag[1])*.005))}
  else if(drag){target[3]=drag[2]+(e.clientX-drag[0])*.008;target[4]=Math.max(showing>=0?-.026:.35,Math.min(1.56,drag[3]+(e.clientY-drag[1])*.006))}
 };
 let prevScale=1;
@@ -1605,7 +1721,7 @@ forest();
 const porchLight=new T.PointLight(0xffce84,0,36,1.4);porchLight.position.set(4,6,11);scene.add(porchLight);
 const studio=new T.Group();scene.add(studio);studio.visible=false;
 let rev=0;
-function estate(){document.body.classList.remove('plot');showing=-1;cv.style.background='';rev++;if(studio.visible)select(0);root.visible=true;studio.visible=false}
+function estate(){clearNavigation();document.body.classList.remove('plot');showing=-1;cv.style.background='';rev++;if(studio.visible)select(0);root.visible=true;studio.visible=false}
 // Reference-led exterior studies. Positive Z faces the street.
 
 const streetCam=new T.PerspectiveCamera(42,1,.15,380),avenue=new T.Group();
@@ -1816,7 +1932,7 @@ function buildStreet(){
  grove.visible=wide;grove.name="backgroundTrees";grove.castShadow=grove.receiveShadow=true;avenue.add(grove)
  });
 }
-function showFacade(i,overview=false){
+function showFacade(i,overview=false){clearNavigation();
  document.body.classList.toggle("typeA",!overview);sectionMode=0;cutBar.setAttribute('aria-label',streetNames[i]+' interior views');avenueReset();
  buildStreet();rev++;select(1);closeSheet();studio.clear();studio.add(avenue);
  showing=i;wide=overview;document.body.classList.toggle('plot',!overview);
@@ -1855,7 +1971,7 @@ function renderStreet(aspect,size,a,b){
 }
 
 let hallAssets;
-async function architecture(i){
+async function architecture(i){clearNavigation();
  if(i<3){
   const task=++rev;
   const progress=document.createElement('progress');
@@ -1960,7 +2076,7 @@ if(root.visible&&!movie?.stop){
 if(mode===7){target[0]=jog[0].body.position.x;target[1]=jog[0].body.position.z}if(spin)target[3]+=dt*.00017;
 current=current.map((v,i)=>Math.abs(target[i]-v)<.0001?target[i]:v+(target[i]-v)*(1-Math.exp(-dt/240)));
 let [x,z,size,a,b]=current,aspect=innerWidth/innerHeight,s=size*Math.max(1,aspect*.85)/2;
-Object.assign(cam,{left:-s,right:s,top:s/aspect,bottom:-s/aspect});cam.updateProjectionMatrix();cam.position.set(x-515+800*Math.sin(a)*Math.cos(b),rise(x,z)+800*Math.sin(b),z-279+800*Math.cos(a)*Math.cos(b));cam.lookAt(x-515,rise(x,z)+hill(x,z)+(mode===4||mode===7?1.7:mode>=5?2:0),z-279);if(root.visible&&location.hash==="#water-tower")cam.position.y+=12*ramp(1-Math.hypot(x-706,z-432)/55);porchLight.intensity=studio.visible&&lighting[5]<1?46:0;focusLight();if(showing>=0)renderStreet(aspect,size,a,b);else r.render(scene,cam);
+Object.assign(cam,{left:-s,right:s,top:s/aspect,bottom:-s/aspect});cam.updateProjectionMatrix();cam.position.set(x-515+800*Math.sin(a)*Math.cos(b),rise(x,z)+800*Math.sin(b),z-279+800*Math.cos(a)*Math.cos(b));cam.lookAt(x-515,rise(x,z)+hill(x,z)+(mode===4||mode===7?1.7:mode>=5?2:0),z-279);if(root.visible&&location.hash==="#water-tower")cam.position.y+=12*ramp(1-Math.hypot(x-706,z-432)/55);porchLight.intensity=studio.visible&&lighting[5]<1?46:0;focusLight();align.firstChild.style.transform="rotate("+(walk?-walk.yaw:a)+"rad)";if(walk)renderWalk(aspect,dt);else if(showing>=0)renderStreet(aspect,size,a,b);else r.render(scene,cam);
 labelEstate(size);if(!ready){ready=true;clearTimeout(launchDeadline);if(entryPending)track('enter_3d')}document.querySelector('#error').hidden=true}
 function fly(name,x,z,w){estate();select(1);target=[x,z,w,-.18,.66];note.textContent=name+' · Illustrative model';closeSheet()}
 function locate(i){let [n,x,z,w]=spots[i];fly(n,x,z,w);if(i===6){target=[620,221,14,-.82,.44]}if(i===1){target[3]=-.26;target[4]=.95;target[2]=innerWidth>700?59:51}if(i>=9&&i<=11){target[2]=i===10?65:46;target[4]=i===11?.31:.61;target[3]=i===11?-1.24:-.68}}
@@ -2169,8 +2285,8 @@ function parkStudy(){
 
  cv.addEventListener('pointerdown',closeSheet);
  Object.assign(window,{drawLevel,levelsPanel,scalePlan,plotView});
- engine={architecture,locate,showFacade,groundView,parkStudy,skyStudy,
- cancel(){rev++},stop(){if(movie)endDay.click()},
+ engine={street:enterStreet,pin,architecture,locate,showFacade,groundView,parkStudy,skyStudy,
+ cancel(){clearTimeout(tapTimer);priorTap=null;if(walk)autoplay(false);rev++},stop(){if(movie)endDay.click()},
  example(i){const key='ABC'[i];fly(streetNames[i],...homes[key][0],48)},
  reset(){const leaving=studio.visible;estate();select(0);if(leaving||matchMedia('(prefers-reduced-motion: reduce)').matches)current=target.slice()}
  };
