@@ -370,7 +370,7 @@ function priceLater(delay=45000){
 }
 const residenceTours=[null,null,null];
 function home(i,picked=false){priceLater(5000);track('home_view',{type:'ABC'[i]});preferred=i;updateContacts();let key='ABC'[i],name=['Aurelle','Aurora','Auvera'][i],img=[4,6,1][i];
- sheet(name+' · Type '+key,hero(img)+'<p>'+(i===2?'Bungalow':'Semi-detached homes')+'</p>'+button('View floor plans',"view('b-"+(13+i)+"','Floor plans')",'primary')+(engine&&i===0?button('Furnished dollhouse','engine.openAurelle()','row'):'')+(engine?button('View 3D model','engine.architecture('+i+')','row')+(picked?button('Street View at this home','engine.street()','row')+button('Locate this home','engine.pin()','row'):button('Locate example on plan','engine.example('+i+')','row')):'')+(residenceTours[i]?button('360° tour','location.href=residenceTours['+i+']','row'):'')+(i===1?button('Living & dining','view(16)','row')+button('Family corner','view(5)','row'):''),()=>menu(2))}
+ sheet(name+' · Type '+key,hero(img)+'<p>'+(i===2?'Bungalow':'Semi-detached homes')+'</p>'+button('View floor plans',"view('b-"+(13+i)+"','Floor plans')",'primary')+(engine?button('Furnished dollhouse','engine.openDoll('+i+')','row'):'')+(engine?button('View 3D model','engine.architecture('+i+')','row')+(picked?button('Street View at this home','engine.street()','row')+button('Locate this home','engine.pin()','row'):button('Locate example on plan','engine.example('+i+')','row')):'')+(residenceTours[i]?button('360° tour','location.href=residenceTours['+i+']','row'):'')+(i===1?button('Living & dining','view(16)','row')+button('Family corner','view(5)','row'):''),()=>menu(2))}
 function menu(i){track('menu_open',{tab:['estate','facilities','homes','','enquire'][i]});engine?.cancel();highlight(i);
 if(i===0){closeSheet();if(engine)engine.reset();return}
 if(i===1)sheet('Facilities',[['Gardens & walks',1,2,3,4,12],['Sports & play',5,6,7,8],['Hall & hillside',0,10,9,11]].map(([category,...ids])=>'<h3>'+category+'</h3>'+ids.map(j=>button('<b>'+String.fromCharCode(65+j)+'</b>'+spots[j][0],'spot('+j+')','row')).join('')).join(''));
@@ -1993,7 +1993,7 @@ async function architecture(i){clearNavigation();
 }
 const sunDir=new T.Vector3(),across=new T.Vector3(),upLight=new T.Vector3();
 function focusLight(){
- const [x,z,w]=current,dist=showing===0&&sectionMode?12:Math.max(28,Math.min(335,w*.76)),cam9=sun.shadow.camera;
+ const [x,z,w]=current,dist=showing>=0&&sectionMode?14:Math.max(28,Math.min(335,w*.76)),cam9=sun.shadow.camera;
  const step=2*dist/sun.shadow.mapSize.x,center=sun.target.position;
  sunDir.set(lighting[0],lighting[1],lighting[2]);
  across.set(sunDir.z,0,-sunDir.x).normalize();upLight.crossVectors(sunDir,across).normalize();
@@ -2169,33 +2169,44 @@ const traces=[
 ];
 let sectionMode=0;
 const cutBar=document.querySelector('#cuts'),cutNames=['Exterior','Ground floor','First floor'],study=new T.Group();
-const planMaps=[],printMaterials=[],paper=new T.PlaneGeometry(1,1);
-const plaster=new T.MeshStandardMaterial({color:0xe5c99f}),ink=new T.MeshBasicMaterial({color:0x23473e}),baseMat=new T.MeshStandardMaterial({color:0xbcaa8e});
 cutNames.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>changeCut(i);cutBar.append(b)});
 function avenueReset(){avenue.visible=true;[...cutBar.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===sectionMode))}
 // Type A: align the 111-unit plan bay with the paired facade's 7.925 m
 // module (party axis x=.125, outside x=8.05 in the exported typeA mesh).
 // Local horizontal coordinates follow sheet 13. Heights are in metres.
-const aurelleFloors=[];
-function aurelle(f){
- if(aurelleFloors[f])return aurelleFloors[f];
- const group=new T.Group(),k=7.925/111,L=f?542:165,F=f?299:244;
+const furnishedFloors=new Map();
+function furnished(type,f){
+ const key=type*2+f;
+ if(furnishedFloors.has(key))return furnishedFloors.get(key);
+ const [L,back,right,F]=[
+  [165,69,276,244],[542,69,653,299],
+  [124,91,226,249],[503,92,604,296],
+  [199,74,327,255],[570,78,702,322]
+ ][key],k=[7.925,9.144,9.144][type]/(right-L);
+ const group=new T.Group();
+ group.userData={key,width:(right-L)*k+2.8,depth:(F-back)*k+1.2};
  const batches=new Map(),pose=new T.Object3D(),mat=new T.MeshStandardMaterial({roughness:.83});
  const oak=0xb98659,dark=0x624533,white=0xfff8e9,green=0x426761,brass=0xc99a57,steel=0x36474a,stone=0xeee4d3;
  function put(x,z,w,d,h,c,y=0,angle=0,g=cube){
-  pose.position.set((x-L-55.5)*k,3.1+y+h/2,(z-(F+69)/2)*k);
+  pose.position.set((x-(L+right)/2)*k,3.1+y+h/2,(z-(F+back)/2)*k);
   pose.scale.set(w*k,h,d*k);pose.rotation.y=angle;pose.updateMatrix();
   if(!batches.has(g))batches.set(g,[]);
   batches.get(g).push([pose.matrix.clone(),new T.Color(c)])
  }
  const round=(x,z,w,h,c,y=0)=>put(x,z,w,w,h,c,y,0,disc);
- function floor(x,z,X,Z,timber=false){
-  put((x+X)/2,(z+Z)/2,X-x,Z-z,.29,0xa98b6a,-.29);
-  const n=Math.ceil((X-x)/(timber?4:13)),m=Math.ceil((Z-z)/(timber?38:13));
-  for(let i=0;i<n;i++)for(let j=0;j<m;j++){
-   const w=(X-x)/n,d=(Z-z)/m;
-   put(x+(i+.5)*w,z+(j+.5)*d,w-.075,d-.075,.018,timber?[0xd9b387,0xd6ae80,0xe1bc93,0xd8b28b][(i*3+j)%4]:stone)
-  }
+ // Aurelle, Aurora and Auvera brochures, Floor Finishes. Tiles are one of three listed
+ // dry-area options. Colour and module are illustrative on both levels.
+ function tiles(x,z,X,Z,y,h,c){
+  const step=12;
+  for(let u=L+Math.floor((x-L)/step)*step;u<X;u+=step)
+   for(let v=69+Math.floor((z-69)/step)*step;v<Z;v+=step){
+    const a=Math.max(x,u),b=Math.max(z,v),r=Math.min(X,u+step),t=Math.min(Z,v+step);
+    put((a+r)/2,(b+t)/2,r-a-.1,t-b-.1,h,c,y)
+   }
+ }
+ function floor(x,z,X,Z){
+  put((x+X)/2,(z+Z)/2,X-x,Z-z,.29,0xb4a994,-.29);
+  tiles(x,z,X,Z,0,.018,stone)
  }
  function wall(x,z,X,Z,h=1.16){
   const len=Math.hypot(X-x,Z-z),a=-Math.atan2(Z-z,X-x);
@@ -2231,8 +2242,8 @@ function aurelle(f){
   }
  }
  function bath(x,z,w,d){
-  put(x,z,w,d,.036,0xa8bbb6,.02);
-  put(x-w/2+4,z,6,d-2,.05,0x889e9f,.06);
+  tiles(x-w/2,z-d/2,x+w/2,z+d/2,.02,.036,0xd7d6cc);
+  put(x-w/2+4,z,6,d-2,.05,0xc4c8bf,.06);
   put(x-w/2+7,z-d/4,.42,d/2,.74,0xbad0ce,.1);
   round(x+1,z-3,5,.42,0xfaf9ee,.06);round(x+1,z-3,3,.02,0xdadbd5,.48);
   put(x+w/2-3.5,z+2,6,9,.69,oak,.06);put(x+w/2-3.5,z+2,6.2,9.4,.07,white,.75);
@@ -2258,7 +2269,105 @@ function aurelle(f){
   for(let j=0;j<=8;j++)put(x+2+j*3.7,z+8.5,.6,.6,1.14,steel);
   put(x+17,z+8.5,32,.8,.06,dark,1.14)
  }
- if(!f){
+ // The B and C furnished plans use different stair runs and room boundaries.
+ function partitions(start,end){
+  for(const r of traces[type][f][1].slice(start,end))
+   for(let j=2;j<r.length;j+=2)wall(...r.slice(j-2,j+2))
+ }
+ function dining(x,z,circular){
+  round(x,z,6,.7,dark,.02);
+  if(circular)round(x,z,20,.085,oak,.72);
+  else put(x,z,27,12,.085,oak,.72);
+  for(let i=0;i<6;i++){
+   const a=i*Math.PI/3,dx=circular?14*Math.cos(a):(i%3-1)*9,dz=circular?14*Math.sin(a):i<3?-10:10;
+   const yaw=circular?-a:Math.PI/2;
+   put(x+dx,z+dz,6,6,.45,green,.03,yaw);
+   put(x+dx*(circular?1.21:1),z+dz*(circular?1.21:1.3),1,6,.78,green,.03,yaw);
+   round(x+dx*(circular ? .49:1),z+dz*(circular ? .49:.33),3.7,.02,white,.81)
+  }
+  round(x,z,3,.19,brass,.81)
+ }
+ function kitchen(x,z,d){
+  put(x,z,9,d,.8,oak,.02);put(x,z,9.3,d,.075,white,.82);
+  put(x,z-9,6,11,.03,0x94aaaa,.9);put(x,z+8,7,11,.04,steel,.9);
+  for(const dz of [5,11])round(x,z+dz,4,.016,0x878b8c,.94)
+ }
+ function living(x,z){
+  rug(x,z,40,33,0xc6b497);sofa(x,z-11,32,0xe4d6c2);
+  round(x,z+3,12,.35,dark,.08);round(x,z+3,12.4,.06,white,.43);
+  round(x,z+3,3,.19,brass,.49);
+  put(x+16,z+6,8,9,.47,green,.08,.52);put(x+19,z+4,1.5,9,.82,green,.08,.52);
+  put(x,z+22,32,5,.45,oak,.03);put(x,z+22,22,.9,.69,steel,.48)
+ }
+ function terrace(x,X,z,Z){
+  glass(x,z,x,Z,4);glass(x,Z,X,Z,8);glass(X,Z,X,z,4);
+  const mid=(x+X)/2,depth=(z+Z)/2;
+  for(const a of [-14,14]){
+   put(mid+a,depth,11,21,.28,dark,.03);put(mid+a,depth,10,20,.16,white,.31);
+   put(mid+a,depth-7,10,5,.17,green,.47)
+  }
+  round(mid,depth,7,.44,oak,.02);plant(x+8,Z-8,5);plant(X-8,Z-8,5)
+ }
+ function powder(x,z){
+  tiles(x-8,z-7,x+8,z+7,.02,.034,0xd7d6cc);
+  round(x-4,z,5,.43,white,.06);put(x+5,z,5,8,.67,oak,.06);round(x+5,z,4,.09,white,.73)
+ }
+ function studyNook(x,z){
+  put(x,z,20,7,.72,oak,.025);put(x,z,20,7,.055,white,.745);
+  put(x,z,7,4,.04,steel,.8);put(x,z+7,6,6,.45,green,.02)
+ }
+ if(type===1&&!f){
+  floor(124,91,226,245);floor(124,245,187,249);
+  wall(226,245,226,91);wall(226,91,199,91);wall(186,91,153,91);
+  glass(153,91,129,91,3);wall(129,91,124,91);wall(124,91,124,146);
+  glass(124,146,124,232,7);wall(124,232,124,249);glass(124,249,187,249,5);
+  wall(187,249,187,245);wall(187,245,201,245);partitions(1,10);
+  bed(141,115,18,-1,0x83a49c);bath(170,106,18,27);powder(189,130);
+  cabinet(134,135,16,6);put(189,104,14,20,.04,0xd3cabc,.02);
+  kitchen(220,134,41);cabinet(218,102,12,16);put(203,159,25,7,.88,white,.03);
+  dining(153,161,false);stairs(189,180);wall(226,170,193,170);wall(193,170,193,178);wall(226,211,183,211,.76);
+  living(151,220);plant(131,184);plant(178,235);plant(219,235)
+ }else if(type===1){
+  floor(503,92,604,296);floor(493,225,503,244);
+  wall(604,258,604,92);wall(604,92,503,92);wall(503,92,503,122);glass(503,122,503,151,3);
+  wall(503,151,503,225);wall(503,225,493,225);wall(493,225,493,244);wall(493,244,503,244);
+  wall(503,244,503,261);wall(503,261,545,261);wall(545,261,545,226);wall(545,226,527,226);
+  partitions(1,2);glass(545,258,604,258,5);partitions(3,12);wall(563,209,604,209,.76);wall(563,209,563,178);
+  bath(541,103,30,20);bath(573,103,30,20);
+  bed(519,138,18,-1,0x7f9b9a);bed(586,138,18,1,0xb99072);
+  cabinet(552,135,6,36);cabinet(562,135,6,36);stairs(567,182);
+  sofa(523,164,26,0xddd2bd);round(524,178,8,.4,oak,.02);
+  cabinet(510,205,9,35);cabinet(529,192,25,8);round(530,210,10,.42,0xc99b6c,.03);
+  bath(524,243,38,31);bed(588,235,22,1,green);plant(552,246);
+  terrace(503,604,261,296)
+ }else if(type===2&&!f){
+  floor(199,74,327,205);floor(327,165,331,205);floor(211,205,327,250);floor(211,250,282,255);
+  wall(199,129,199,74);wall(199,74,294,74);wall(305,74,327,74);wall(327,74,327,165);
+  wall(327,165,331,165);wall(331,165,331,205);wall(331,205,327,205);glass(327,205,327,245,4);
+  wall(327,245,327,250);wall(327,250,317,250);wall(299,250,282,250);wall(282,250,282,255);
+  glass(282,255,211,255,6);wall(211,255,211,205);wall(211,205,199,205);wall(199,205,199,173);
+  glass(199,173,199,129,4);partitions(3,12);wall(278,205,327,205,.85);
+  bed(216,101,20,-1,green);cabinet(214,124,24,7);bath(256,90,22,31);powder(256,118);
+  cabinet(278,82,13,10);kitchen(321,119,61);put(304,152,35,8,.88,white,.02);
+  dining(242,154,true);put(242,185,39,8,.84,oak,.02);put(242,185,40,9,.08,white,.86);
+  for(const x of [231,242,253])round(x,178,5,.58,green,.02);
+  stairs(289,174);living(243,224);plant(206,195);plant(275,242);plant(320,240);
+  put(317,242,1.2,16,1,dark)
+ }else if(type===2){
+  floor(570,78,702,232);floor(702,172,707,214);floor(582,232,702,322);
+  wall(570,232,570,145);glass(570,145,570,117,3);wall(570,117,570,78);wall(570,78,702,78);
+  wall(702,78,702,116);glass(702,116,702,151,3);wall(702,151,702,172);
+  wall(702,172,707,172);wall(707,172,707,214);wall(707,214,702,214);wall(702,214,702,277);
+  glass(702,277,632,277,6);wall(632,277,632,282);wall(632,282,604,282);wall(604,282,582,265);wall(582,265,582,232);wall(582,232,570,232);
+  partitions(1,10);partitions(11,13);
+  bath(622,91,36,24);bath(661,91,36,24);cabinet(622,110,35,8);cabinet(662,110,35,8);
+  bed(587,134,19,-1,0x7b9d99);bed(685,135,20,1,0xbf9273);
+  round(586,93,10,.45,oak,.02);round(693,94,10,.45,oak,.02);
+  stairs(666,182);wall(658,214,702,214,.74);studyNook(587,164);cabinet(623,180,10,13);
+  cabinet(578,212,9,36);cabinet(604,196,36,8);round(601,216,12,.45,oak,.02);
+  bath(608,251,44,35);bed(685,252,24,1,green);plant(640,267);put(686,224,10,10,.51,green,.03,.4);
+  terrace(582,702,282,322)
+ }else if(!f){
   floor(165,69,276,137);floor(165,137,268,238);floor(212,238,268,244);
   wall(165,69,165,238);wall(165,69,182,69);glass(182,69,195,69,2);wall(195,69,246,69);glass(246,69,267,69,3);wall(267,69,276,69);
   wall(276,69,276,137);wall(276,137,268,137);wall(268,137,268,152);glass(268,152,268,225,7);wall(268,225,268,244);
@@ -2269,7 +2378,7 @@ function aurelle(f){
   put(171,104,10,65,.82,oak,.02);put(171,104,10.3,65,.07,white,.84);
   put(171,116,7,12,.05,steel,.91);for(let j of [113,119])round(171,j,4,.015,0x818383,.96);
   put(171,91,7,11,.03,0x93a6a4,.91);cabinet(197,78,12,15);
-  stairs(166,145);put(174,175,13,15,.04,0xa8bbb6,.02);round(174,178,5,.42,white,.06);
+  stairs(166,145);tiles(167.5,167.5,180.5,182.5,.02,.04,0xd7d6cc);round(174,178,5,.42,white,.06);
   round(238,157,7,.69,dark,.02);round(238,157,22,.095,oak,.71);
   for(let j=0;j<6;j++){
    const a=j*Math.PI/3;
@@ -2283,8 +2392,8 @@ function aurelle(f){
   put(222,215,9,10,.48,green,.08,.42);put(218,217,2,10,.78,green,.08,.42);
   put(239,239,33,5,.47,oak,.03);put(239,239,23,.8,.68,steel,.5);plant(261,232);plant(210,133);plant(169,211)
  }else{
-  floor(542,69,653,137,true);floor(542,137,645,255,true);floor(596,255,645,259,true);floor(542,259,645,299);
-  floor(542,255,596,259,true);floor(645,217,656,239);
+  floor(542,69,653,137);floor(542,137,645,255);floor(596,255,645,259);floor(542,259,645,299);
+  floor(542,255,596,259);floor(645,217,656,239);
   wall(542,255,542,69);wall(542,69,653,69);wall(653,69,653,137);wall(653,137,644,137);
   wall(644,137,644,148);glass(644,148,644,169,3);wall(644,169,644,217);
   wall(644,217,656,217);wall(656,217,656,239);wall(656,239,644,239);wall(644,239,644,259);
@@ -2302,7 +2411,7 @@ function aurelle(f){
   round(567,202,12,.33,oak,.07);put(555,195,8,9,.54,green,.07,-.3);put(580,195,8,9,.54,green,.07,.3);
   cabinet(638,194,8,40);cabinet(616,177,34,8);round(612,198,11,.4,0xccaa79,.03);
   bath(620,237,44,35);plant(635,210);plant(551,290,6);plant(636,290,6);
-  for(let j=0;j<15;j++)put(594,261+j*2.55,79,2.39,.04,0xb58b63,.025);
+
   for(let x of [579,609]){put(x,279,12,23,.25,dark,.08);put(x,279,11,22,.15,white,.33);put(x,271,10,5,.17,green,.48)}
   round(594,279,7,.45,oak,.065)
  }
@@ -2311,38 +2420,24 @@ function aurelle(f){
   instances.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color)});
   mesh.castShadow=mesh.receiveShadow=true;group.add(mesh)
  }
- return aurelleFloors[f]=group
+ furnishedFloors.set(key,group);return group
 }
-function openAurelle(){
+function openDoll(type,floor=1){
+ if(type===undefined){
+  type=streetNames.findIndex(n=>location.hash.startsWith('#'+n.toLowerCase()));
+  floor=location.hash.endsWith('-first')?2:1
+ }
  if(movie)endDay.click();
- preferred=0;updateContacts();highlight(2);showFacade(0);changeCut(location.hash==='#aurelle-first'?2:1)
+ preferred=type;updateContacts();highlight(2);showFacade(type);changeCut(floor)
 }
 function changeCut(i){
  sectionMode=i;avenueReset();spin=false;buttons[2].classList.remove('on');
  if(!i){showFacade(showing);return}
- const [[x,y,X,Y],runs]=traces[showing][i-1],k=.08,w=(X-x)*k,d=(Y-y)*k;
- study.clear();studio.add(study);avenue.visible=false;
- study.userData.width=w+1;study.userData.depth=d+.8;
- if(showing===0){
-  study.add(aurelle(i-1));study.userData.width=10.7;study.userData.depth=i===1?13.6:17.6;
-  target=[515,279,innerWidth<551?1.15:1.04,-.22,1.08];current=target.slice();
-  note.textContent='Aurelle · '+cutNames[i]+' · Illustrative furnishing';return
- }
- const map=planMaps[showing]??=new T.TextureLoader().load(assets['b-'+(13+showing)+'.webp'],undefined,undefined,()=>{if(sectionMode)note.textContent='Drawing unavailable · Open Floor plans'});
- map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
- map.repeat.set((X-x)/1650,(Y-y)/1137);map.offset.set((865+x)/1650,1-(330+Y)/1137);
- const sheet=new T.Mesh(paper,printMaterials[showing]??=new T.MeshBasicMaterial({map}));
- sheet.rotation.x=-Math.PI/2;sheet.scale.set(w,d,1);sheet.position.y=3.1;study.add(sheet);
- const slab=new T.Mesh(cube,baseMat);slab.scale.set(w,.24,d);slab.position.y=2.97;study.add(slab);
- for(const run of runs)for(let j=2;j<run.length;j+=2){
-  const [a,b,u,v]=run.slice(j-2,j+2),len=Math.hypot(u-a,v-b)*k;
-  for(const [mat,h,z] of [[plaster,.83,.415],[ink,.036,.848]]){
-   const m=new T.Mesh(cube,mat);m.position.set((a+u-x-X)*k/2,3.1+z,(b+v-y-Y)*k/2);
-   m.scale.set(len+.11,h,.14);m.rotation.y=-Math.atan2(v-b,u-a);study.add(m)
-  }
- }
- target=[515,279,1.05,0,1.16];current=target.slice();
- note.textContent=streetNames[showing]+' · '+cutNames[i]+' · Illustrative 3D plan'
+ const model=furnished(showing,i-1);
+ study.clear();studio.add(study);avenue.visible=false;study.add(model);
+ Object.assign(study.userData,model.userData);
+ target=[515,279,innerWidth<551?1.15:1.04,-.22,1.08];current=target.slice();
+ note.textContent=streetNames[showing]+' · '+cutNames[i]+' · Tiles shown for illustration'
 }
 function skyStudy(){
  menu(0);
@@ -2370,7 +2465,7 @@ function parkStudy(){
 
  cv.addEventListener('pointerdown',closeSheet);
  Object.assign(window,{drawLevel,levelsPanel,scalePlan,plotView});
- engine={street:enterStreet,pin,openAurelle,architecture,locate,showFacade,groundView,parkStudy,skyStudy,
+ engine={street:enterStreet,pin,openDoll,architecture,locate,showFacade,groundView,parkStudy,skyStudy,
  cancel(){clearTimeout(tapTimer);priorTap=null;if(walk)autoplay(false);rev++},stop(){if(movie)endDay.click()},
  example(i){const key='ABC'[i];fly(streetNames[i],...homes[key][0],48)},
  reset(){const leaving=studio.visible;estate();select(0);if(leaving||matchMedia('(prefers-reduced-motion: reduce)').matches)current=target.slice()}
@@ -2382,7 +2477,7 @@ if(location.hash==='#water-tower'){
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 requestAnimationFrame(frame)
  if(location.hash==='#sky-deck')skyStudy();
- if(/^#aurelle(-first)?$/.test(location.hash))openAurelle();
+ if(/^#(aurelle|aurora|auvera)(-first)?$/.test(location.hash))openDoll();
  if(location.hash==='#lot-141'){
   skyStudy();current=[692,276,78,-.29,.95];target=current.slice();note.textContent='Lot 141 · Type C · Auvera'
  }
@@ -2460,7 +2555,7 @@ function legacyEstateLink(){
 legacyEstateLink();
 window.addEventListener('hashchange',()=>{
  if(location.hash==='#3d'){document.getElementById('arrival')?.dismiss();engine?.stop();menu(0)}
- else if(/^#aurelle(-first)?$/.test(location.hash)){document.getElementById('arrival')?.dismiss();engine?.openAurelle()}
+ else if(/^#(aurelle|aurora|auvera)(-first)?$/.test(location.hash)){document.getElementById('arrival')?.dismiss();engine?.openDoll()}
  else if(/^#(deck-rear|frontage)$/.test(location.hash))engine?.groundView();else if(location.hash==='#lot-141')location.reload();else if(location.hash==='#sky-deck')engine?.skyStudy();else if(/^#(park|zen)$/.test(location.hash))engine?.parkStudy();else if(location.hash==='#cinematic'||!location.hash)openArrival()
  else if(/^#(grounded|surroundings|aerial-[ac])$/.test(location.hash))legacyEstateLink()
  else if(location.hash==='#water-tower')location.reload()
