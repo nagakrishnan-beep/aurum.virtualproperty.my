@@ -31,7 +31,7 @@
 <p>Type A Aurelle · Type B Aurora · Type C Auvera</p>
 <p>Zen Garden · Sky Wellness Deck · Pickleball · Basketball</p>
 <p id="priceFrom" data-amount="{{PRICE_FROM}}">Prices on request</p></main>
-<aside><button title="Zoom out">−</button> <button title="Zoom in">+</button> <button>Orbit</button><select id="light" aria-label="Time of day"><option>Sunrise</option><option selected>Day</option><option>Dusk</option><option>Night</option></select></aside>
+<aside><button title="Zoom out">−</button> <button title="Zoom in">+</button> <button>Orbit</button><select id="light" aria-label="Time of day"><option value="Sunrise">Sunrise</option><option value="Day" selected>Day</option><option value="Dusk">Dusk</option><option value="Night">Night</option></select></aside>
 <nav><button class=on>Estate</button><button>North park</button><button>Play area</button><button>East path</button><button>Family walk</button><button>Pickleball</button><button>Basketball</button><button>Joggers</button></nav>
 <footer><div id=note>Tap a home · Double-tap to zoom · Two fingers to pan</div></footer><div id=error>Loading 3D model…</div>
 <script async id="threeLib" onerror="this.dataset.failed='yes'" src="three.r170.35fc18da0de5.js"></script>
@@ -379,7 +379,7 @@ if(i===3)return;
 if(i===4)enquire()}
 const unitNames=['Type A Aurelle','Type B Aurora','Type C Auvera'];
 let preferred=-1;
-function waLink(){return 'https://wa.me/60199177525?text='+encodeURIComponent("Hi, I'm interested in Aurum Hills – "+(unitNames[preferred]||'All unit types'))}
+function waLink(){return 'https://wa.me/60199177525?text='+encodeURIComponent(bm?'Salam, saya berminat dengan Aurum Hills – '+(ms[unitNames[preferred]]||'Semua jenis rumah'):"Hi, I'm interested in Aurum Hills – "+(unitNames[preferred]||'All unit types'))}
 function updateContacts(){document.querySelectorAll('.wa').forEach(a=>a.href=waLink())}
 const overview=document.querySelector('#overview'),from=document.querySelector('#priceFrom');
 if(/^[0-9,]+$/.test(from.dataset.amount))from.textContent='From RM '+from.dataset.amount;
@@ -401,18 +401,255 @@ const ms={
  'Explore Aurum Hills':'Terokai Aurum Hills','A day in your future home.':'Sehari di kediaman impian anda.'
 };
 for(const unit of unitNames)for(const name of [unit,unit.replace(/ ([A-Z][a-z]+)/,' · $1')])ms[name]=name.replace('Type','Jenis');
-const en=Object.fromEntries(Object.entries(ms).map(([a,b])=>[b,a]));
+Object.assign(ms,{
+ "Water tower":"Menara air",
+ "Position along path":"Kedudukan di laluan",
+ "Pedestrian path":"Laluan pejalan kaki",
+ "Seating circles, courts, outdoor gym and play area":"Ruang duduk, gelanggang, gim terbuka dan taman permainan",
+ "Equipment and planting are schematic":"Peralatan dan tanaman untuk ilustrasi",
+ "East path":"Laluan timur",
+ "Indicative alignment along the estate edge":"Anggaran jajaran di pinggir kawasan perumahan",
+ "Family walk":"Berjalan bersama keluarga",
+ "Drag to rotate or use the slider to explore":"Seret untuk memutar atau gunakan peluncur untuk meneroka",
+ "Rally on the north court":"Permainan di gelanggang utara",
+ "Half-court practice":"Latihan separuh gelanggang",
+ "Jogging":"Joging",
+ "Following a runner along the pedestrian path":"Ikuti pelari di laluan pejalan kaki",
+ "End of east path":"Penghujung laluan timur",
+ "Indicative alignment":"Anggaran jajaran",
+ "Estate":"Pelan induk",
+ "North park":"Taman utara",
+ "Play area":"Taman permainan",
+ "Joggers":"Pelari",
+ "Orbit":"Putar",
+ "Return to the arrival film":"Kembali ke video pengenalan",
+ "Return to the estate overview":"Kembali ke pelan induk",
+ "Explore parks and amenities":"Terokai taman dan kemudahan",
+ "Browse homes and floor plans":"Lihat rumah dan pelan lantai",
+ "Estate View": "Pelan induk",
+ "Street View": "Jalan",
+ "Residence View": "Kediaman",
+ "Viewing mode": "Mod paparan",
+ "Highlight homes": "Serlahkan rumah",
+ "All homes": "Semua",
+ "Park road": "Jalan taman",
+ "Middle road": "Jalan tengah",
+ "South road": "Jalan selatan",
+ "Residential road": "Jalan perumahan",
+ "Along road": "Kedudukan di jalan",
+ "Play walk": "Mula berjalan",
+ "Guided tour": "Lawatan berpandu",
+ "Pause": "Jeda",
+ "Play": "Main",
+ "Resume": "Sambung",
+ "Replay": "Main semula",
+ "Mute": "Senyapkan",
+ "Unmute": "Hidupkan bunyi",
+ "Exit": "Keluar",
+ "The estate wakes": "Pagi di Aurum Hills",
+ "At the park": "Di taman",
+ "Coming home": "Pulang ke rumah",
+ "Lights in the hills": "Cahaya di bukit",
+ "Sunrise": "Matahari terbit",
+ "Day": "Siang",
+ "Dusk": "Senja",
+ "Night": "Malam",
+ "Zoom out": "Zum keluar",
+ "Zoom in": "Zum masuk",
+ "Auto-rotate": "Putaran automatik",
+ "Time of day": "Waktu",
+ "Change lighting": "Tukar pencahayaan",
+ "Rotate automatically": "Putar secara automatik",
+ "Stop rotation": "Hentikan putaran",
+ "Compass": "Kompas",
+ "Align to plan": "Selaraskan dengan pelan",
+ "Reset camera": "Tetapkan semula kamera",
+ "Switch viewing mode": "Tukar mod paparan",
+ "Highlight a home type": "Serlahkan jenis rumah",
+ "Face along the road": "Hadap ke arah jalan",
+ "Align with the masterplan": "Selaraskan dengan pelan induk",
+ "Restart this street": "Kembali ke awal jalan",
+ "Reset the estate camera": "Kembali ke paparan asal",
+ "Choose a residential road": "Pilih jalan perumahan",
+ "Move along the road": "Bergerak di sepanjang jalan",
+ "Pause the walk": "Jeda perjalanan",
+ "Start the guided walk": "Mulakan perjalanan",
+ "Start the guided estate tour": "Mulakan lawatan berpandu",
+ "Reset": "Asal",
+ "Front": "Depan",
+ "Side": "Sisi",
+ "Rear": "Belakang",
+ "Roof": "Bumbung",
+ "Floor plans": "Pelan lantai",
+ "Exterior": "Luaran",
+ "Ground floor": "Aras bawah",
+ "First floor": "Aras satu",
+ "House viewing angles": "Sudut pandangan rumah",
+ "Reset the current view": "Kembali ke paparan asal",
+ "Show the front entrance": "Lihat pintu masuk utama",
+ "Show the side elevation": "Lihat sisi rumah",
+ "Show the rear elevation": "Lihat belakang rumah",
+ "Look down at the roof": "Lihat bumbung dari atas",
+ "Open the original floor plans": "Buka pelan lantai asal",
+ "Return to the exterior": "Kembali ke bahagian luar",
+ "Explore the furnished ground floor": "Terokai aras bawah berperabot",
+ "Explore the furnished first floor": "Terokai aras satu berperabot",
+ "Back to 3D ×": "Kembali ke 3D ×",
+ "Fit": "Muat skrin",
+ "Zoom out plan": "Kecilkan pelan",
+ "Zoom in plan": "Besarkan pelan",
+ "Full brochure page and specifications": "Brosur dan spesifikasi penuh",
+ "Full size": "Saiz penuh",
+ "Back to Aurum Hills": "Kembali ke Aurum Hills",
+ "Furnished dollhouse": "Model 3D berperabot",
+ "Street View at this home": "Lihat jalan di hadapan rumah",
+ "Locate this home": "Cari rumah ini",
+ "Locate example on plan": "Lihat contoh pada pelan",
+ "Living & dining": "Ruang tamu dan makan",
+ "Family corner": "Ruang keluarga",
+ "360° tour": "Lawatan 360°",
+ "Bungalow": "Banglo",
+ "Semi-D": "Berkembar",
+ "Semi-detached homes": "Rumah berkembar",
+ "Artist’s impression": "Gambaran artis",
+ "AI-assisted street concept": "Konsep jalan berbantukan AI",
+ "Tiles shown for illustration": "Jubin untuk tujuan ilustrasi",
+ "Exterior study": "Paparan luaran",
+ "Illustrative 3D model": "Model 3D untuk ilustrasi",
+ "Illustrative model": "Model untuk ilustrasi",
+ "Illustrative layout": "Susun atur untuk ilustrasi",
+ "Showcase street": "Jalan contoh",
+ "Tap a home": "Ketik rumah",
+ "Tap a home or facility": "Ketik rumah atau kemudahan",
+ "Double-tap to zoom": "Ketik dua kali untuk zum",
+ "Two fingers to pan": "Seret dengan dua jari",
+ "Tap a gold roof for details": "Ketik bumbung emas untuk maklumat lanjut",
+ "Drag to look around": "Seret untuk melihat sekeliling",
+ "Slide to move": "Luncur untuk bergerak",
+ "Gardens & walks": "Taman dan laluan",
+ "Sports & play": "Sukan dan permainan",
+ "Hall & hillside": "Dewan dan lereng bukit",
+ "Locate on 3D plan": "Lihat pada pelan 3D",
+ "Show on masterplan": "Lihat pada pelan induk",
+ "Water Tower": "Menara Air",
+ "North Park": "Taman Utara",
+ "Zen Garden": "Taman Zen",
+ "Sky Deck": "Dek Tinjau",
+ "East Trail": "Denai Timur",
+ "Playground": "Taman Permainan",
+ "Basketball": "Bola Keranjang",
+ "Outdoor Gym": "Gim Terbuka",
+ "Courtyard": "Laman",
+ "Reflexology Walk": "Laluan Refleksologi",
+ "Canopy Lounge": "Ruang Santai Berbumbung",
+ "Hall": "Dewan",
+ "Park": "Taman",
+ "Court": "Gelanggang",
+ "Trail": "Denai",
+ "Courts": "Gelanggang",
+ "Retention pond": "Kolam takungan",
+ "Rear slope": "Cerun belakang",
+ "Public road": "Jalan awam",
+ "Illustrative frontage": "Ilustrasi bahagian hadapan",
+ "Aurum Hills introduction": "Pengenalan Aurum Hills",
+ "A day at Aurum Hills": "Sehari di Aurum Hills",
+ "Turn sound on": "Hidupkan bunyi",
+ "Turn sound off": "Matikan bunyi",
+ "Play film": "Mainkan video",
+ "Pause film": "Jeda video",
+ "PENANG": "PULAU PINANG",
+ "Seberang Perai Tengah, Penang": "Seberang Perai Tengah, Pulau Pinang",
+ "Dismiss": "Tutup",
+ "Close": "Tutup",
+ "Preview only": "Pratonton sahaja",
+ "sending disabled": "penghantaran dilumpuhkan",
+ "Loading 3D model…": "Memuatkan model 3D…",
+ "Loading architectural model…": "Memuatkan model seni bina…",
+ "Loading hall": "Memuatkan dewan",
+ "Preparing home": "Menyediakan rumah",
+ "Model unavailable": "Model tidak tersedia",
+ "Retry from the menu": "Cuba semula melalui menu",
+ "3D view interrupted.": "Paparan 3D terganggu.",
+ "Reload estate": "Muat semula pelan",
+ "Restoring the 3D view…": "Memulihkan paparan 3D…",
+ "Illustrative estate plan": "Ilustrasi pelan induk",
+ "Your device can't show the 3D view. Browse photos, homes and floor plans below.": "Peranti anda tidak dapat memaparkan paparan 3D. Lihat foto, rumah dan pelan lantai di bawah.",
+ "Allow usage analytics": "Benarkan analisis penggunaan",
+ "SUNRISE": "MATAHARI TERBIT",
+ "DAY": "SIANG",
+ "DUSK": "SENJA",
+ "NIGHT": "MALAM",
+ "Type A": "Jenis A",
+ "Type B": "Jenis B",
+ "Type C": "Jenis C",
+ "Aurelle interior views": "Paparan dalaman Aurelle",
+ "Aurelle ground floor plan": "Pelan aras bawah Aurelle",
+ "Aurelle first floor plan": "Pelan aras satu Aurelle",
+ "Aurora interior views": "Paparan dalaman Aurora",
+ "Aurora ground floor plan": "Pelan aras bawah Aurora",
+ "Aurora first floor plan": "Pelan aras satu Aurora",
+ "Auvera interior views": "Paparan dalaman Auvera",
+ "Auvera ground floor plan": "Pelan aras bawah Auvera",
+ "Auvera first floor plan": "Pelan aras satu Auvera",
+ "Multipurpose Hall": "Dewan Serbaguna",
+ "Zen Wellness Garden": "Taman Kesejahteraan Zen",
+ "Therapeutic Reflexology Walk": "Laluan Terapi Refleksologi",
+ "Serene Recreational Park": "Taman Rekreasi Damai",
+ "Garden Courtyard": "Laman Taman",
+ "Open-air Pickleball Court": "Gelanggang Pickleball Terbuka",
+ "Outdoor Fitness Station": "Stesen Kecergasan Terbuka",
+ "Children’s Playground": "Taman Permainan Kanak-kanak",
+ "Dedicated Basketball Court": "Gelanggang Bola Keranjang",
+ "Sky Wellness Deck": "Dek Tinjau Kesejahteraan",
+ "The Nest": "The Nest",
+ "Hillside Canopy Lounge": "Ruang Santai Berbumbung di Lereng Bukit",
+ "Tranquil Jogging & Biking Trail": "Denai Joging dan Berbasikal",
+ "Beside the Zen Wellness Garden. The PBA suction tank reserve and retention pond lie to the west.": "Di sebelah Taman Kesejahteraan Zen. Tapak tangki sedutan PBA dan kolam takungan terletak di sebelah barat.",
+ "A winding garden walk surrounds two planted islands beside the hall.": "Laluan taman berliku mengelilingi dua pulau tanaman di sebelah dewan.",
+ "A textured footpath beside the garden.": "Laluan pejalan kaki bertekstur di tepi taman.",
+ "Estate overview showing the park along the residential edge.": "Pemandangan keseluruhan taman di pinggir kawasan perumahan.",
+ "A planted seating circle along the park walk.": "Ruang duduk berbentuk bulatan dikelilingi tanaman di sepanjang laluan taman.",
+ "An open-air court on the northern park walk.": "Gelanggang terbuka di laluan taman utara.",
+ "Outdoor exercise equipment along the landscaped path.": "Peralatan senaman luar di sepanjang laluan berlandskap.",
+ "A shared play area beside the basketball court.": "Taman permainan di sebelah gelanggang bola keranjang.",
+ "The court sits below the hillside lounge.": "Gelanggang terletak di bawah ruang santai di lereng bukit.",
+ "An open timber terrace above the sheltered lounge.": "Teres kayu terbuka di atas ruang santai berbumbung.",
+ "The hillside recreation area overlooks the basketball court.": "Kawasan rekreasi di lereng bukit menghadap gelanggang bola keranjang.",
+ "A shaded seating area beneath the curved wellness deck.": "Ruang duduk teduh di bawah dek tinjau melengkung.",
+ "The trail follows the eastern hillside. Levels are indicative.": "Denai menyusuri lereng bukit sebelah timur. Aras yang ditunjukkan ialah anggaran."
+});
+
+// Keep the English source per node. Several controls share the same Malay label.
+const originals=new WeakMap();
+function localText(text){
+ return text.split(/(·|↗)/).map(part=>{
+  const key=part.trim();
+  return Object.hasOwn(ms,key)?part.replace(key,ms[key]):part
+ }).join('')
+}
+function localizeNode(node,attr){
+ const current=attr?node.getAttribute(attr):node.data;
+ if(!current?.trim())return;
+ const cache=originals.get(node)||{};
+ const prior=cache[attr];
+ const source=prior?.shown===current?prior.source:current;
+ const shown=bm?localText(source):source;
+ if(shown!==current){
+  cache[attr]={source,shown};originals.set(node,cache);
+  if(attr)node.setAttribute(attr,shown);else node.data=shown
+ }
+}
+function localizeTree(root){
+ if(root.nodeType===3){localizeNode(root,'');return}
+ if(root.nodeType!==1||root.matches('script,style,.locale'))return;
+ for(const attr of ['title','aria-label','alt'])if(root.hasAttribute(attr))localizeNode(root,attr);
+ for(const child of root.childNodes)localizeTree(child)
+}
 function translate(){
  document.documentElement.lang=bm?'ms':'en';
- for(const root of document.querySelectorAll('#dock,#sheet,#project,#overview,.utilities,#arrival section,#pricePrompt')){
-  const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-  while(walk.nextNode()){
-   const node=walk.currentNode,key=node.data.trim(),value=(bm?ms:en)[key];
-   if(typeof value==='string'&&value!==key)node.data=node.data.replace(key,value)
-  }
- }
+ localizeTree(document.body);
  document.querySelectorAll('.locale').forEach(b=>{b.textContent=bm?'EN':'BM';b.title=bm?'Switch to English':'Tukar ke Bahasa Melayu'});
-
+ updateContacts()
 }
 function mountContact(el){
  if(el===document.body){
@@ -474,7 +711,15 @@ dock.append(landingButton);
 highlight(0);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gallery.open)closeSheet()});
 
-new MutationObserver(translate).observe(panel,{childList:true,subtree:true});
+// Only visit newly rendered controls, never the animated canvas or style updates.
+new MutationObserver(records=>{
+ if(!bm)return;
+ for(const r of records){
+  if(r.type==='attributes')localizeNode(r.target,r.attributeName);
+  else if(r.type==='characterData')localizeNode(r.target,'');
+  else for(const child of r.addedNodes)localizeTree(child)
+ }
+}).observe(document.body,{childList:true,subtree:true,characterData:true,attributeFilter:['title','alt','aria-label']});
 function initEstate(r){
 
 const scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,1,2500),cv=r.domElement;
@@ -1280,11 +1525,11 @@ let press=null;
 const explorer=document.createElement('div');
 explorer.id='explorer';
 explorer.innerHTML=`<div>
-<select id="perspective" aria-label="Viewing mode"><option>Estate View</option><option>Street View</option><option>Residence View</option></select>
+<select id="perspective" aria-label="Viewing mode"><option value="Estate View">Estate View</option><option value="Street View">Street View</option><option value="Residence View">Residence View</option></select>
 <select aria-label="Highlight homes" id="filterHomes"><option value="">All homes</option><option value="A">Type A</option><option value="B">Type B</option><option value="C">Type C</option></select>
 <button title="Align to plan" aria-label="Compass · Align to plan" id="alignPlan"><b id="bearing">↑</b></button>
 <button title="Reset camera" aria-label="Reset camera" id="resetCamera" style="font-size:20px">↺</button></div>
-<div hidden><select aria-label="Residential road"><option>Park road</option><option>Middle road</option><option>South road</option></select>
+<div hidden><select aria-label="Residential road"><option value="Park road">Park road</option><option value="Middle road">Middle road</option><option value="South road">South road</option></select>
 <input type="range" aria-label="Along road" min="0" max="1000" value="0"><button aria-pressed="false">Play walk</button></div>`;
 document.body.append(explorer);
 const [perspective,filter,roadChoice]=explorer.querySelectorAll('select');
@@ -2189,7 +2434,7 @@ function explain(b,description){
  b.removeAttribute('title');
  function hide(){hint.hidden=true;b.removeAttribute('aria-describedby')}
  function show(){
-  hint.textContent=description();hint.hidden=false;b.setAttribute('aria-describedby',hint.id);
+  hint.textContent=bm?localText(description()):description();hint.hidden=false;b.setAttribute('aria-describedby',hint.id);
   const rect=b.getBoundingClientRect(),w=hint.offsetWidth;
   hint.style.left=Math.max(6,Math.min(innerWidth-w-6,rect.left+(rect.width-w)/2))+'px';
   const bottom=b.closest('#angles,#cuts')?cutBar.getBoundingClientRect().bottom:rect.bottom;
@@ -2226,7 +2471,7 @@ for(const [el,key,colour] of [[perspective,'map','white'],[filter,'homes','#1238
 }
 [...dock.children].forEach((el,i)=>{
  if(i)el.insertAdjacentHTML('afterbegin',glyph(['','map','park','homes'][i]));
- explain(el,()=>bm?el.textContent:['Return to the arrival film','Return to the estate overview','Explore parks and amenities','Browse homes and floor plans'][i])
+ explain(el,()=>['Return to the arrival film','Return to the estate overview','Explore parks and amenities','Browse homes and floor plans'][i])
 });
 [perspective,filter,align,resetCamera,roadChoice,slider,playWalk,goDay].forEach((el,i)=>{
  explain(el,()=>['Switch viewing mode','Highlight a home type',walk?'Face along the road':'Align with the masterplan',walk?'Restart this street':'Reset the estate camera','Choose a residential road','Move along the road',walk?.play?'Pause the walk':'Start the guided walk','Start the guided estate tour'][i])
@@ -2629,6 +2874,14 @@ window.addEventListener('hashchange',()=>{
 #cuts button[aria-pressed=false]:hover{background:#31594f}
 :is(#angles,#cuts,aside) button:focus-visible{outline:2px solid #c58231;outline-offset:-3px}
 #dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding-block:4px}
+html[lang=ms] #periods{width:174px}html[lang=ms] #periods button{white-space:nowrap}
+html[lang=ms] #note{max-width:94vw;white-space:normal;text-align:center}
+@media(max-width:420px){
+ html[lang=ms] #dayGo{font-size:0;width:44px;gap:0;justify-content:center}
+ html[lang=ms] #dayGo svg{width:16px;height:16px}
+ html[lang=ms] #explorer select{max-width:32vw;font-size:11px}
+ html[lang=ms] #angles button,html[lang=ms] #cuts button{font-size:11px;padding-inline:5px}
+}
 body>.utilities{top:15px;right:68px;left:auto;bottom:auto}
 body>.utilities .locale{width:44px;height:44px;padding:0;border-radius:50%}
 @media(max-width:550px) and (orientation:portrait){
