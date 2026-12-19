@@ -1,0 +1,5 @@
+# Aurum Hills WordPress plugin
+
+Run `python3 wordpress/build.py /tmp/aurum-hills.zip` from the repository root. Install the ZIP on a staging WordPress site with PHP 8.1+ and same-origin plugin assets. Activate it and create a draft page using the Aurum Hills interactive estate template. Leave the body empty for the original tagline or enter one plain paragraph to replace it. Preview before publishing.
+
+The template owns the entire screen and skips theme headers and scripts. Keep JS optimisation off for this page. Verify the arrival film, #3d, #aurelle, #aurora, #auvera and enquiry.php on staging. The server must allow PHP at the plugin endpoint and private storage above the document root. The plugin does not change the homepage or migrate existing leads. Rebuild the ZIP after app changes.
