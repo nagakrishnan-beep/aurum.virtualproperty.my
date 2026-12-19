@@ -297,7 +297,9 @@ function staticEstate(){
  let plan='<svg viewBox="255 95 510 380" role="img" aria-label="Illustrative estate plan"><polygon fill="#a9bf89" points="'+outline.join(' ')+'"/>';
  for(const path of streets)plan+='<polyline fill="none" stroke="#4c554d" stroke-width="10" stroke-linejoin="round" points="'+path.join(' ')+'"/>';
  for(const [x,z,n,a,p=26.3] of rows){
- for(let i=0;i<n;i++)plan+='<rect transform="translate('+(280+x/2)+' '+(110+z/2)+') rotate('+a*180/Math.PI+')" x="'+(i*p-10)+'" y="-7" width="20" height="14" fill="#fff5db" stroke="#91856d"/>';
+ for(let i=0;i<n;i++){
+ const corner=x===578&&i===5;
+ plan+='<rect transform="translate('+(280+x/2)+' '+(110+z/2)+') rotate('+a*180/Math.PI+')" x="'+(i*p-(corner?9.4:10))+'" y="-7" width="'+(corner?11.6:20)+'" height="14" fill="#fff5db" stroke="#91856d"/>';}
  }
  box.innerHTML=plan+'</svg>';
  for(const [i,x,y] of [[0,22,12],[1,33,2],[3,70,18],[8,81,29],[9,91,40],[12,92,55]]){
@@ -632,25 +634,30 @@ for(let i=0;i<n;i++){
 let u=x+i*pitch*Math.cos(t),v=z+i*pitch*Math.sin(t);
 fixedRL=floorRL[rowNo][i]-datumRL-.04;
 // Stop the raised pad at the facade so the drive can descend to the pavement.
+// Rev B road and drainage plan. Lot 141 faces North Park. Lots 29/30 are paired.
+const corner=rowNo===4&&i===5;
 const lotWidth=Math.min(25.4,pitch-.45);
+if(!corner){
 box(u+1.95*sign*sinRow,v-1.95*sign*cosRow,lotWidth,17.1,2.4,'#b3c399',-2.4,t);
 for(const side of [-1,1]){
- const strip=lotWidth/2-(rowNo===11&&i===4?3.5:9.1);
+ const strip=lotWidth/2-9.1;
  const off=side*(lotWidth-strip)/2;
  box(u+off*cosRow-8.55*sign*sinRow,v+off*sinRow+8.55*sign*cosRow,strip,3.9,2.4,'#b3c399',-2.4,t)
 }
-if(rowNo!==11||i!==4)box(u-8.55*sign*sinRow,v+8.55*sign*cosRow,4.2,3.9,2.4,'#b3c399',-2.4,t);
-for(let d of (rowNo===11&&i===4?[0]:[-5.6,5.6])){
-let type=d===0?'C':rowNo<=2||rowNo===3&&i<3?'A':'B';
-(homes[type]??=[]).push([u,v]);
+box(u-8.55*sign*sinRow,v+8.55*sign*cosRow,4.2,3.9,2.4,'#b3c399',-2.4,t);
+}
+for(let d of (corner?[-3.6]:[-5.6,5.6])){
+let type=corner?'C':rowNo===11&&i===4?'A':rowNo<=2||rowNo===3&&i<3?'A':'B';
+
 let a=u+d*Math.cos(t),b=v+d*Math.sin(t);
+(homes[type]??=[]).push([a,b]);
 function place(X,Z,w,l,h,col,y){box(a+X*Math.cos(t)-Z*sign*Math.sin(t),b+X*Math.sin(t)+Z*sign*Math.cos(t),w,l,h,col,y,t)}
 const lane=[0,1,1,2,1,2,2,3,2,3,3,3][rowNo];
 const streetPath=roads[lane],idx=lane===1?(a<533?0:1):a<streetPath[8][0]?7:8;
 const [ax,az]=streetPath[idx],[ex,ez]=streetPath[idx+1],dx=ex-ax,dz=ez-az;
 const depth=((az-b)*dx-(ax-a)*dz-sign*6.96*Math.hypot(dx,dz))/(sign*(cosRow*dx+sinRow*dz));
-const apron=6.6;
-place(0,(apron+6.15)/2,7,apron-6.15,.06,'#d5cfbc',-.042);
+const apron=corner?8:6.6;
+if(!corner)place(0,(apron+6.15)/2,7,apron-6.15,.06,'#d5cfbc',-.042);
 const vertex=(w,l,road)=>{
  const X=a+w*cosRow-l*sign*sinRow,Z=b+w*sinRow+l*sign*cosRow;
  return [X,road?rise(X,Z)+.132:fixedRL+.018,Z]
@@ -658,27 +665,42 @@ const vertex=(w,l,road)=>{
 const L=vertex(-3.5,apron),R=vertex(3.5,apron),U=vertex(-3.5,depth,true),V=vertex(3.5,depth,true);
 if(rowNo===4)northBays.push({a,b,depth,apron,level:fixedRL+.018,cosRow,sinRow});
 driveVertices.push(...L,...R,...U,...U,...R,...V);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-place(0,0,type==='C'?16:9.85,13,8.05,type==='A'?'#ebd5b9':'#f4ecda',.04);
-if(type==='C')place(0,0,17,14,.65,'#504941',8.06);if(type==='A')place(0,6.8,9.8,1.4,.46,'#735944',7.6);place(0,0,10.2,13.5,.32,'#584f43',8.09);
+if(corner){
+ // Local +Z faces the park. Keep the garden on the outside of the bend.
+ const pt=(x,z)=>[a+x*cosRow+z*sinRow,b+x*sinRow-z*cosRow];
+ place(3.6,-1.4,25.4,18.8,2.4,'#a9bd85',-2.4);
+ place(-6.3,10.5,5.5,5,2.4,'#a9bd85',-2.4);
+ place(9,10.5,10.9,5,2.4,'#a9bd85',-2.4);
+ patch([pt(14.44,7.98),pt(16,7.98),pt(14.44,10.69)],'#a9bd85',.006);
+ const edge=[[-9,12],[-9,-10.55],[16,-10.55],[16,7.8],[13.3,12.8],[4.1,12.8]];
+ for(let k=1;k<edge.length;k++){
+  const [x,z]=edge[k-1],[X,Z]=edge[k],len=Math.hypot(X-x,Z-z);
+  box(...pt((x+X)/2,(z+Z)/2),len,.22,1.27,'#d6c9ac',-.05,t-Math.atan2(Z-z,X-x))
+ }
+ place(10,-4,6,8,.08,'#b5ac99',.01);
+ for(let k=0;k<4;k++)place(9,.75+k*1.24,1.42,.91,.065,'#d2c6ac',.01);
+ for(let k=0;k<2;k++)place(6+k*.62,-4,.54,1.4,.08,'#d2c6ac',.01);
+ for(const [x,z] of [[7,6],[13,3],[14,-7],[-7.7,10]])tree(...pt(x,z),.58);
+ place(0,0,11.2,15.4,8.05,'#f0e3ca',.04);
+ place(0,0,11.65,15.9,.28,'#554d42',8.09);
+ place(0,0,11.75,16,.28,'#f4eddc',8.37);
+ place(0,0,11.2,15.5,.12,'#d7cbb5',8.65);
+ place(3.25,6.1,3.75,3.65,1.35,'#f6ebd7',8.77);
+ place(.5,-1,6.6,10.5,.12,'#817e72',8.78);
+ for(let m=0;m<5;m++)for(let n=0;n<7;n++)place(-2.08+m*1.29,-5.44+n*1.48,1.23,1.41,.06,'#303a46',8.9);
+ for(let side of [-1,1]){
+  for(let z of [-4.8,0,4.8])place(side*5.61,z,.15,2.55,2.45,'#40555a',4.72);
+  for(let x of [-3.7,0,3.7]){
+   place(x,side*7.72,2.65,.14,2.3,'#43565a',4.85);
+   place(x,side*7.72,2.65,.15,2.65,'#675d51',.55)
+  }
+ }
+ place(0,9.45,9.6,3.6,.31,'#fff4df',3.95);
+ for(const x of [-4.35,4.35])place(x,10.8,.26,.26,4,'#af986e',0);
+ continue
+}
+place(0,0,9.85,13,8.05,type==='A'?'#ebd5b9':'#f4ecda',.04);
+if(type==='A')place(0,6.8,9.8,1.4,.46,'#735944',7.6);place(0,0,10.2,13.5,.32,'#584f43',8.09);
 place(0,0,10.3,13.6,.25,'#f4eddc',8.41);
 place(0,0,9.55,12.85,.13,i%3?'#c8c3b4':'#d9d1bf',8.66);
 place(2,-3,3.5,4,.35,'#ede8db',8.79);
@@ -687,9 +709,10 @@ place(0,7.65,9.5,3.2,.32,'#fff7e4',3.98);
 for(let k of [-4.3,4.3])place(k,8.8,.3,.3,4,'#ae9271',0);
 for(let k=0;k<5;k++)place((d>0?1:-1)*(2.6+.42*k),6.8,.18,.55,3.7,'#966a40',4.32);
 pad=null}
+if(corner){fixedRL=null;continue}
 if(rowNo>=10)tree(u-11*cosRow+7*sinRow,v-11*sinRow-7*cosRow,.71);
 else tree(u-11,v+sign*6,.79);
-if(!(rowNo===11&&i===4))box(u,v,1.1,20,1,'#55773e',0,t);fixedRL=null}}
+box(u,v,1.1,20,1,'#55773e',0,t);fixedRL=null}}
 for(let [u,v,n,t,pitch] of [[335,104,4,.26],[159,153,8,.255],[147,202,8,.255],[578,266,6,.29],[563,312,6,.29],[130,289,8,.24],[119,338,8,.24],[549,396,6,.33],[533,445,6,.33],[86,412,10,.24174,24.35],[564,535,5,.35363,26.3]])row(280+u/2,110+v/2,n,t,pitch);
 // Entrance drainage and PBA utility reserve, simplified from landscape sheet
 {
@@ -2069,6 +2092,9 @@ if(location.hash==='#water-tower'){
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 requestAnimationFrame(frame)
  if(location.hash==='#sky-deck')skyStudy();
+ if(location.hash==='#lot-141'){
+  skyStudy();current=[692,276,78,-.29,.95];target=current.slice();note.textContent='Lot 141 · Type C · Auvera'
+ }
  if(/^#(deck-rear|frontage)$/.test(location.hash))groundView();
  if(/^#(park|zen)$/.test(location.hash))parkStudy();
 }
@@ -2143,7 +2169,7 @@ function legacyEstateLink(){
 legacyEstateLink();
 window.addEventListener('hashchange',()=>{
  if(location.hash==='#3d'){document.getElementById('arrival')?.dismiss();engine?.stop();menu(0)}
- else if(/^#(deck-rear|frontage)$/.test(location.hash))engine?.groundView();else if(location.hash==='#sky-deck')engine?.skyStudy();else if(/^#(park|zen)$/.test(location.hash))engine?.parkStudy();else if(location.hash==='#cinematic'||!location.hash)openArrival()
+ else if(/^#(deck-rear|frontage)$/.test(location.hash))engine?.groundView();else if(location.hash==='#lot-141')location.reload();else if(location.hash==='#sky-deck')engine?.skyStudy();else if(/^#(park|zen)$/.test(location.hash))engine?.parkStudy();else if(location.hash==='#cinematic'||!location.hash)openArrival()
  else if(/^#(grounded|surroundings|aerial-[ac])$/.test(location.hash))legacyEstateLink()
  else if(location.hash==='#water-tower')location.reload()
 });
