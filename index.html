@@ -2087,14 +2087,14 @@ Sunrise:'M2 18h20M5 21h14M6 16a6 6 0 0 1 12 0M12 2v6m-3-3 3-3 3 3M3 9l2 2m16-2-2
 Day:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
 Dusk:'M2 18h20M6 21h12M6 16a6 6 0 0 1 12 0M12 2v6M9 5l3 3 3-3M3 9l2 2m16-2-2 2',
 Night:'M21 14A9 9 0 0 1 10 3a8 8 0 0 0 11 11M17 3v6m-3-3h6',
-Play:'M7 4l12 8-12 8Z',Pause:'M8 5v14m8-14v14',Exit:'M6 6l12 12M6 18 18 6',Mute:'M3 10h4l5-5v14l-5-5H3zM16 9q3 3 0 6m3-9q6 6 0 12',Unmute:'M3 10h4l5-5v14l-5-5H3zM16 10l5 5m0-5-5 5',Orbit:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M3 16C-3 10 22 3 22 10S5 19 3 16L3 12m0 4 4-1',Replay:'M4 10a8 8 0 1 1 1 7M4 4v6h6'};
+Play:'M7 4l12 8-12 8Z',Pause:'M8 5v14m8-14v14',Exit:'M6 6l12 12M6 18 18 6',Mute:'M3 10h4l5-5v14l-5-5H3zM16 9q3 3 0 6m3-9q6 6 0 12',Unmute:'M3 10h4l5-5v14l-5-5H3zM16 10l5 5m0-5-5 5',Orbit:'M4 9a9 6 0 1 1 1 8M4 4v5h5M12 9a3 3 0 1 0 .01 6A3 3 0 0 0 12 9',Replay:'M4 10a8 8 0 1 1 1 7M4 4v6h6'};
 function glyph(k){return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="'+(k==='Play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+dayPaths[k]+'"/></svg>'}
 const goDay=document.querySelector('#dayGo'),periodMenu=document.querySelector('#periods'),periodBtn=document.createElement('button'),storyBar=document.querySelector('#story'),[hold,sound,endDay]=storyBar.querySelectorAll('button'),score=new Audio(),phases=Object.keys(times);
 score.loop=true;score.volume=.32;
 function iconBtn(b,k,label=k){b.innerHTML=glyph(k);b.title=label;b.setAttribute('aria-label',label)}
 iconBtn(buttons[2],'Orbit');lightControl.after(periodBtn);
 goDay.insertAdjacentHTML('afterbegin',glyph('Play'));
-function setLightIcon(){iconBtn(periodBtn,lightControl.value,'Time of day · '+lightControl.value);[...periodMenu.children].forEach((b,i)=>b.setAttribute('aria-pressed',phases[i]===lightControl.value))}
+function setLightIcon(){iconBtn(periodBtn,lightControl.value,'Time of day · '+lightControl.value);periodBtn.removeAttribute('title');[...periodMenu.children].forEach((b,i)=>b.setAttribute('aria-pressed',phases[i]===lightControl.value))}
 function togglePeriods(open){periodMenu.hidden=!open;periodBtn.setAttribute('aria-expanded',open)}
 function dayLight(k){lightControl.value=k;lightControl.onchange();setLightIcon()}
 phases.forEach(k=>{let b=document.createElement('button');b.innerHTML=glyph(k)+k;b.onclick=()=>{dayLight(k);togglePeriods(false);periodBtn.focus()};periodMenu.append(b)});
@@ -2170,6 +2170,43 @@ const traces=[
 let sectionMode=0;
 const cutBar=document.querySelector('#cuts'),cutNames=['Exterior','Ground floor','First floor'],study=new T.Group();
 cutNames.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>changeCut(i);cutBar.append(b)});
+// Keep text visible for touch users. Hover and keyboard focus explain each action.
+const cameraIcons=[
+ 'M4 10a8 8 0 1 1 1 7M4 4v6h6',
+ 'M3 21V5h18v16H3ZM3 12h18M10 21v-6h4v6M7 8h3m4 0h3',
+ 'M5 21V7l14-4v18H5ZM5 13h14M9 10h2m3-1h1M9 17h2',
+ 'M3 21V5h18v16H3ZM3 12h18M8 5v7m8-7v7M7 16h4m3 0h3',
+ 'M2 11l10-7 10 7H2ZM5 14v6h14v-6M12 4v7',
+ 'M3 3h18v18H3ZM3 12h6m3-9v6m0 5v7m0-9h9',
+ 'M12 2 2 8v9l10 5 10-5V8L12 2ZM2 8l10 5 10-5m-10 5v9',
+ 'M2 10l10-5 10 5-10 5L2 10Zm0 5 10 5 10-5M2 18l10 5 10-5',
+ 'M2 8l10-5 10 5-10 5L2 8Zm0 5 10 5 10-5M2 16l10 5 10-5'
+];
+const explanations=['Reset the current view','Show the front entrance','Show the side elevation','Show the rear elevation','Look down at the roof','Open the original floor plans','Return to the exterior','Explore the furnished ground floor','Explore the furnished first floor'];
+const hint=document.createElement('div');hint.id='cameraHint';hint.hidden=true;hint.setAttribute('role','tooltip');document.body.append(hint);
+function explain(b,description){
+ b.removeAttribute('title');
+ function hide(){hint.hidden=true;b.removeAttribute('aria-describedby')}
+ function show(){
+  hint.textContent=description();hint.hidden=false;b.setAttribute('aria-describedby',hint.id);
+  const rect=b.getBoundingClientRect(),w=hint.offsetWidth;
+  hint.style.left=Math.max(6,Math.min(innerWidth-w-6,rect.left+(rect.width-w)/2))+'px';
+  const bottom=b.closest('#angles,#cuts')?cutBar.getBoundingClientRect().bottom:rect.bottom;
+  hint.style.top=(bottom+hint.offsetHeight+8<innerHeight?bottom+6:rect.top-hint.offsetHeight-6)+'px'
+ }
+ b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show()});
+ b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))show()});
+ for(const event of ['pointerleave','blur','click'])b.addEventListener(event,hide)
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hint.hidden=true});
+document.querySelectorAll('#angles button,#cuts button').forEach(b=>{
+ const j=[...document.querySelectorAll('#angles button'),...cutBar.children].indexOf(b);
+ dayPaths['view'+j]=cameraIcons[j];b.insertAdjacentHTML('afterbegin',glyph('view'+j));explain(b,()=>explanations[j])
+});
+[buttons[0],buttons[1],buttons[2],periodBtn].forEach((b,i)=>{
+ const title=['Zoom out','Zoom in','Auto-rotate','Time of day'][i];b.setAttribute('aria-label',title);
+ explain(b,()=>i===2?(spin?'Stop rotation':'Rotate automatically'):i===3?'Change lighting · '+lightControl.value:title)
+});
 function avenueReset(){avenue.visible=true;[...cutBar.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===sectionMode))}
 // Type A: align the 111-unit plan bay with the paired facade's 7.925 m
 // module (party axis x=.125, outside x=8.05 in the exported typeA mesh).
@@ -2561,4 +2598,18 @@ window.addEventListener('hashchange',()=>{
  else if(location.hash==='#water-tower')location.reload()
 });
 </script>
-</body></html>
+<style>
+#angles,#cuts{box-shadow:0 3px 16px #12382f18}
+#angles button,#cuts button{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;min-height:42px;white-space:nowrap;border-radius:12px}
+#angles svg,#cuts svg{width:17px;height:17px;flex:none}
+#cuts button[aria-pressed=false]:hover{background:#31594f}
+:is(#angles,#cuts,aside) button:focus-visible{outline:2px solid #c58231;outline-offset:-3px}
+#cameraHint{position:fixed;z-index:500;pointer-events:none;border-radius:8px;padding:8px 12px;background:#10342f;color:white;font:600 12px Arial;box-shadow:0 4px 12px #0002}
+@media(max-width:650px){
+ #angles button{flex-direction:column;gap:2px;padding:0 4px;font-size:10px;min-width:41px}
+ #angles{max-width:98vw;gap:1px}
+ #cuts button{padding:0 7px;gap:4px;font-size:11px}
+ #cuts svg{width:15px;height:15px}
+}
+@media(max-width:350px){#cuts svg{display:none}#angles button{min-width:38px}}
+</style></body></html>
