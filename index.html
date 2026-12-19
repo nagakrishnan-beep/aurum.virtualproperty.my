@@ -50,7 +50,7 @@ dialog{width:98vw;max-width:1300px;background:#102921;color:white;border:none;bo
 <div id="sheet"></div><div id="dock"></div><dialog id="gallery"><div></div><button onclick="this.parentNode.close()">Back to Aurum Hills</button></dialog>
 
 <style>
-body{font:15px Arial;color:#183d34}#dock{border-radius:19px;padding:6px;background:#12382f}#dock button{border-radius:14px}#dock button:last-child{background:#e4c78f;color:#12382f}#dock button.active{background:#345f50;color:white}
+body{font:15px Arial;color:#183d34}#dock{border-radius:19px;padding:6px;background:#12382f}#dock button{border-radius:14px}#dock button.active{background:#345f50;color:white}
 aside{background:#fffdf5;border-radius:17px;overflow:hidden;gap:0;box-shadow:0 4px 18px #17342918}aside button{border-radius:0;background:none;border-bottom:1px solid #ece8dd}header,.reading header,.reading footer,.reading span{display:none!important}
 #sheet{left:24px;top:24px;bottom:auto;transform:none;max-height:calc(100dvh - 120px);width:min(385px,45vw);padding:0 20px 20px;scrollbar-width:thin}
 #sheet .cap{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fffdf5;z-index:1;font: bold 10px Arial;letter-spacing:2px;color:#765a2d}
@@ -116,7 +116,7 @@ aside button{width:46px;padding:0;display:grid;place-items:center}
  #dayGo{top:10px;left:9px;font-size:11px}
  #explorer input{width:90px}
 }
-</style><button id="dayGo">Guided tour</button><div id="periods" hidden></div>
+</style><button id="dayGo" aria-label="Guided tour">Guided tour</button><div id="periods" hidden></div>
 <div id="story"><div aria-live="polite"></div><button></button><button></button><button></button><i></i></div>
 
 <style>
@@ -411,7 +411,7 @@ function translate(){
    if(typeof value==='string'&&value!==key)node.data=node.data.replace(key,value)
   }
  }
- document.querySelectorAll('.locale').forEach(b=>b.textContent=bm?'EN':'BM');
+ document.querySelectorAll('.locale').forEach(b=>{b.textContent=bm?'EN':'BM';b.title=bm?'Switch to English':'Tukar ke Bahasa Melayu'});
 
 }
 function mountContact(el){
@@ -421,7 +421,8 @@ function mountContact(el){
  const tools=document.createElement('div');tools.className='utilities';
  // Keep the disclosure dialog dormant until approved project details are available.
  const lang=document.createElement('button');lang.className='locale';lang.textContent=bm?'EN':'BM';lang.onclick=()=>{bm=!bm;translate()};
- tools.append(lang);el.append(tools);
+ if(el.id==='arrival') el.querySelector('.tools').append(lang);
+ else {tools.append(lang);el.append(tools)}
  const a=document.createElement('a');a.className='wa floating';a.href=waLink();a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','WhatsApp');
  a.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 18 3 22l5-1.5A10 10 0 1 0 5 18Z"/><path d="M8 7q-2 5 6 9l2-2-3-1-1 1-3-3 1-1-1-3Z"/></svg>';el.append(a)
 }
@@ -464,7 +465,7 @@ landingButton.onclick=()=>{
  openArrival()
 };
 dock.append(landingButton);
-['Aurum Masterplan','Facilities','Homes',null,'Enquire'].forEach((name,i)=>{
+['Aurum Masterplan','Facilities','Homes'].forEach((name,i)=>{
  if(!name)return;
  const b=document.createElement('button');b.dataset.tab=i;b.textContent=name;
  b.onclick=()=>active===i&&panel.innerHTML?closeSheet():menu(i);
@@ -2224,8 +2225,8 @@ for(const [el,key,colour] of [[perspective,'map','white'],[filter,'homes','#1238
  el.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'
 }
 [...dock.children].forEach((el,i)=>{
- if(i)el.insertAdjacentHTML('afterbegin',glyph(['','map','park','homes','chat'][i]));
- explain(el,()=>bm?el.textContent:['Return to the arrival film','Return to the estate overview','Explore parks and amenities','Browse homes and floor plans','Contact the sales team'][i])
+ if(i)el.insertAdjacentHTML('afterbegin',glyph(['','map','park','homes'][i]));
+ explain(el,()=>bm?el.textContent:['Return to the arrival film','Return to the estate overview','Explore parks and amenities','Browse homes and floor plans'][i])
 });
 [perspective,filter,align,resetCamera,roadChoice,slider,playWalk,goDay].forEach((el,i)=>{
  explain(el,()=>['Switch viewing mode','Highlight a home type',walk?'Face along the road':'Align with the masterplan',walk?'Restart this street':'Reset the estate camera','Choose a residential road','Move along the road',walk?.play?'Pause the walk':'Start the guided walk','Start the guided estate tour'][i])
@@ -2628,6 +2629,21 @@ window.addEventListener('hashchange',()=>{
 #cuts button[aria-pressed=false]:hover{background:#31594f}
 :is(#angles,#cuts,aside) button:focus-visible{outline:2px solid #c58231;outline-offset:-3px}
 #dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding-block:4px}
+body>.utilities{top:15px;right:68px;left:auto;bottom:auto}
+body>.utilities .locale{width:44px;height:44px;padding:0;border-radius:50%}
+@media(max-width:550px) and (orientation:portrait){
+ body>.utilities{top:12px;right:188px}
+ body.walking>.utilities{right:146px}
+}
+body:is(.reading,.fallback)>.utilities{right:12px}
+body.playing>.utilities{display:none}
+#arrival .tools .locale{font-size:13px}
+@media(max-width:359px) and (orientation:portrait){
+ #dayGo{font-size:0;width:44px;gap:0;justify-content:center}
+ #dayGo svg{width:16px;height:16px}
+ #explorer #perspective,#explorer select{max-width:32vw;font-size:11px;padding-right:0}
+ #dock button[data-tab="0"]{font-size:10px}
+}
 #dock button svg,#explorer button svg{width:18px;height:18px;vertical-align:middle}
 #explorer select,#explorer #perspective{padding-left:30px;background-position:8px center;background-repeat:no-repeat;background-size:17px}
 #explorer button[aria-pressed] svg{margin-right:4px;width:14px}
