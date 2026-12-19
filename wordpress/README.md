@@ -12,4 +12,4 @@ For a fresh temporary site only, run `python3 wordpress/stage.py /tmp/aurum-hill
 
 ## 3DVista
 
-Use Settings → Aurum 360° Tours to save published HTTPS viewer URLs. Each field controls one contextual button and its entry in the tour directory. Clearing all fields hides the directory. The main navigation uses in-page controls. Confirm that each tour host permits framing on the staging and final domains. Verify Back and Open separately with each published tour before launch.
+Use Settings → Aurum 360° Tours to save published HTTPS viewer URLs. The landing button opens the main URL, falling back to aerial then street. Clear all three to hide it. Street, residence and facility links are available in their respective panels. Tours open in a separate tab. The 3D canvas and bottom navigation have no 360° controls.

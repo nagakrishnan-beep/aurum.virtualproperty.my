@@ -34,7 +34,7 @@ add_action('customize_register', static function ($manager) {
 // A single Settings page keeps tour destinations independent of theme menus.
 function aurum_tour_labels() {
     return [
-        'aerial'=>'Aerial masterplan', 'ground'=>'Street View',
+        'main'=>'Landing page · Main 360° tour', 'aerial'=>'Aerial masterplan', 'ground'=>'Street View',
         'a'=>'Type A · Aurelle', 'b'=>'Type B · Aurora', 'c'=>'Type C · Auvera',
         'f0'=>'Multipurpose Hall', 'f1'=>'Zen Wellness Garden', 'f2'=>'Therapeutic Reflexology Walk',
         'f3'=>'Serene Recreational Park', 'f4'=>'Garden Courtyard', 'f5'=>'Pickleball Court',
@@ -64,10 +64,10 @@ add_action('admin_init', static function () {
 add_action('admin_menu', static function () {
     add_options_page('Aurum 360° Tours','Aurum 360° Tours','manage_options','aurum-tours',static function () {
         $urls = get_option('aurum_tours', []);
-        echo '<div class="wrap"><h1>Aurum 360° Tours</h1><p>Paste published 3DVista HTTPS URLs, including any panorama parameters. Leave a field empty to hide its button. The tour host must allow embedding on this site.</p><form method="post" action="options.php">';
+        echo '<div class="wrap"><h1>Aurum 360° Tours</h1><p>Paste published 3DVista HTTPS URLs, including any panorama parameters. Tours open in a new tab. The landing page uses the main URL, then aerial, then Street View if blank. Clear all three to hide the landing link. Home and facility links appear only on their detail panels.</p><form method="post" action="options.php">';
         settings_fields('aurum_tours');
         foreach (aurum_tour_labels() as $key=>$label) {
-            if (in_array($key,['aerial','a','f0'],true)) echo '<h2>'.esc_html(['aerial'=>'Estate','a'=>'Residences','f0'=>'Facilities'][$key]).'</h2>';
+            if (in_array($key,['main','a','f0'],true)) echo '<h2>'.esc_html(['main'=>'Estate','a'=>'Residences','f0'=>'Facilities'][$key]).'</h2>';
             printf('<p><label for="tour-%1$s">%2$s</label><br><input type="url" class="large-text" id="tour-%1$s" name="aurum_tours[%1$s]" value="%3$s" placeholder="https://"></p>',esc_attr($key),esc_html($label),esc_attr($urls[$key] ?? ''));
         }
         submit_button();
