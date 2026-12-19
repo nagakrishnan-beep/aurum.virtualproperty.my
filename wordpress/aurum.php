@@ -17,3 +17,16 @@ add_filter('template_include', static function ($path) {
     }
     return $path;
 }, 99);
+
+add_action('customize_register', static function ($manager) {
+    $manager->add_section('aurum_media', ['title'=>'Aurum Hills media']);
+    foreach (['landscape'=>'Landscape film','portrait'=>'Portrait film','poster'=>'Film poster',
+              'a'=>'Aurelle photo','b'=>'Aurora photo','c'=>'Auvera photo'] as $key=>$label) {
+        $id = 'aurum_' . $key;
+        $manager->add_setting($id, ['type'=>'option','sanitize_callback'=>'absint']);
+        $manager->add_control(new WP_Customize_Media_Control($manager, $id, [
+            'label'=>$label, 'section'=>'aurum_media',
+            'mime_type'=>in_array($key,['landscape','portrait'],true) ? 'video' : 'image'
+        ]));
+    }
+});
