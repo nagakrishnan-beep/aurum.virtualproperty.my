@@ -353,7 +353,7 @@ function view(id,caption='Artist’s impression'){
 function hero(id,label='Artist’s impression'){return `<button class="hero" onclick="view('${id}','${label}')"><img ${imageAttrs(id)} src="${id==='street'?streetURL:assets[id+'.webp']}" alt="${label}"><div>${label} &nbsp; ↗</div></button>`}
 function spot(i){let [n,x,z,w,id]=spots[i],zen=i===1;
 let text=['Beside the Zen Wellness Garden. The PBA suction tank reserve and retention pond lie to the west.','A winding garden walk surrounds two planted islands beside the hall.','A textured footpath beside the garden.','Estate overview showing the park along the residential edge.','A planted seating circle along the park walk.','An open-air court on the northern park walk.','Outdoor exercise equipment along the landscaped path.','A shared play area beside the basketball court.','The court sits below the hillside lounge.','An open timber terrace above the sheltered lounge.','The hillside recreation area overlooks the basketball court.','A shaded seating area beneath the curved wellness deck.','The trail follows the eastern hillside. Levels are indicative.'][i];
-sheet(n,(id!==undefined?hero(id,zen?'Zen Wellness Garden · Artist’s impression':'Artist’s impression'):'')+'<p>'+text+'</p>'+(engine?button('Locate on 3D plan','engine.locate('+i+')','primary'):button('Show on masterplan','pinFocus('+i+')','primary'))+(i===0&&engine?button('View 3D model','engine.architecture(3)','row'):''),()=>menu(1))}
+sheet(n,(id!==undefined?hero(id,zen?'Zen Wellness Garden · Artist’s impression':'Artist’s impression'):'')+'<p>'+text+'</p>'+tourButton('f'+i)+(engine?button('Locate on 3D plan','engine.locate('+i+')','primary'):button('Show on masterplan','pinFocus('+i+')','primary'))+(i===0&&engine?button('View 3D model','engine.architecture(3)','row'):''),()=>menu(1))}
 let priceTimer,priceSeen=false;
 function priceLater(delay=45000){
  clearTimeout(priceTimer);
@@ -368,14 +368,40 @@ function priceLater(delay=45000){
   document.body.append(prompt);translate();setTimeout(()=>prompt.remove(),15000)
  },delay)
 }
-const residenceTours=[null,null,null];
+const tourURLs=/*WP_TOURS*/{};
+const tourLabels={aerial:'Aerial tour',ground:'Street tour',a:'Type A · Aurelle',b:'Type B · Aurora',c:'Type C · Auvera'};
+spots.forEach(([name],i)=>tourLabels['f'+i]=name);
+const tourKeys=Object.keys(tourLabels).filter(key=>/^https:\/\//i.test(tourURLs[key]||''));
+function tourButton(key,label='360° tour'){
+ return tourKeys.includes(key)?button(label,"openVista('"+key+"')",'row'):''
+}
+function openVista(key){
+ if(!tourKeys.includes(key)||document.querySelector('#vista'))return;
+ const dialog=document.createElement('dialog');
+ dialog.id='vista';
+ dialog.setAttribute('aria-label',tourLabels[key]);
+ dialog.innerHTML='<div class="vistaBar"><button autofocus>‹ Back</button><strong></strong><a target="_blank" rel="noopener noreferrer">Open separately ↗</a></div>';
+ dialog.querySelector('strong').textContent=tourLabels[key];
+ dialog.querySelector('a').href=tourURLs[key];
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ const frame=document.createElement('iframe');
+ frame.title=tourLabels[key];
+ frame.allow='fullscreen; accelerometer; gyroscope; xr-spatial-tracking';
+ frame.allowFullscreen=true;
+ frame.src=tourURLs[key];
+ dialog.append(frame);
+ dialog.onclose=()=>dialog.remove();
+ document.body.append(dialog);
+ dialog.showModal();
+ track('tour_open',{destination:key})
+}
 function home(i,picked=false){priceLater(5000);track('home_view',{type:'ABC'[i]});preferred=i;updateContacts();let key='ABC'[i],name=['Aurelle','Aurora','Auvera'][i],img=[4,6,1][i];
- sheet(name+' · Type '+key,hero(img)+'<p>'+(i===2?'Bungalow':'Semi-detached homes')+'</p>'+button('View floor plans',"view('b-"+(13+i)+"','Floor plans')",'primary')+(engine?button('Furnished dollhouse','engine.openDoll('+i+')','row'):'')+(engine?button('View 3D model','engine.architecture('+i+')','row')+(picked?button('Street View at this home','engine.street()','row')+button('Locate this home','engine.pin()','row'):button('Locate example on plan','engine.example('+i+')','row')):'')+(residenceTours[i]?button('360° tour','location.href=residenceTours['+i+']','row'):'')+(i===1?button('Living & dining','view(16)','row')+button('Family corner','view(5)','row'):''),()=>menu(2))}
-function menu(i){track('menu_open',{tab:['estate','facilities','homes','','enquire'][i]});engine?.cancel();highlight(i);
+ sheet(name+' · Type '+key,hero(img)+'<p>'+(i===2?'Bungalow':'Semi-detached homes')+'</p>'+button('View floor plans',"view('b-"+(13+i)+"','Floor plans')",'primary')+(engine?button('Furnished dollhouse','engine.openDoll('+i+')','row'):'')+(engine?button('View 3D model','engine.architecture('+i+')','row')+(picked?button('Street View at this home','engine.street()','row')+button('Locate this home','engine.pin()','row'):button('Locate example on plan','engine.example('+i+')','row')):'')+tourButton('abc'[i])+(i===1?button('Living & dining','view(16)','row')+button('Family corner','view(5)','row'):''),()=>menu(2))}
+function menu(i){track('menu_open',{tab:['estate','facilities','homes','tours','enquire'][i]});engine?.cancel();highlight(i);
 if(i===0){closeSheet();if(engine)engine.reset();return}
 if(i===1)sheet('Facilities',[['Gardens & walks',1,2,3,4,12],['Sports & play',5,6,7,8],['Hall & hillside',0,10,9,11]].map(([category,...ids])=>'<h3>'+category+'</h3>'+ids.map(j=>button('<b>'+String.fromCharCode(65+j)+'</b>'+spots[j][0],'spot('+j+')','row')).join('')).join(''));
 if(i===2)sheet('Residences',hero('street','Artist’s impression · AI-assisted street concept')+(engine?button('Street View','engine.street(true)','primary'):'')+['Aurelle','Aurora','Auvera'].map((n,j)=>button(`<img ${imageAttrs([4,6,1][j])} alt="" src="${assets[[4,6,1][j]+'.webp']}"><div>${n}<small>Type ${'ABC'[j]} · ${j===2?'Bungalow':'Semi-D'}</small></div>`,'home('+j+')','row house')).join(''));
-if(i===3)return;
+if(i===3&&tourKeys.length)sheet('360° Tours',tourKeys.map(key=>tourButton(key,tourLabels[key])).join(''));
 if(i===4)enquire()}
 const unitNames=['Type A Aurelle','Type B Aurora','Type C Auvera'];
 let preferred=-1;
@@ -402,6 +428,8 @@ const ms={
 };
 for(const unit of unitNames)for(const name of [unit,unit.replace(/ ([A-Z][a-z]+)/,' · $1')])ms[name]=name.replace('Type','Jenis');
 Object.assign(ms,{
+ 'Masterplan':'Pelan induk','360° Tour':'Lawatan 360°','360° Tours':'Lawatan 360°','Browse 360° tours':'Lihat lawatan 360°',
+ 'Street tour':'Lawatan jalan','Aerial tour':'Lawatan udara','Aerial 360°':'Udara 360°','Street 360°':'Jalan 360°','Open separately':'Tab baharu',
  "Water tower":"Menara air",
  "Position along path":"Kedudukan di laluan",
  "Pedestrian path":"Laluan pejalan kaki",
@@ -702,14 +730,14 @@ landingButton.onclick=()=>{
  openArrival()
 };
 dock.append(landingButton);
-['Aurum Masterplan','Facilities','Homes'].forEach((name,i)=>{
+['Aurum Masterplan','Facilities','Homes',tourKeys.length?'360° Tour':null].forEach((name,i)=>{
  if(!name)return;
- const b=document.createElement('button');b.dataset.tab=i;b.textContent=name;
+ const b=document.createElement('button');b.dataset.tab=i;b.textContent=i===0&&tourKeys.length?'Masterplan':name;
  b.onclick=()=>active===i&&panel.innerHTML?closeSheet():menu(i);
  dock.append(b)
 });
 highlight(0);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gallery.open)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gallery.open&&!document.getElementById('vista'))closeSheet()});
 
 // Only visit newly rendered controls, never the animated canvas or style updates.
 new MutationObserver(records=>{
@@ -1531,6 +1559,14 @@ explorer.innerHTML=`<div>
 <button title="Reset camera" aria-label="Reset camera" id="resetCamera" style="font-size:20px">↺</button></div>
 <div hidden><select aria-label="Residential road"><option value="Park road">Park road</option><option value="Middle road">Middle road</option><option value="South road">South road</option></select>
 <input type="range" aria-label="Along road" min="0" max="1000" value="0"><button aria-pressed="false">Play walk</button></div>`;
+for(const key of ['aerial','ground']){
+ if(!tourKeys.includes(key))continue;
+ const link=document.createElement('button');
+ link.className='vistaLink '+key;
+ link.textContent=key==='aerial'?'Aerial 360°':'Street 360°';
+ link.onclick=()=>openVista(key);
+ explorer.append(link)
+}
 document.body.append(explorer);
 const [perspective,filter,roadChoice]=explorer.querySelectorAll('select');
 const [align,resetCamera,playWalk]=explorer.querySelectorAll('button');
@@ -2312,7 +2348,7 @@ function buildFrontage(){
  });
 }
 buildFrontage();
-function frame(t){if(failed)return;requestAnimationFrame(frame);if(lost||document.hidden)return;const intro=document.getElementById("arrival");if(intro?.open&&ready)return;let dt=Math.min(movie?250:60,t-last);if(dt<12)return;last=t;motionStep=Math.min(.085,dt/1000);
+function frame(t){if(failed)return;requestAnimationFrame(frame);if(lost||document.hidden||document.getElementById('vista'))return;const intro=document.getElementById("arrival");if(intro?.open&&ready)return;let dt=Math.min(movie?250:60,t-last);if(dt<12)return;last=t;motionStep=Math.min(.085,dt/1000);
 if(movie?.stop){dt=motionStep=0}else if(movie)advanceDay(dt/1000)
 parkClock+=motionStep;
 if(root.visible&&!movie?.stop){
@@ -2457,6 +2493,7 @@ Object.assign(dayPaths,{
  map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',
  park:'M9 3L2 15h14zM9 15v6m7-11 3-5 4 10h-4v6',
  homes:'M2 21V9l6-5 6 5v12H2zm12-12 3-3 5 4v11h-8M6 21v-7h4v7',
+ panorama:'M2 6Q12 11 22 6V18Q12 13 2 18ZM9 4H15M9 20H15',
  chat:'M3 4h18v13H9l-6 4zm5 5h8m-8 4h5',
  road:'M8 3L3 21M16 3l5 18M12 4v3m0 4v3m0 4v3',
  compass:'M12 2a10 10 0 1 0 .01 0M12 5l4 12-4-3-4 3z',
@@ -2470,8 +2507,8 @@ for(const [el,key,colour] of [[perspective,'map','white'],[filter,'homes','#1238
  el.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'
 }
 [...dock.children].forEach((el,i)=>{
- if(i)el.insertAdjacentHTML('afterbegin',glyph(['','map','park','homes'][i]));
- explain(el,()=>['Return to the arrival film','Return to the estate overview','Explore parks and amenities','Browse homes and floor plans'][i])
+ if(i)el.insertAdjacentHTML('afterbegin',glyph(['','map','park','homes','panorama'][i]));
+ explain(el,()=>['Return to the arrival film','Return to the estate overview','Explore parks and amenities','Browse homes and floor plans','Browse 360° tours'][i])
 });
 [perspective,filter,align,resetCamera,roadChoice,slider,playWalk,goDay].forEach((el,i)=>{
  explain(el,()=>['Switch viewing mode','Highlight a home type',walk?'Face along the road':'Align with the masterplan',walk?'Restart this street':'Reset the estate camera','Choose a residential road','Move along the road',walk?.play?'Pause the walk':'Start the guided walk','Start the guided estate tour'][i])
@@ -2897,6 +2934,17 @@ body.playing>.utilities{display:none}
  #explorer #perspective,#explorer select{max-width:32vw;font-size:11px;padding-right:0}
  #dock button[data-tab="0"]{font-size:10px}
 }
+#vista[open]{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;padding:0;background:#12382f;color:#fff9ec;display:flex;flex-direction:column}
+#vista .vistaBar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(6px,env(safe-area-inset-top)) 12px 6px}
+#vista .vistaBar strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vista .vistaBar :is(button,a){flex:none;font:600 13px Arial;line-height:44px;padding:0 9px}
+#vista .vistaBar button{background:#fff9ec;color:#12382f}
+#vista .vistaBar a{color:#efdaab}
+#vista iframe{width:100%;flex:1;min-height:0;border:0}
+@media(min-width:551px){#explorer button.vistaLink.aerial{margin-left:180px;margin-top:8px}}
+#explorer button.vistaLink{background:#12382f;color:#fff9ec;padding-inline:14px}
+.walking .vistaLink.aerial,body:not(.walking) .vistaLink.ground{display:none}
+@media(max-width:480px){#dock:has([data-tab="3"]) button{font-size:10px;overflow-wrap:anywhere}}
 #dock button svg,#explorer button svg{width:18px;height:18px;vertical-align:middle}
 #explorer select,#explorer #perspective{padding-left:30px;background-position:8px center;background-repeat:no-repeat;background-size:17px}
 #explorer button[aria-pressed] svg{margin-right:4px;width:14px}

@@ -6,6 +6,7 @@ $page = get_queried_object();
 $tagline = trim(wp_strip_all_tags($page->post_content, true));
 $html = file_get_contents(__DIR__ . '/app/index.html');
 $changes = [
+    '/*WP_TOURS*/{}' => wp_json_encode((object)get_option('aurum_tours', []), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT),
     '<meta charset=utf-8>' => '<meta charset=utf-8>' . (get_option('blog_public') ? '' : '<meta name="robots" content="noindex,nofollow">'),
     '<head>' => '<head><base href="' . esc_url($base) . '">',
     'https://aurum.virtualproperty.my/hero.' => esc_url($base) . 'hero.',

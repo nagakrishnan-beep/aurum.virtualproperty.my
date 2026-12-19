@@ -9,3 +9,7 @@ The template owns the entire screen and skips theme headers and scripts. Keep JS
 Use Appearance → Customize → Aurum Hills media for the poster, landscape and portrait films, and residence photos. Edit the homepage paragraph for the arrival tagline.
 
 For a fresh temporary site only, run `python3 wordpress/stage.py /tmp/aurum-hills.zip example.hostingersite.com /tmp/aurum-preview` with the actual temporary hostname and a new output directory. Deploy the resulting aurum-hills plugin directory. This variant sets the homepage, requests no indexing and disables form submissions. Phone and WhatsApp still open real sales contacts. Anyone with the URL can view the site. Never deploy the staging variant to production.
+
+## 3DVista
+
+Use Settings → Aurum 360° Tours to save published HTTPS viewer URLs. Each field controls one contextual button and its entry in the tour directory. Clearing all fields hides the directory. The main navigation uses in-page controls. Confirm that each tour host permits framing on the staging and final domains. Verify Back and Open separately with each published tour before launch.
