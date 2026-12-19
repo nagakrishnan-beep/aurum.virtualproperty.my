@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset=utf-8>
-<meta name="description" content="Explore 3D Masterplan by Golden Village Properties Sdn Bhd in Seberang Perai Tengah, Penang. Browse three home types, floor plans and park facilities.">
+<meta name="description" content="Explore Aurum Hills, a residential development by Golden Village Properties Sdn Bhd in Seberang Perai Tengah, Penang. Browse three home types, floor plans and park facilities.">
 <link rel="canonical" href="https://aurum.virtualproperty.my/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Aurum Hills | Residensi Bukit Emas">
@@ -157,7 +157,7 @@ body:has(#levels[open]) :is(aside,#angles,#dock,#note){visibility:hidden}
 #arrival{position:fixed;inset:0;z-index:2000;overflow:hidden;color:#faf6ee;background:#2c211c;display:flex;align-items:flex-end;padding:clamp(28px,7vw,104px);padding-bottom:max(11vh,env(safe-area-inset-bottom));transition:opacity .45s ease}
 #arrival:before,#arrival:after{content:"";position:absolute;inset:0}
 #arrival:before{background:var(--still) center 48% / cover;animation:dolly 5s ease-out both}
-#arrival:after{background:linear-gradient(15deg,#2c211ce8,transparent 86%),linear-gradient(90deg,#2c211c55,transparent 68%)}
+#arrival:after{background:radial-gradient(ellipse at 20% 69%,#1e130d66,transparent 55%),linear-gradient(15deg,#2c211ce8,transparent 86%),linear-gradient(90deg,#2c211c55,transparent 68%)}
 #arrival section{position:relative;z-index:1}
 #arrival small{font:600 11px Arial;letter-spacing:.25em;color:#f4dab0}
 #arrival h1,#arrival h2{font:400 clamp(50px,8vw,118px)/1.08 Georgia,serif;letter-spacing:-.046em;margin:14px 0 26px;color:inherit}
@@ -240,7 +240,9 @@ body:has(#levels[open]) :is(aside,#angles,#dock,#note){visibility:hidden}
 #dock button:focus-visible{outline:2px solid white}
 #pricePrompt{position:fixed;z-index:15;bottom:calc(142px + env(safe-area-inset-bottom));right:12px;display:flex;background:#e6c994;border-radius:20px;box-shadow:0 5px 24px #2c211c33}
 #pricePrompt button{background:none;color:#574035;padding:12px}
-.reading #pricePrompt{bottom:auto;top:54px}
+.reading #pricePrompt,.playing #pricePrompt,body:has(dialog[open]) #pricePrompt{display:none}
+#sheet a.pricing{background:#e6c994;color:#2c211c;font-weight:600}
+#sheet a.pricing:hover,#sheet a.pricing:focus-visible{box-shadow:inset 0 -3px #b96832}
 #project h2{font:32px Georgia;margin:0}#project a{color:#574035}#project dt{font-weight:bold}#project dd{margin:0 0 10px;overflow-wrap:anywhere}
 #project button{float:right;background:#574035;color:white}
 @media(max-width:940px){body>.utilities{bottom:calc(84px + env(safe-area-inset-bottom));left:9px}body:not(.reading) footer{bottom:calc(131px + env(safe-area-inset-bottom))}body.reading>.utilities{bottom:auto;top:9px}body.reading>#dayGo{visibility:hidden}.fallback #error{bottom:132px}}
@@ -359,7 +361,7 @@ function priceLater(delay=45000){
  clearTimeout(priceTimer);
  if(priceSeen)return;
  priceTimer=setTimeout(()=>{
-  if(document.hidden||document.querySelector('dialog[open]')||document.body.classList.contains('playing'))return priceLater(5000);
+  if(document.hidden||document.querySelector('dialog[open]')||document.body.matches('.reading,.playing'))return priceLater(5000);
   priceSeen=true;
   const prompt=document.createElement('div');prompt.id='pricePrompt';
   prompt.innerHTML='<button>Get the price list</button><button aria-label="Dismiss">×</button>';
@@ -385,7 +387,7 @@ document.addEventListener('click',e=>{
  if(link)track('tour_open',{destination:link.dataset.tour})
 });
 function home(i,picked=false){priceLater(5000);track('home_view',{type:'ABC'[i]});preferred=i;updateContacts();let key='ABC'[i],name=['Aurelle','Aurora','Auvera'][i],img=[4,6,1][i];
- sheet(name+' · Type '+key,hero(img)+'<p>'+(i===2?'Bungalow':'Semi-detached homes')+'</p>'+button('View floor plans',"view('b-"+(13+i)+"','Floor plans')",'primary')+(engine?button('Furnished dollhouse','engine.openDoll('+i+')','row'):'')+(engine?button('View 3D model','engine.architecture('+i+')','row')+(picked?button('Street View at this home','engine.street()','row')+button('Locate this home','engine.pin()','row'):button('Locate example on plan','engine.example('+i+')','row')):'')+tourButton('abc'[i])+(i===1?button('Living & dining','view(16)','row')+button('Family corner','view(5)','row'):''),()=>menu(2))}
+ sheet(name+' · Type '+key,hero(img)+'<p>'+(i===2?'Bungalow':'Semi-detached homes')+'</p>'+`<a class="wa pricing" target="_blank" rel="noopener noreferrer" href="${waLink(true)}">Request pricing on WhatsApp</a>`+button('View floor plans',"view('b-"+(13+i)+"','Floor plans')",'primary')+(engine?button('Furnished dollhouse','engine.openDoll('+i+')','row'):'')+(engine?button('View 3D model','engine.architecture('+i+')','row')+(picked?button('Street View at this home','engine.street()','row')+button('Locate this home','engine.pin()','row'):button('Locate example on plan','engine.example('+i+')','row')):'')+tourButton('abc'[i])+(i===1?button('Living & dining','view(16)','row')+button('Family corner','view(5)','row'):''),()=>menu(2))}
 function menu(i){track('menu_open',{tab:['estate','facilities','homes','tours','enquire'][i]});engine?.cancel();highlight(i);
 if(i===0){closeSheet();if(engine)engine.reset();return}
 if(i===1)sheet('Facilities',[['Gardens & walks',1,2,3,4,12],['Sports & play',5,6,7,8],['Hall & hillside',0,10,9,11]].map(([category,...ids])=>'<h3>'+category+'</h3>'+ids.map(j=>button('<b>'+String.fromCharCode(65+j)+'</b>'+spots[j][0],'spot('+j+')','row')).join('')).join(''));
@@ -393,8 +395,14 @@ if(i===2)sheet('Residences',hero('street','Artist’s impression · AI-assisted 
 if(i===4)enquire()}
 const unitNames=['Type A Aurelle','Type B Aurora','Type C Auvera'];
 let preferred=-1;
-function waLink(){return 'https://wa.me/60199177525?text='+encodeURIComponent(bm?'Salam, saya berminat dengan Aurum Hills – '+(ms[unitNames[preferred]]||'Semua jenis rumah'):"Hi, I'm interested in Aurum Hills – "+(unitNames[preferred]||'All unit types'))}
-function updateContacts(){document.querySelectorAll('.wa').forEach(a=>a.href=waLink())}
+function waLink(pricing=false){
+ if(pricing&&preferred>=0){
+  const unit=unitNames[preferred];
+  const message=bm?'Salam, boleh saya dapatkan harga Aurum Hills – '+ms[unit]+'?':'Hi, could I get the price for Aurum Hills – '+unit+'?';
+  return 'https://wa.me/60199177525?text='+encodeURIComponent(message)
+ }
+ return 'https://wa.me/60199177525?text='+encodeURIComponent(bm?'Salam, saya berminat dengan Aurum Hills – '+(ms[unitNames[preferred]]||'Semua jenis rumah'):"Hi, I'm interested in Aurum Hills – "+(unitNames[preferred]||'All unit types'))}
+function updateContacts(){document.querySelectorAll('.wa').forEach(a=>a.href=waLink(a.classList.contains('pricing')))}
 const overview=document.querySelector('#overview'),from=document.querySelector('#priceFrom');
 if(/^[0-9,]+$/.test(from.dataset.amount))from.textContent='From RM '+from.dataset.amount;
 const project=document.getElementById('project');
@@ -402,7 +410,7 @@ const unconfirmed='Pending confirmation';
 for(const dd of project.querySelectorAll('dd'))if(dd.textContent.includes('{{'))dd.textContent=unconfirmed;
 let bm=false;
 const ms={
- 'Home':'Utama','Aurum Masterplan':'Pelan Induk Aurum','Facilities':'Kemudahan','Homes':'Rumah','Enquire':'Pertanyaan','Project info':'Info projek','Residences':'Kediaman',
+ 'Home':'Utama','Masterplan':'Pelan Induk','Facilities':'Kemudahan','Homes':'Rumah','Enquire':'Pertanyaan','Project info':'Info projek','Residences':'Kediaman',
  'Call 019 917 7525':'Hubungi 019 917 7525','Name':'Nama','Phone':'Telefon','Preferred home':'Pilihan rumah','Choose a type':'Pilih jenis','Preferred viewing time':'Masa lawatan pilihan','Select a time':'Pilih masa',
  'Weekday morning':'Hari bekerja, pagi','Weekday afternoon':'Hari bekerja, petang','Weekend morning':'Hujung minggu, pagi','Weekend afternoon':'Hujung minggu, petang',
  'I agree to Golden Village Properties Sdn Bhd contacting me about this enquiry.':'Saya bersetuju untuk dihubungi oleh Golden Village Properties Sdn Bhd mengenai pertanyaan ini.',
@@ -416,7 +424,7 @@ const ms={
 };
 for(const unit of unitNames)for(const name of [unit,unit.replace(/ ([A-Z][a-z]+)/,' · $1')])ms[name]=name.replace('Type','Jenis');
 Object.assign(ms,{
- '360° Tour':'Lawatan 360°',
+ '360° Tour':'Lawatan 360°','Request pricing on WhatsApp':'Tanya harga melalui WhatsApp',
  'Street tour':'Lawatan jalan','Aerial tour':'Lawatan udara','Aerial 360°':'Udara 360°','Street 360°':'Jalan 360°','Open separately':'Tab baharu',
  "Water tower":"Menara air",
  "Position along path":"Kedudukan di laluan",
@@ -718,7 +726,7 @@ landingButton.onclick=()=>{
  openArrival()
 };
 dock.append(landingButton);
-['Aurum Masterplan','Facilities','Homes'].forEach((name,i)=>{
+['Masterplan','Facilities','Homes'].forEach((name,i)=>{
  if(!name)return;
  const b=document.createElement('button');b.dataset.tab=i;b.textContent=name;
  b.onclick=()=>active===i&&panel.innerHTML?closeSheet():menu(i);
@@ -2899,16 +2907,16 @@ html[lang=ms] #note{max-width:94vw;white-space:normal;text-align:center}
  html[lang=ms] #explorer select{max-width:32vw;font-size:11px}
  html[lang=ms] #angles button,html[lang=ms] #cuts button{font-size:11px;padding-inline:5px}
 }
-body>.utilities{top:15px;right:68px;left:auto;bottom:auto}
+body>.utilities{top:15px;right:70px;left:auto;bottom:auto}
 body>.utilities .locale{width:44px;height:44px;padding:0;border-radius:50%}
 @media(max-width:550px) and (orientation:portrait){
- body>.utilities{top:12px;right:188px}
- body.walking>.utilities{right:146px}
+ body>.utilities{top:12px;right:206px}
+ body.walking>.utilities{right:160px}
 }
 body:is(.reading,.fallback)>.utilities{right:12px}
 body.playing>.utilities{display:none}
 #arrival .tools .locale{font-size:13px}
-@media(max-width:359px) and (orientation:portrait){
+@media(max-width:379px) and (orientation:portrait){
  #dayGo{font-size:0;width:44px;gap:0;justify-content:center}
  #dayGo svg{width:16px;height:16px}
  #explorer #perspective,#explorer select{max-width:32vw;font-size:11px;padding-right:0}
@@ -2934,6 +2942,7 @@ a.tourExternal:after{content:'↗';font-size:18px}
 }
 @media(max-width:350px){#cuts svg{display:none}#angles button{min-width:38px}}
 
+@media(max-width:379px){#explorer #perspective{width:35vw;max-width:35vw}html[lang=ms] #explorer #filterHomes{max-width:29vw}}
 :root{--espresso:#2c211c;--mocha:#574035;--champagne:#e6c994;--amber:#b96832;--ivory:#faf6ee;--taupe:#b9a798}
 #arrival h1,#arrival small{color:var(--champagne)}
 #arrival h1{text-shadow:0 2px 18px #21160e66}
