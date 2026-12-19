@@ -163,6 +163,8 @@ body:has(#levels[open]) :is(aside,#angles,#dock,#note){visibility:hidden}
 @media(orientation:portrait){#arrival:before{background-position:53% 48%}}
 #arrival .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .55s}
 #arrival .shot.ready{opacity:1}
+#arrival:before{background-position:68% center}
+
 #arrival .tools{left:auto;gap:8px}
 #arrival .tools button{width:46px;height:46px;padding:0;border-radius:50%}
 #arrival .tools button[hidden]{display:none}
@@ -214,6 +216,8 @@ body:has(#levels[open]) :is(aside,#angles,#dock,#note){visibility:hidden}
  #arrival section{padding-bottom:65px}
 }
 #dock #returnHome{flex:.77}
+#dock button[data-tab="0"]{flex:1.22;padding:4px 3px;line-height:1.2;text-wrap:balance}
+@media(max-width:360px){#dock button[data-tab="0"]{padding-inline:0}}
 @media(max-width:390px){#dock button{font-size:clamp(10px,3vw,12px);padding-inline:0}}
 #dock button.active{box-shadow:inset 0 -4px #f9dfaa;background:#345f50;color:white}
 #dock button:focus-visible{outline:2px solid white}
@@ -246,7 +250,7 @@ body:has(#levels[open]) :is(aside,#angles,#dock,#note){visibility:hidden}
 </dialog>
 <div hidden id="staticPlan"></div><script>
 // Supply approved IDs here. No third-party requests until opt-in.
-const assets=/*manifest*/{"0.webp": "0.234cf5ec63c4.webp", "1.webp": "1.44bd901cc870.webp", "10.webp": "10.7ecba7305424.webp", "11.webp": "11.37eb21bff80c.webp", "12.webp": "12.13bbddd22975.webp", "13.webp": "13.8b45a127c056.webp", "14.webp": "14.2a5ccf3ae151.webp", "15.webp": "15.fcb392e2454f.webp", "15475654.bin": "15475654.50a853fbd5fc.bin", "16.webp": "16.ad76d04abb45.webp", "16022462.bin": "16022462.d6de242fdedd.bin", "2.webp": "2.37ee38056f3c.webp", "3.webp": "3.fcb89ee9294a.webp", "4.webp": "4.5d727ad70976.webp", "5.webp": "5.f60f60c88e28.webp", "6.webp": "6.beebffc196ca.webp", "7.webp": "7.29e9537b9fb0.webp", "8.webp": "8.433ecc5b8de6.webp", "9.webp": "9.40d9c9bfc72d.webp", "apple.png": "apple.7c63c55c317d.png", "aurum-film.mp4": "aurum-film.94c638d0f206.mp4", "aurum-portrait.mp4": "aurum-portrait.11d6fcd9c22a.mp4", "aurum-story.mp3": "aurum-story.a4de40218789.mp3", "b-10.webp": "b-10.1468723aba8f.webp", "b-11.webp": "b-11.56b1817b01c7.webp", "b-12.webp": "b-12.073b54041595.webp", "b-13.webp": "b-13.4ee6528e5206.webp", "b-14.webp": "b-14.e1ff4eab1ac2.webp", "b-15.webp": "b-15.33e5addf5a08.webp", "b-16.webp": "b-16.eadff5f91c01.webp", "b-17.webp": "b-17.907293161c00.webp", "b-18.webp": "b-18.1cac380c6177.webp", "bark.png": "bark.fd3e33434e6d.png", "bungalow.bin": "bungalow.55b00114f707.bin", "concrete.png": "concrete.61d5000d1950.png", "estate.mp3": "estate.e09446e3f886.mp3", "grass.png": "grass.6712622c3adf.png", "hall.bin": "hall.c60919f1266d.bin", "hero.jpg": "hero.0b8ce6d3b313.jpg", "icon.png": "icon.88b82edf51be.png", "ivy.png": "ivy.ab61f2ce4e35.png", "leaf.png": "leaf.41df4b659b3a.png", "paving.png": "paving.0cd27e6a9ad6.png", "road.png": "road.a85191180d37.png", "shrub.png": "shrub.0fd92b414503.png", "soil.png": "soil.67c9215128a1.png", "stone.png": "stone.785614e512ec.png", "street.webp": "street.6661d457b1eb.webp", "three.r170.js": "three.r170.35fc18da0de5.js", "typeA.bin": "typeA.aaa15172833b.bin", "typeB.bin": "typeB.1cc8aecb4be8.bin", "veneer.png": "veneer.61ab8a6d6d39.png", "wood.png": "wood.85e1f1800e9a.png", "zen-1.webp": "zen-1.4dc2379c722b.webp", "zen-2.webp": "zen-2.b076cac54345.webp", "zen-3.webp": "zen-3.52963cddbf5b.webp", "zen-4.webp": "zen-4.c09b674e1c0d.webp", "zen-5.webp": "zen-5.6b2e6b7056bb.webp", "zen-6.webp": "zen-6.3ea2c3a82b1c.webp", "zen-7.webp": "zen-7.64ec59f61592.webp"};
+const assets=/*manifest*/{"0.webp": "0.234cf5ec63c4.webp", "1.webp": "1.44bd901cc870.webp", "10.webp": "10.7ecba7305424.webp", "11.webp": "11.37eb21bff80c.webp", "12.webp": "12.13bbddd22975.webp", "13.webp": "13.8b45a127c056.webp", "14.webp": "14.2a5ccf3ae151.webp", "15.webp": "15.fcb392e2454f.webp", "15475654.bin": "15475654.50a853fbd5fc.bin", "16.webp": "16.ad76d04abb45.webp", "16022462.bin": "16022462.d6de242fdedd.bin", "2.webp": "2.37ee38056f3c.webp", "3.webp": "3.fcb89ee9294a.webp", "4.webp": "4.5d727ad70976.webp", "5.webp": "5.f60f60c88e28.webp", "6.webp": "6.beebffc196ca.webp", "7.webp": "7.29e9537b9fb0.webp", "8.webp": "8.433ecc5b8de6.webp", "9.webp": "9.40d9c9bfc72d.webp", "apple.png": "apple.7c63c55c317d.png", "aurum-film.mp4": "aurum-film.58721852fb36.mp4", "aurum-portrait.mp4": "aurum-portrait.47cae4799a35.mp4", "aurum-story.mp3": "aurum-story.a4de40218789.mp3", "b-10.webp": "b-10.1468723aba8f.webp", "b-11.webp": "b-11.56b1817b01c7.webp", "b-12.webp": "b-12.073b54041595.webp", "b-13.webp": "b-13.4ee6528e5206.webp", "b-14.webp": "b-14.e1ff4eab1ac2.webp", "b-15.webp": "b-15.33e5addf5a08.webp", "b-16.webp": "b-16.eadff5f91c01.webp", "b-17.webp": "b-17.907293161c00.webp", "b-18.webp": "b-18.1cac380c6177.webp", "bark.png": "bark.fd3e33434e6d.png", "bungalow.bin": "bungalow.55b00114f707.bin", "concrete.png": "concrete.61d5000d1950.png", "estate.mp3": "estate.e09446e3f886.mp3", "grass.png": "grass.6712622c3adf.png", "hall.bin": "hall.c60919f1266d.bin", "hero.jpg": "hero.0b8ce6d3b313.jpg", "icon.png": "icon.88b82edf51be.png", "ivy.png": "ivy.ab61f2ce4e35.png", "leaf.png": "leaf.41df4b659b3a.png", "paving.png": "paving.0cd27e6a9ad6.png", "road.png": "road.a85191180d37.png", "shrub.png": "shrub.0fd92b414503.png", "soil.png": "soil.67c9215128a1.png", "stone.png": "stone.785614e512ec.png", "street.webp": "street.6661d457b1eb.webp", "three.r170.js": "three.r170.35fc18da0de5.js", "typeA.bin": "typeA.aaa15172833b.bin", "typeB.bin": "typeB.1cc8aecb4be8.bin", "veneer.png": "veneer.61ab8a6d6d39.png", "wood.png": "wood.85e1f1800e9a.png", "zen-1.webp": "zen-1.4dc2379c722b.webp", "zen-2.webp": "zen-2.b076cac54345.webp", "zen-3.webp": "zen-3.52963cddbf5b.webp", "zen-4.webp": "zen-4.c09b674e1c0d.webp", "zen-5.webp": "zen-5.6b2e6b7056bb.webp", "zen-6.webp": "zen-6.3ea2c3a82b1c.webp", "zen-7.webp": "zen-7.64ec59f61592.webp"};
 const tracking={ga:'',pixel:''};
 window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments)}
@@ -364,7 +368,7 @@ const unconfirmed='Pending confirmation';
 for(const dd of project.querySelectorAll('dd'))if(dd.textContent.includes('{{'))dd.textContent=unconfirmed;
 let bm=false;
 const ms={
- 'Home':'Utama','3D Estate':'Pelan 3D','Facilities':'Kemudahan','Homes':'Rumah','Enquire':'Pertanyaan','Project info':'Info projek','Residences':'Kediaman',
+ 'Home':'Utama','Aurum Masterplan':'Pelan Induk Aurum','Facilities':'Kemudahan','Homes':'Rumah','Enquire':'Pertanyaan','Project info':'Info projek','Residences':'Kediaman',
  'Call 019 917 7525':'Hubungi 019 917 7525','Name':'Nama','Phone':'Telefon','Preferred home':'Pilihan rumah','Choose a type':'Pilih jenis','Preferred viewing time':'Masa lawatan pilihan','Select a time':'Pilih masa',
  'Weekday morning':'Hari bekerja, pagi','Weekday afternoon':'Hari bekerja, petang','Weekend morning':'Hujung minggu, pagi','Weekend afternoon':'Hujung minggu, petang',
  'I agree to Golden Village Properties Sdn Bhd contacting me about this enquiry.':'Saya bersetuju untuk dihubungi oleh Golden Village Properties Sdn Bhd mengenai pertanyaan ini.',
@@ -440,7 +444,7 @@ landingButton.onclick=()=>{
  openArrival()
 };
 dock.append(landingButton);
-['3D Estate','Facilities','Homes',null,'Enquire'].forEach((name,i)=>{
+['Aurum Masterplan','Facilities','Homes',null,'Enquire'].forEach((name,i)=>{
  if(!name)return;
  const b=document.createElement('button');b.dataset.tab=i;b.textContent=name;
  b.onclick=()=>active===i&&panel.innerHTML?closeSheet():menu(i);
@@ -2086,12 +2090,12 @@ else{
 function openArrival(){
  if(document.getElementById('arrival'))return;
  const card=document.createElement('dialog');card.id='arrival';card.setAttribute('aria-label','Aurum Hills introduction');
- card.style.setProperty('--still','url("'+(innerHeight>innerWidth?'3.fcb89ee9294a.webp':'0.234cf5ec63c4.webp')+'")');
+ card.style.setProperty('--still','url("0.234cf5ec63c4.webp")');
  card.innerHTML='<div class="tools"><button aria-label="Turn sound on" aria-pressed="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path d="m16 10 5 5m0-5-5 5"/></svg></button><button aria-label="Play film"><svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M7 4L20 12L7 20Z"/></svg></button></div><section><small>RESIDENSI BUKIT EMAS · PENANG</small><p>A day in your future home.</p><button autofocus>Explore Aurum Hills</button></section><em>Artist’s impression</em>';
  const [audio,toggle,enter]=card.querySelectorAll('button');
  const film=document.createElement('video');
- const source=innerHeight>innerWidth?'aurum-portrait.11d6fcd9c22a.mp4':'aurum-film.94c638d0f206.mp4';
- film.poster=innerHeight>innerWidth?'3.fcb89ee9294a.webp':'0.234cf5ec63c4.webp';
+ const source=innerWidth/innerHeight<.67?'aurum-portrait.47cae4799a35.mp4':'aurum-film.58721852fb36.mp4';
+ film.poster='0.234cf5ec63c4.webp';
  let paused=navigator.connection?.saveData||matchMedia('(prefers-reduced-motion: reduce)').matches;
  film.className='shot';film.loop=true;film.playsInline=true;film.defaultMuted=film.muted=true;
  film.autoplay=!paused;film.preload=paused?'none':'metadata';

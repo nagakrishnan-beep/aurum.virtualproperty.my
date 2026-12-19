@@ -31,6 +31,7 @@ async function test(width,timeout){
  await Promise.resolve();
  assert.deepEqual(errors,[]);
  assert(q('#arrival').open);tap('#arrival section button');
+ assert.equal(q('[data-tab="0"]').textContent,'Aurum Masterplan');
  assert(!q('#staticPlan').hidden);assert.equal(q('#dock').children.length,5);
  tap('#returnHome');assert(q('#arrival').open);assert.equal(q('#arrival h1').textContent,'Aurum Hills');
  tap('#arrival section button');assert(!q('#arrival'));
