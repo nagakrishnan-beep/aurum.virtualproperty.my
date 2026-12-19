@@ -74,3 +74,22 @@ add_action('admin_menu', static function () {
         echo '</form></div>';
     });
 });
+
+// Bootstrap the dedicated production homepage once. Leave other installs opt-in.
+add_action('init', static function () {
+    if (home_url('/') !== 'https://aurum.virtualproperty.my/' || get_option('aurum_front_id')) return;
+    if (get_option('page_on_front')) return;
+    $page = get_page_by_path('aurum-hills');
+    if ($page && get_page_template_slug($page->ID) !== 'aurum-estate.php') return;
+    $id = $page ? $page->ID : wp_insert_post([
+        'post_title'=>'Aurum Hills', 'post_name'=>'aurum-hills',
+        'post_type'=>'page', 'post_status'=>'publish',
+        'page_template'=>'aurum-estate.php', 'comment_status'=>'closed'
+    ]);
+    if (!$id) return;
+    update_post_meta($id, '_wp_page_template', 'aurum-estate.php');
+    add_option('aurum_tours', ['main'=>home_url('/')]);
+    update_option('page_on_front', $id);
+    update_option('show_on_front', 'page');
+    update_option('aurum_front_id', $id);
+});
