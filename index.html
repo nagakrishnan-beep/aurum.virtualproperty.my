@@ -33,7 +33,7 @@
 <p id="priceFrom" data-amount="{{PRICE_FROM}}">Prices on request</p></main>
 <aside><button title="Zoom out">−</button> <button title="Zoom in">+</button> <button>Orbit</button><select id="light" aria-label="Time of day"><option>Sunrise</option><option selected>Day</option><option>Dusk</option><option>Night</option></select></aside>
 <nav><button class=on>Estate</button><button>North park</button><button>Play area</button><button>East path</button><button>Family walk</button><button>Pickleball</button><button>Basketball</button><button>Joggers</button></nav>
-<footer><div id=note>Drag to rotate · Pinch or scroll to zoom · Illustrative terrain</div></footer><div id=error>Loading 3D model…</div>
+<footer><div id=note>Tap a home or label · Drag to rotate · Pinch or scroll to zoom</div></footer><div id=error>Loading 3D model…</div>
 <script async id="threeLib" onerror="this.dataset.failed='yes'" src="three.r170.35fc18da0de5.js"></script>
 <style>
 nav{display:none}aside{top:15px;right:14px;display:grid;gap:5px}aside button{min-height:41px}
@@ -68,7 +68,9 @@ aside{background:#fffdf5;border-radius:17px;overflow:hidden;gap:0;box-shadow:0 4
 <style>#sheet button.primary:hover{background:#285947}#sheet button.hero:hover{background:#eee9d9;color:#173b33}</style>
 <style>
 #light{font:600 13px Arial;color:#163831;background:#fffdf5;border:0;min-height:44px;padding:0 7px;cursor:pointer}
-aside button{min-height:44px}body>span{opacity:0;transition:opacity .2s}.landmark{left:-300px;top:0;font-weight:600;box-shadow:0 2px 7px #132f3026}.landmark:after{content:'';position:absolute;left:50%;bottom:-3px;width:7px;height:7px;background:inherit;transform:translateX(-50%) rotate(45deg)}
+aside button{min-height:44px}body>span{opacity:0;transition:opacity .2s}.landmark{left:-300px;top:0;font-weight:600;box-shadow:0 2px 7px #132f3026}.landmark{cursor:pointer;touch-action:manipulation}
+.landmark:hover,.landmark:focus-visible{outline:2px solid #e9c580;outline-offset:2px}
+.landmark:after{content:'';position:absolute;left:50%;bottom:-3px;width:7px;height:7px;background:inherit;transform:translateX(-50%) rotate(45deg)}
 #note{background:#12382f;color:white;max-width:90vw}
 @media(max-width:700px){.reading aside{display:none}#dock button{font-size:12px}}
 @media(max-height:480px){dialog img{height:52dvh}#sheet{max-height:calc(100dvh - 94px)}}
@@ -574,7 +576,23 @@ function surface(key,n=1){
  let id=key+n;if(maps[id])return maps[id];
  let t=new T.TextureLoader().load(assets[key+'.png']);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(n,n);t.anisotropy=4;return maps[id]=t
 }
+// Two reusable glass maps for the overview. No per-house reflection captures.
+function estateGlass(curtains){
+ const pane=document.createElement('canvas');pane.width=256;pane.height=128;
+ const g=pane.getContext('2d'),sky=g.createLinearGradient(0,0,0,128);
+ for(const [stop,tone] of [[0,'#50636a'],[.12,'#94afb6'],[.46,'#67848e'],[.62,'#425a56'],[1,'#324047']])sky.addColorStop(stop,tone);
+ g.fillStyle=sky;g.fillRect(0,0,256,128);
+ for(let x=0;x<256;x+=2){
+  if(Math.min(x,256-x)>(curtains?52:21))continue;
+  g.fillStyle='rgba(248,234,207,'+(.27+.13*Math.sin(x*.59))+')';
+  g.fillRect(x,4,2,124)
+ }
+ g.fillStyle='#182a2870';g.fillRect(0,0,256,6);
+ const map=new T.CanvasTexture(pane);map.colorSpace=T.SRGBColorSpace;
+ return new T.MeshStandardMaterial({map,roughness:.21,metalness:.12})
+}
 function finish(c){
+ if(c==='#415c63'||c==='#516868')return estateGlass(c==='#516868');
  let spec={'#777d78':['road',3,'#b9b3aa'],'#efd094':['paving',1,'#f8e2bd'],'#8fab68':['grass',7,'#bad18b'],'#aa754a':['wood',5,'#edcfb1'],'#ab7147':['veneer',1,'#f5d1ac'],'#f1e6d4':['concrete',2,'#fff2dc'],'#e5d6bf':['stone',3,'#faecd9'],'#afa795':['concrete',3,'#b4ada1'],'#d6cbb7':['concrete',1,'#ece2cd'],'#f4ecda':['concrete',3,'#fff9ea'],'#44714a':['ivy',1,'#81ae62'],'#d6d1bc':['paving',1,'#eddcca']}[c];
  const mat=new T.MeshStandardMaterial(spec?{map:surface(spec[0],spec[1]),color:spec[2],roughness:.84}:{color:c,roughness:.78})
  if(spec&&['road','paving'].includes(spec[0])){
@@ -626,6 +644,7 @@ let roads=[
  [[319,296],[311,296],[305,300],[302,305],[297,327]],
  [[324,214],[318,238]],[[308,280],[302,305]]];
 for(let p of roads){for(let [x,z] of p){if((x===297&&z===327)||(x===677&&z===438)||(x===298&&z===119))continue;box(x,z,14,14,.095,"#eae5d5",x>704&&z<280?-.048:.02,0,disc);box(x,z,10,10,.095,"#777d78",.14,0,disc)}line(p,14,'#eae5d5',.02);line(p,10,'#777d78',.14);for(let i=1;i<p.length;i++){let [x,z]=p[i-1],[u,v]=p[i],L=Math.hypot(u-x,v-z);for(let j=4;j<L-2;j+=9)if(!((x===533&&Math.abs(j-27)<4)||(x===714&&Math.abs(j-66)<4)))box(x+(u-x)*j/L,z+(v-z)*j/L,3,.16,.04,'#e0ddc9',.25,Math.atan2(v-z,u-x))}}
+const homeTargets=[];
 const northBays=[],driveVertices=[];const homes={};let rowNo=0;
 function row(x,z,n,t,pitch=26.3){
 const cosRow=Math.cos(t),sinRow=Math.sin(t);
@@ -652,6 +671,11 @@ let type=corner?'C':rowNo===11&&i===4?'A':rowNo<=2||rowNo===3&&i<3?'A':'B';
 let a=u+d*Math.cos(t),b=v+d*Math.sin(t);
 (homes[type]??=[]).push([a,b]);
 function place(X,Z,w,l,h,col,y){box(a+X*Math.cos(t)-Z*sign*Math.sin(t),b+X*Math.sin(t)+Z*sign*Math.cos(t),w,l,h,col,y,t)}
+// Pick the actual footprint in its local axes without testing every window and tree.
+const world=new T.Matrix4().makeRotationY(-t).setPosition(a-515,fixedRL,b-279);
+const half=corner?5.6:4.925,deep=corner?7.7:6.5;
+homeTargets.push({a,b,t,sign,world,inverse:world.clone().invert(),
+ bounds:new T.Box3(new T.Vector3(-half,0,-deep),new T.Vector3(half,8.85,deep))});
 const lane=[0,1,1,2,1,2,2,3,2,3,3,3][rowNo];
 const streetPath=roads[lane],idx=lane===1?(a<533?0:1):a<streetPath[8][0]?7:8;
 const [ax,az]=streetPath[idx],[ex,ez]=streetPath[idx+1],dx=ex-ax,dz=ez-az;
@@ -665,6 +689,20 @@ const vertex=(w,l,road)=>{
 const L=vertex(-3.5,apron),R=vertex(3.5,apron),U=vertex(-3.5,depth,true),V=vertex(3.5,depth,true);
 if(rowNo===4)northBays.push({a,b,depth,apron,level:fixedRL+.018,cosRow,sinRow});
 driveVertices.push(...L,...R,...U,...U,...R,...V);
+// Window surrounds and shadow reveals are shared across all estate homes.
+const frame='#393b38',glass=(rowNo+i+(d>0?1:0))%3?'#415c63':'#516868';
+function glazing(x,z,w,h,y,side){
+ place(x,z,w+.16,.16,h+.16,frame,y-.08);
+ place(x,z+.101*side,w,.062,h,glass,y);
+ place(x,z+.16*side,.068,.066,h,frame,y);
+ place(x,z+.09*side,w+.32,.35,.1,'#e5d6bf',y-.18)
+}
+function entrance(x,z){
+ place(x,z,1.89,.22,3.03,frame,.04);
+ place(x,z+.14,1.59,.09,2.86,'#ab7147',.06);
+ place(x+.54,z+.235,.06,.082,.88,'#c6a77a',1.03);
+ place(x,z+.46,2.13,.96,.11,'#e5d6bf',.025)
+}
 if(corner){
  // Local +Z faces the park. Keep the garden on the outside of the bend.
  const pt=(x,z)=>[a+x*cosRow+z*sinRow,b+x*sinRow-z*cosRow];
@@ -689,10 +727,15 @@ if(corner){
  place(.5,-1,6.6,10.5,.12,'#817e72',8.78);
  for(let m=0;m<5;m++)for(let n=0;n<7;n++)place(-2.08+m*1.29,-5.44+n*1.48,1.23,1.41,.06,'#303a46',8.9);
  for(let side of [-1,1]){
-  for(let z of [-4.8,0,4.8])place(side*5.61,z,.15,2.55,2.45,'#40555a',4.72);
+  for(let z of [-4.8,0,4.8]){
+   place(side*5.61,z,.15,2.55,2.45,frame,4.72);
+   place(side*5.71,z,.06,2.39,2.29,glass,4.8);
+   place(side*5.76,z,.06,.08,2.29,frame,4.8)
+  }
   for(let x of [-3.7,0,3.7]){
-   place(x,side*7.72,2.65,.14,2.3,'#43565a',4.85);
-   place(x,side*7.72,2.65,.15,2.65,'#675d51',.55)
+   glazing(x,side*7.72,2.65,2.3,4.85,side);
+   if(side===1&&x===0)entrance(0,7.72);
+   else glazing(x,side*7.72,2.65,2.65,.55,side)
   }
  }
  place(0,9.45,9.6,3.6,.31,'#fff4df',3.95);
@@ -704,7 +747,22 @@ if(type==='A')place(0,6.8,9.8,1.4,.46,'#735944',7.6);place(0,0,10.2,13.5,.32,'#5
 place(0,0,10.3,13.6,.25,'#f4eddc',8.41);
 place(0,0,9.55,12.85,.13,i%3?'#c8c3b4':'#d9d1bf',8.66);
 place(2,-3,3.5,4,.35,'#ede8db',8.79);
-for(let side of [-1,1]){for(let k of [-2.15,2.15]){place(k,6.51*side,3.5,.16,2.65,'#40555a',4.65);place(k,6.63*side,.12,.15,2.65,'#bca889',4.65);place(k,6.51*side,3.5,.16,2.8,'#635b50',.6)}}
+const outer=Math.sign(d);
+for(const side of [-1,1]){
+ for(const k of [-2.15,2.15]){
+  glazing(k,6.51*side,3.5,2.65,4.65,side);
+  if(side===-1)glazing(k,-6.51,3.5,2.62,.61,-1)
+ }
+}
+entrance(-outer*2.95,6.51);
+glazing(outer*1.47,6.51,5.36,2.78,.44,1);
+place(outer*1.47,6.69,5.36,.07,.065,frame,2.65);
+for(const z of [-3.55,1.65]){
+ place(outer*4.94,z,.16,2.5,2.32,frame,4.86);
+ place(outer*5.04,z,.06,2.32,2.14,glass,4.95);
+ place(outer*5.09,z,.065,.085,2.14,frame,4.95)
+}
+place(0,7.65,9.3,3.1,.1,'#ab7147',3.87);
 place(0,7.65,9.5,3.2,.32,'#fff7e4',3.98);
 for(let k of [-4.3,4.3])place(k,8.8,.3,.3,4,'#ae9271',0);
 for(let k=0;k<5;k++)place((d>0?1:-1)*(2.6+.42*k),6.8,.18,.55,3.7,'#966a40',4.32);
@@ -1171,6 +1229,9 @@ const landmarks=[
  ['The Nest',10,7],['Canopy Lounge',11,4]
 ].map(([name,id,height])=>{
  const el=document.createElement('span');el.textContent=name;el.className='landmark';document.body.append(el);
+ el.setAttribute('role','button');el.tabIndex=-1;
+ el.onclick=()=>{if(!engine||movie)return;highlight(1);if(id===13)fly(name,706,432,68);else locate(id)};
+ el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}};
  return {el,id,height,point:new T.Vector3()}
 });
 function labelEstate(size){
@@ -1189,13 +1250,32 @@ function labelEstate(size){
    show=x>w+9&&x<W-w-9&&y>96&&y<H-126&&(small||x+w<W-75||y>271)&&!boxes.some(b=>Math.abs(x-b.x)<w+b.w+10&&Math.abs(y-b.y)<42);
    if(show){boxes.push({x,y,w});el.style.left=x+'px';el.style.top=y+'px'}
   }
-  if(item.visible!==show){item.visible=show;el.style.opacity=show?'1':'0';el.setAttribute('aria-hidden',String(!show))}
+  if(item.visible!==show){item.visible=show;el.tabIndex=show?0:-1;el.style.pointerEvents=show?'auto':'none';el.style.opacity=show?'1':'0';el.setAttribute('aria-hidden',String(!show))}
  }
 }
 
 function select(n){if(n===4&&mode===4&&+bar.value<duration){paused=!paused;start=performance.now()-Number(bar.value);buttons[7].textContent=paused?'Resume':'Pause';return}
-mode=n;paused=false;bar.value=0;bar.style.display=n===4?'block':'none';buttons[7].textContent=n===4?'Pause':'Family walk';target=views[n].slice();spin=false;start=performance.now();buttons.forEach((b,i)=>b.classList.toggle('on',i===n+3));note.textContent=['Drag to rotate · Pinch or scroll to zoom · Illustrative terrain','Pedestrian path · Seating circles, courts, outdoor gym and play area','Playground · Equipment and planting are schematic','East path · Indicative alignment along the estate edge','Family walk · Drag to rotate or use the slider to explore','Pickleball · Rally on the north court','Basketball · Half-court practice','Jogging · Following a runner along the pedestrian path'][n]}
+mode=n;paused=false;bar.value=0;bar.style.display=n===4?'block':'none';buttons[7].textContent=n===4?'Pause':'Family walk';target=views[n].slice();spin=false;start=performance.now();buttons.forEach((b,i)=>b.classList.toggle('on',i===n+3));note.textContent=['Tap a home or label · Drag to rotate · Pinch or scroll to zoom','Pedestrian path · Seating circles, courts, outdoor gym and play area','Playground · Equipment and planting are schematic','East path · Indicative alignment along the estate edge','Family walk · Drag to rotate or use the slider to explore','Pickleball · Rally on the north court','Basketball · Half-court practice','Jogging · Following a runner along the pedestrian path'][n]}
 buttons.forEach((b,i)=>b.onclick=()=>{if(i>=3)select(i-3);else if(i===2){spin=!spin;b.classList.toggle('on',spin)}else target[2]=Math.min(1050,Math.max(10,target[2]*(i?.78:1.28)))});
+const picker=new T.Raycaster(),localRay=new T.Ray(),hitPoint=new T.Vector3();
+let press=null;
+function focusHome(e){
+ const rect=cv.getBoundingClientRect();
+ picker.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},cam);
+ let nearest=Infinity,home=null;
+ for(const h of homeTargets){
+  if(!localRay.copy(picker.ray).applyMatrix4(h.inverse).intersectBox(h.bounds,hitPoint))continue;
+  const distance=hitPoint.applyMatrix4(h.world).distanceTo(picker.ray.origin);
+  if(distance<nearest){nearest=distance;home=h}
+ }
+ if(!home)return;
+ const {a,b,t,sign}=home;
+ fly('Street view',a,b,innerWidth<600?29:40);
+ const yaw=-t+(sign<0?Math.PI:0)+.31;
+ target[3]=current[3]+Math.atan2(Math.sin(yaw-current[3]),Math.cos(yaw-current[3]));
+ target[4]=.45;
+ highlight(0);note.textContent='Illustrative exterior · Tap Aurum Masterplan to reset'
+}
 const fingers=new Map();
 function zoomBy(f){target[2]=showing>=0?Math.max(19,Math.min(95,target[2]*f)):Math.max(7,Math.min(1050,target[2]*f))}
 buttons[0].onclick=()=>zoomBy(1.28);buttons[1].onclick=()=>zoomBy(1/1.28);
@@ -1211,10 +1291,15 @@ function resetGesture(){
  if(fingers.size===2){startSpan=spanSize();initialSize=target[2]}
  if(fingers.size===1)drag=[...fingers.values().next().value,target[3],target[4]];
 }
-cv.onpointerdown=e=>{fingers.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);resetGesture();spin=false;buttons[2].classList.remove('on')};
-cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(fingers.delete(e.pointerId))resetGesture()};
+cv.onpointerdown=e=>{
+ press=!fingers.size&&e.button===0&&root.visible&&!movie&&mode<=3&&!document.body.classList.contains('reading')?[e.clientX,e.clientY,e.pointerId]:null;
+ fingers.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture(e.pointerId);resetGesture();spin=false;buttons[2].classList.remove('on')};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(!fingers.delete(e.pointerId))return;
+ const tap=press&&press[2]===e.pointerId&&e.type==='pointerup'&&Math.hypot(e.clientX-press[0],e.clientY-press[1])<6;
+ press=null;resetGesture();if(tap)focusHome(e)};
 cv.onpointermove=e=>{
  if(!fingers.has(e.pointerId))return;
+ if(press&&Math.hypot(e.clientX-press[0],e.clientY-press[1])>=6)press=null;
  fingers.set(e.pointerId,[e.clientX,e.clientY]);
  if(fingers.size===2)zoomBy(initialSize*startSpan/spanSize()/target[2]);
  else if(drag){target[3]=drag[2]+(e.clientX-drag[0])*.008;target[4]=Math.max(showing>=0?-.026:.35,Math.min(1.56,drag[3]+(e.clientY-drag[1])*.006))}
@@ -1643,9 +1728,13 @@ function buildStreet(){
  const door=solo?origin+3.5:origin+side*1.8;
  add('frame',door,1.63,.1,2.38,3.26,.22);
  add('timber',door,1.48,.241,1.66,2.92,.085);
- add('light',door+.72,1.5,.311,.035,.85,.046);
+ // Solid pull handle with two stand-offs, timber panel joints and a stone sill.
+ for(const y of [1.01,1.97])add('frame',door+.62,y,.346,.055,.055,.124);
+ add('frame',door+.62,1.49,.417,.058,1.06,.058);
+ for(let k=-3;k<=3;k++)add('slat',door+k*.219,1.48,.29,.013,2.86,.009);
+ add('sand',door,.17,.46,2.08,.11,.72);
  if(solo)windowBay(origin-1.74,1.89,.01,6.73,2.77,5);
- else{add('sand',origin+side*7,1.87,.038,7.6,3.74,.085);for(let pos of [4.5,8.8])light(origin+side*pos,3.67,.091,4.35,3.46)}
+ else{add('sand',origin+side*7,1.87,.038,7.6,3.74,.085);windowBay(origin+side*6.95,1.77,.093,5.46,2.58,4);for(let pos of [4.5,8.8])light(origin+side*pos,3.67,.091,4.35,3.46)}
  add('frame',door,3.42,.1,2.38,.4,.23);add('drape',door,3.42,.238,2.22,.31,.033);
  add('sand',center,3.94,2.63,span,.45,5.32);
  add('lime',center,4.18,5.22,span,.52,.24);
