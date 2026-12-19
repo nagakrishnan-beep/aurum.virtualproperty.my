@@ -47,7 +47,8 @@ async function test(width,timeout){
  assert(decodeURIComponent(q('#sheet .wa').href).includes('Type C'));
  const form=q('#viewing');await form.onsubmit({preventDefault(){}});
  assert(w.dataLayer.some(e=>e[1]==='enquiry_submit'));
- tap('body>.utilities button');assert(q('#project').open);q('#project').close();
+ assert(!q('#project').open);
+ assert(!q('.utilities button:not(.locale)'));
  assert.equal(q('#returnHome').textContent,'Utama');tap('#returnHome');
  assert(q('#arrival').open);assert(!q('#sheet h2'));
  assert.deepEqual(errors,[]);
