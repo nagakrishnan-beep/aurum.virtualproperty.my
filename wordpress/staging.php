@@ -14,3 +14,9 @@ add_action('init', static function () {
 add_action('send_headers', static function () {
     header('X-Robots-Tag: noindex, nofollow');
 });
+
+// Temporary review destination only until the editor saves tour settings.
+add_filter('default_option_aurum_tours', static function ($default) {
+    if (wp_parse_url(home_url(), PHP_URL_HOST) !== 'STAGE_DOMAIN') return $default;
+    return ['main'=>home_url('/')];
+});

@@ -416,7 +416,7 @@ const ms={
 };
 for(const unit of unitNames)for(const name of [unit,unit.replace(/ ([A-Z][a-z]+)/,' · $1')])ms[name]=name.replace('Type','Jenis');
 Object.assign(ms,{
- '360° Virtual Tour':'Lawatan Maya 360°',
+ '360° Tour':'Lawatan 360°',
  'Street tour':'Lawatan jalan','Aerial tour':'Lawatan udara','Aerial 360°':'Udara 360°','Street 360°':'Jalan 360°','Open separately':'Tab baharu',
  "Water tower":"Menara air",
  "Position along path":"Kedudukan di laluan",
@@ -2856,7 +2856,7 @@ function openArrival(){
   if(document.hidden)film.pause();
   else if(!paused&&card.open)play()
  }
- enter.insertAdjacentHTML('afterend',tourButton('main','360° Virtual Tour')||tourButton('aerial','360° Virtual Tour')||tourButton('ground','360° Virtual Tour'));
+ enter.insertAdjacentHTML('afterend',tourButton('main','360° Tour')||tourButton('aerial','360° Tour')||tourButton('ground','360° Tour'));
  card.oncancel=e=>e.preventDefault();
  card.dismiss=enter.onclick=()=>{if(ready&&engine)track('enter_3d');else if(!failed)entryPending=true;
   document.removeEventListener('visibilitychange',visibility);
