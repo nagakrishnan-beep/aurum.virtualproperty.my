@@ -2,7 +2,8 @@
 const {JSDOM}=require('jsdom'),fs=require('fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8').replace(/<script async id="threeLib".*?<\/script>/,(_,i)=>'<script>'+fs.readFileSync(fs.readdirSync('.').find(f=>/^three.*\.js$/.test(f)),'utf8')+'</script>')
 .replace('new T.WebGLRenderer({canvas,context,antialias:true,alpha:true})','{domElement:canvas,shadowMap:{},setDrawingBufferSize(){},render(scene,camera){scene.updateMatrixWorld();camera.updateMatrixWorld()}}')
-.replace('engine={street:', 'window.qa={homeTargets,caps,cam,eye,cv,focusHome,get walk(){return walk},get target(){return target}};engine={street:');
+.replace('planMaps[showing]??=new T.TextureLoader().load(assets[', 'planMaps[showing]??=((src)=>new T.Texture({src}))(assets[')
+.replace('engine={street:', 'window.qa={study,homeTargets,caps,cam,eye,cv,focusHome,get walk(){return walk},get target(){return target}};engine={street:');
 async function run(width){
  const errors=[];
  const {window:w}=new JSDOM(html,{url:'https://example.org/#3d',runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){
@@ -51,8 +52,22 @@ async function run(width){
  w.eval('engine.street()');await wait(80);assert.equal(q.walk.lane,1);
  w.eval('menu(0)');assert.equal(q.walk,null);
  change($('#perspective'),2);assert($('#sheet').textContent.includes('Aurelle'));
- w.eval('home(0);engine.architecture(0)');await wait(250);
- assert(w.document.body.classList.contains('plot'));
+ for(let type=0;type<3;type++){
+  w.eval('home('+type+');engine.architecture('+type+')');await wait(180);
+  assert(w.document.body.classList.contains('plot'));
+  const controls=$('#cuts').children;
+  assert.equal(controls.length,3);
+  for(const floor of [1,2]){
+   controls[floor].click();
+   assert.equal(controls[floor].getAttribute('aria-pressed'),'true');
+   assert(q.study.children.length>20);
+   const texture=q.study.children[0].material.map;
+   assert.equal(texture.image.src.split('/').pop(),JSON.parse(html.match(/const assets=\/\*manifest\*\/(.*);/)[1])['b-'+(13+type)+'.webp']);
+   assert.equal(texture.offset.x>.75,floor===2);
+   assert(q.study.children.every(m=>m.position.toArray().every(Number.isFinite)));
+  }
+  controls[0].click();assert.equal(controls[0].getAttribute('aria-pressed'),'true');
+ }
  w.eval('menu(0)');$('#dayGo').click();await wait(80);assert(w.document.body.classList.contains('playing'));
  assert.deepEqual(errors,[]);console.log(width,'navigation passed')
  }finally{w.close()}

@@ -1383,7 +1383,7 @@ function focusHome(e){
 
 }
 const fingers=new Map();
-function zoomBy(f){if(walk){eye.fov=Math.max(35,Math.min(85,eye.fov*f));return}target[2]=showing>=0?Math.max(19,Math.min(95,target[2]*f)):Math.max(7,Math.min(1050,target[2]*f))}
+function zoomBy(f){if(walk){eye.fov=Math.max(35,Math.min(85,eye.fov*f));return}target[2]=showing>=0?(sectionMode?Math.max(.48,Math.min(2.2,target[2]*f)):Math.max(19,Math.min(95,target[2]*f))):Math.max(7,Math.min(1050,target[2]*f))}
 buttons[0].onclick=()=>zoomBy(1.28);buttons[1].onclick=()=>zoomBy(1/1.28);
 cv.addEventListener('wheel',e=>{
  e.preventDefault();
@@ -1418,7 +1418,7 @@ cv.onpointermove=e=>{
   }
  }
  else if(drag&&walk){walk.yaw=drag[2]-(e.clientX-drag[0])*.006;walk.pitch=Math.max(-.7,Math.min(1.1,drag[3]+(e.clientY-drag[1])*.005))}
- else if(drag){target[3]=drag[2]+(e.clientX-drag[0])*.008;target[4]=Math.max(showing>=0?-.026:.35,Math.min(1.56,drag[3]+(e.clientY-drag[1])*.006))}
+ else if(drag){target[3]=drag[2]+(e.clientX-drag[0])*.008;target[4]=Math.max(showing>=0?(sectionMode ? .56 : -.026):.35,Math.min(1.56,drag[3]+(e.clientY-drag[1])*.006))}
 };
 let prevScale=1;
 cv.addEventListener('gesturestart',e=>{e.preventDefault();prevScale=1});
@@ -1947,9 +1947,8 @@ function renderStreet(aspect,size,a,b){
  finishes.drape.emissiveIntensity=night?1.12:day?.085:.64;
  finishes.pane.uniforms.strength.value=night?.16:day?.68:.49;
  if(!wide){
- const phoneFit=sectionMode&&sectionMode!==4&&aspect<.74?Math.max(.69,aspect*1.2):1;
- const fitCut=sectionMode&&aspect>1.15?Math.max(1.18,(sectionMode===2?1.44:1.22)*800/Math.max(620,innerHeight)):1;
- const half=size*.5*Math.max(1,aspect*.84)*phoneFit*fitCut,z=sectionMode?(sectionMode===1?-3.45:-2.05):-3.5;
+ const half=sectionMode?size*.5*Math.max(study.userData.width,study.userData.depth*aspect/Math.max(.46,1-300/innerHeight)):size*.5*Math.max(1,aspect*.84);
+ const z=sectionMode?0:-3.5;
  Object.assign(plotCam,{left:-half,right:half,top:half/aspect,bottom:-half/aspect});
  if(document.querySelector('#levels[open]')&&innerWidth>760){
  const portion=document.querySelector('#levels').offsetWidth/innerWidth;
@@ -2127,6 +2126,7 @@ planLaunch.onclick=()=>{track('floorplan_view',{type:'ABC'[showing]});
 };
 levelsPanel.onclose=()=>{spin=planSpin;planLaunch.focus()};
 function drawLevel(i){
+ if(sectionMode&&sectionMode!==i+1)changeCut(i+1);
  levelIndex=i;levelsPanel.querySelectorAll('section:first-of-type button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
  drawingBox.innerHTML='<svg role="img" aria-label="'+streetNames[showing]+(i?' first':' ground')+' floor plan" viewBox="'+(i?1247:858)+' 285 387 430" overflow="hidden"><image href="'+assets['b-'+(13+showing)+'.webp']+'" width="1650" height="1137"/></svg>';scalePlan(0)
 }
@@ -2139,125 +2139,60 @@ function scalePlan(step){
 }
 window.addEventListener('resize',()=>{if(levelsPanel.open)scalePlan(0)});
 
+// Printed coordinates in the 770 x 390 region starting at (865,330) on each
+// 1650 x 1137 sheet. Follow the furnished half. Separate runs preserve openings.
+// Rear is up, entrance is down. Low walls are a viewing convention.
+const traces=[
+ [
+  [[160,62,282,250], [
+    [165,238,165,69,276,69,276,137,268,137,268,160], [268,181,268,244,212,244,212,238,194,238], [175,238,165,238], [205,69,205,107,215,107], [230,69,230,96], [230,111,230,123,275,123], [165,153,184,153], [165,185,182,185,182,165], [165,203,204,203], [182,185,204,185]
+  ]],
+  [[536,62,659,305], [
+    [542,255,542,69,653,69,653,137,644,137,644,217,656,217,656,239,644,239,644,259,595,259,595,239], [595,225,595,217,614,217], [626,217,644,217], [595,217,595,202], [595,191,595,171,644,171], [542,255,592,255], [542,138,583,138], [612,138,644,138], [597,69,597,124], [597,96,559,96,559,89], [559,77,559,69], [597,96,635,96,635,89], [635,77,635,69], [542,184,578,184,578,138], [578,184,594,184], [542,299,645,299,645,259], [542,255,542,299]
+  ]]
+ ], [
+  [[117,85,232,256], [
+    [226,245,226,91,124,91,124,249,187,249,187,245,201,245], [217,245,226,245], [160,91,160,97], [160,109,160,121,187,121], [197,121,198,121,198,109], [198,98,198,91], [124,139,147,139], [160,139,160,128], [164,139,168,139], [179,139,198,139,198,121], [180,91,180,139], [226,170,193,170,193,184,211,184,211,194], [226,209,183,209]
+  ]],
+  [[487,85,611,303], [
+    [604,258,604,92,503,92,503,225,493,225,493,244,503,244,503,261,545,261,545,226,527,226], [516,226,503,226], [545,258,604,258], [503,157,538,157], [550,157,557,157,557,92], [557,157,557,160], [557,171,604,171], [525,92,525,96], [525,108,525,114,589,114,589,108], [589,96,589,92], [503,186,545,186,545,209,551,209], [563,209,604,209], [563,209,563,186,589,186], [503,261,503,296,604,296,604,258]
+  ]]
+ ], [
+  [[192,68,337,262], [
+    [199,129,199,74,294,74], [305,74,327,74,327,165,331,165,331,205,327,205,327,250,317,250], [299,250,282,250,282,255,211,255,211,205,199,205,199,173], [199,129,229,129], [244,129,279,129], [290,129,292,129,292,97], [292,82,292,74], [244,129,244,88], [269,74,269,110], [269,122,269,129], [244,107,269,107,269,96,281,96], [283,165,327,165], [278,205,327,205], [284,181,315,181,315,188,278,188]
+  ]],
+  [[562,71,714,329], [
+    [570,231,570,78,702,78,702,172,707,172,707,214,702,214,702,277,632,277,632,282,604,282,582,265,582,231,570,231], [602,78,602,80], [602,93,602,104,680,104,680,93], [680,80,680,78], [642,78,642,155,631,155,631,142], [570,155,619,155], [570,190,608,190], [620,190,632,190,632,214,640,214], [640,172,702,172], [654,214,702,214], [660,214,660,190,689,190,689,198,660,198], [582,232,605,232], [616,232,632,232,632,277], [582,265,582,322,702,322,702,277]
+  ]]
+ ]
+];
 let sectionMode=0;
-const cutBar=document.querySelector('#cuts'),cutNames=['Exterior','Ground','First','Exploded','Half section'],study=new T.Group(),floorsA=[new T.Group(),new T.Group()];
-study.add(...floorsA);
+const cutBar=document.querySelector('#cuts'),cutNames=['Exterior','Ground floor','First floor'],study=new T.Group();
+const planMaps=[],printMaterials=[],paper=new T.PlaneGeometry(1,1);
+const plaster=new T.MeshStandardMaterial({color:0xe5c99f}),ink=new T.MeshBasicMaterial({color:0x23473e}),baseMat=new T.MeshStandardMaterial({color:0xbcaa8e});
 cutNames.forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>changeCut(i);cutBar.append(b)});
 function avenueReset(){avenue.visible=true;[...cutBar.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===sectionMode))}
-function makeSection(){
-const palette={},walnut=0x935e39,linen=0xfff6dc,sage=0x69928b,stone=0xc7bcaa;
-for(let f=0;f<2;f++){
- const group=floorsA[f];
- function part(x,z,w,d,h,c,y=0){
- let m=new T.Mesh(cube,palette[c]??=new T.MeshStandardMaterial({color:c,roughness:.8}));
- m.scale.set(w,h,d);m.position.set(x-4,y+h/2,z-10);m.castShadow=m.receiveShadow=true;group.add(m)
- }
- function wall(x,z,X,Z){let w=Math.abs(X-x)+.14,d=Math.abs(Z-z)+.14;
- part((x+X)/2,(z+Z)/2,w,d,2.94,linen);part((x+X)/2,(z+Z)/2,w+.012,d+.012,.06,0x435751,2.94)}
- // Furnished unit on brochure sheets 14 and 15. Coordinates follow the printed
-// plan, measured relative to the back left corner of each floor.
-if(showing>0){
- const C=showing===2,W=C?130:102,D=C?176:158,scale=C?.071:.08;
- const stairX=C?88:59,sz=C?91:79,far=sz+(C?41:38),end=C?133:W;
- function rect(x,z,X,Z,h,c,y=0){
-  part(4+((x+X-W)/2)*scale,10+((z+Z-D)/2)*scale,(X-x)*scale,(Z-z)*scale,h,c,y)
- }
- const floor=(x,z,X,Z,c=f?0xe1c09c:0xeadcca)=>rect(x,z,X,Z,.23,c,-.23);
- const lineWall=(x,z,X,Z)=>{
-  const a=Math.min(x,X)-.8,b=Math.min(z,Z)-.8,u=Math.max(x,X)+.8,v=Math.max(z,Z)+.8;
-  rect(a,b,u,v,2.95,linen);rect(a,b,u,v,.05,0x435751,2.95)
- };
- const walls=rows=>rows.forEach(p=>lineWall(...p));
- function glass(x,z,X,Z){rect(x-.42,z-.42,X+.42,Z+.42,2.35,0xa8c5c5);for(let t of [0,.5,1]){let a=x+t*(X-x),b=z+t*(Z-z);rect(a-.46,b-.46,a+.46,b+.46,2.4,0x354b48)}}
- function sleep(x,z,right=false){
- rect(x,z,x+26,z+19,.32,walnut);rect(x,z,x+26,z+19,.2,linen,.32);
- rect(x+(right?0:7),z,x+(right?19:26),z+19,.095,sage,.52);
- let p=x+(right?20:1);for(let k of [1,10])rect(p,z+k,p+5,z+k+8,.13,0xffffff,.52)
- }
- function wet(x,z,X,Z){rect(x,z,X,Z,.032,0xa4bfbb);rect(x+2,z+2,x+8,z+10,.46,0xffffff,.04);rect(X-8,Z-7,X-2,Z-2,.78,linen,.04)}
- function closet(x,z,X,Z){rect(x,z,X,Z,1.97,0x936d50);rect(x,z,X,Z,.05,0xc69e72,1.97)}
- const inset=C?(f?11:12):0,step=C?(f?153:131):D;
- floor(0,0,W,sz);floor(0,sz,stairX,far);
- if(!f)floor(stairX,sz,end,far);else{rect(stairX+1,sz+13,end-14,far-13,.21,0xd8b58a,-.21);rect(stairX,sz+13,end-14,sz+14,.96,walnut)}
- if(C&&step>far)floor(0,far,W,step);
- floor(inset,C?step:far,W,D);
- if(f)lineWall(0,0,W,0);else{lineWall(0,0,W-26,0);lineWall(W-15,0,W,0)}
- walls([[W,0,W,sz],[W,far,W,D],[0,0,0,f?step:55],[0,f?step:99,0,step]]);
- if(!C)lineWall(W,sz,W,far);
- if(C)walls([[0,step,inset,step],[inset,step,inset,D],[W,sz,end,sz],[end,sz,end,far],[W,far,end,far]]);
- if(!f){
-  glass(0,55,0,99);
-  const a=C?46:35,b=C?69:55,c=C?93:74,k=C?30:18,h=C?55:48;
-  walls([[a,0,a,8],[a,20,a,h],[0,h,a-13,h],[a-2,h,a+3,h],[a+14,h,b,h],[b,0,b,h],[a,k,b,k],[b,k,c,k],[b,h,c,h],[c,0,c,6],[c,16,c,k],[c,k,c,k+4],[c,k+15,c,h]]);
-  wet(a,0,b,k);wet(a,k,b,h);wet(b,k,c,h);sleep(3,C?14:12);closet(2,h-8,a-15,h-2);
-  rect(W-8,2,W-1,sz-2,.93,stone);rect(c+1,sz-10,W-8,sz-2,.92,stone);
-  const tx=C?43:29,tz=C?77:71;
-  rect(tx-12,tz-8,tx+12,tz+8,.78,walnut);
-  for(let j of [-1,1])for(let i of [-1,0,1])rect(tx+i*9-3,tz+j*12-3,tx+i*9+3,tz+j*12+3,.48,sage);
-  let lx=C?26:10,lz=D-50;
-  rect(lx-3,lz-4,lx+38,lz+31,.035,0xb8aa90);rect(lx,lz,lx+33,lz+10,.56,sage,.04);rect(lx,lz+10,lx+10,lz+22,.56,sage,.04);rect(lx+14,lz+15,lx+28,lz+24,.42,walnut,.04);
-  walls([[inset,D,inset+5,D],[W-40,D,W-24,D],[W-10,D,W,D]]);glass(inset+5,D,W-40,D);
-  rect(stairX,sz,stairX+6,sz+14,.14,walnut);rect(end-15,sz+13,end-14,far-13,1.46,linen);
-  for(let j=0;j<18;j++){let x=end-14-Math.min(8,j<9?8-j:j-9)*3.15,z=j<9?far-13:sz;rect(x-3.1,z,x+.05,z+13,.17,walnut,j*.17)}
-  rect(end-14,sz,end,far,.17,walnut,1.44);rect(end-3,sz,end,far,1.44,linen);
-  walls([[stairX+7,sz,end,sz],[stairX+7,sz,stairX+7,sz+3],[stairX+7,sz+14,end-14,sz+14]]);
- }else{
-  const mid=C?72:54,h=C?77:64,k=C?27:22,a=C?33:22,b=C?110:87;
-  walls([[mid,0,mid,h],[a,0,a,k-11],[a,k,b,k],[b,0,b,k-11],[0,h,mid-23,h],[mid-10,h,mid,h],[mid,h,mid,sz-12],[mid,sz,W,sz]]);
-  wet(a,0,mid,k);wet(mid,0,b,k);closet(a,k+1,b,k+8);
-  sleep(2,h-27);sleep(W-29,sz-37,true);
-  const walk=C?62:42,top=C?112:94,base=C?154:134;
-  walls([[0,top,walk,top],[walk,top,walk,far],[walk,far,walk+5,far],[walk+17,far,W,far],[walk,far+13,walk,D],[0,base,walk-27,base],[walk-15,base,walk,base],[inset,D,walk,D],[W-4,D,W,D]]);
-  closet(2,top+2,walk-2,top+9);closet(2,top+9,9,base-2);closet(walk-9,top+9,walk-2,far-1);
-  wet(inset,base,walk,D);sleep(W-29,D-32,true);glass(walk,D,W-4,D);
-  rect(2,h+3,9,top-2,.74,sage);rect(10,h+6,21,h+16,.44,walnut);
-  floor(inset,D,W,D+(C?42:35),0xc8bdab);
-  const lip=D+(C?42:35);rect(inset,lip-1,W,lip,1.04,sage);
-  for(let x of [inset,W-1])rect(x,D,x+1,lip,1.04,sage);
-  rect(end-14,sz,end,far,.17,walnut,-1.79);
-  for(let j=0;j<9;j++){let x=end-14-j*3.15;rect(x-3.1,sz,x+.05,sz+13,.17,walnut,-1.7+j*.17)}
-  rect(stairX-1,sz+14,stairX,far,.96,walnut)
- }
- continue
-}
-
- const depth=f?14:13;
- if(!f)part(4,6.5,8.25,13.24,.24,0xeadbc1,-.24);
- else{part(4,2.5,8.25,5,.24,0xe2c39f,-.24);part(5.25,6.75,5.75,3.5,.24,0xe2c39f,-.24);part(4,11.25,8.25,5.5,.24,0xe2c39f,-.24)}
- wall(0,0,0,depth);if(f)wall(0,0,8,0);else{wall(0,0,.68,0);wall(1.62,0,8,0)}wall(8,0,8,depth);if(f){wall(4,depth,8,depth);part(2,depth,3.95,.09,2.45,0xacc9c9);for(let x of [0,2,4])part(x,depth,.07,.15,2.5,0x314443)}else{wall(0,depth,1,depth);wall(2.1,depth,3.8,depth);wall(7.5,depth,8,depth);
- part(5.65,depth,3.7,.09,2.45,0xacc9c9);for(let x of [3.8,5.65,7.5])part(x,depth,.07,.15,2.5,0x314443);}
- function bed(x,z,w){part(x,z,w,2.12,.34,walnut);part(x,z,w,2,.19,linen,.34);part(x,z+.32,w,1.35,.1,sage,.53);part(x,z-.68,w*.83,.47,.12,0xffffff,.54);part(x,z-1.05,w,.11,1.06,walnut)}
- function bath(x,z,w,d){part(x,z,w,d,.04,0x91adad);part(x-.38,z-.35,.51,.69,.48,0xffffff,.04);part(x+.48,z-.44,.62,.48,.8,linen,.04)}
- if(!f){
- wall(2.84,0,2.84,2.9);wall(2.84,2.9,3.73,2.9);wall(4.65,0,4.65,3);wall(4.65,4,8,4);bath(3.76,1.45,1.68,2.8);
- bed(6.87,1.55,1.55);part(.48,2.1,.72,3.96,.93,stone);part(1.21,.42,.82,.7,.93,stone);
- for(let j=0;j<18;j++)part(j<9?.62:1.77,5.15+Math.min(j,17-j)*.32,1.12,.325,.17,walnut,j*.17);
- part(1.2,8.03,2.3,.7,.18,walnut,1.36);part(1.2,8.26,2.28,.18,1.36,linen);
- part(5.6,6.28,1.4,1.8,.79,walnut);for(let a of [-1,1])for(let j=-1;j<=1;j++)part(5.6+a*1.07,6.28+j*.69,.48,.5,.49,sage);
- part(5.43,10.38,4,3,.035,0xbcb598);part(5.63,9.49,2.9,.85,.63,sage,.04);part(6.75,10.33,.71,1,.63,sage,.04);part(5.35,10.96,1.42,.69,.41,walnut,.04)
- }else{
- wall(4,0,4,5);wall(1.3,1.7,6.7,1.7);wall(1.3,0,1.3,.72);wall(6.7,0,6.7,.72);wall(0,5,3,5);wall(3.95,5,4.13,5);wall(5.13,5,8,5);
- for(let x of [0,4]){bath(x?5.34:2.66,.86,2.5,1.54);bed(x?6.8:1.2,3.18,1.53)}
- part(2.4,6.75,.12,3.5,1.04,walnut);wall(0,8.5,2.4,8.5);wall(3.45,8.5,4,8.5);wall(4,7.45,4,8.9);wall(4,9.9,4,14);wall(4,7.45,8,7.45);wall(4,10.6,4.4,10.6);wall(5.4,10.6,8,10.6);bath(6,12.3,3.75,3.23);bed(1.95,10.54,1.98);part(6,7.97,3.6,.68,1.65,walnut);
- part(1.2,8.03,2.3,.7,.17,walnut,-1.79);part(2,14.85,4,1.7,.22,stone,-.22);part(2,15.65,4,.09,1.04,sage);
- for(let j=0;j<9;j++)part(1.77,5.15+j*.32,1.12,.325,.17,walnut,-.34-j*.17)
- }
-}
-}
 function changeCut(i){
  sectionMode=i;avenueReset();spin=false;buttons[2].classList.remove('on');
  if(!i){showFacade(showing);return}
- if(study.userData.home!==showing){
- const mats=new Set();floorsA.forEach(g=>{g.children.forEach(m=>mats.add(m.material));g.clear()});mats.forEach(m=>m.dispose());
- makeSection();study.userData.home=showing
-}
- studio.add(study);avenue.visible=false;
- floorsA.forEach((g,n)=>{g.visible=i>2||i===n+1;g.position.y=i===3?n*8-1.6:i===4?n*3.23:1.8;
- g.children.forEach(m=>{m.visible=true;if(m.userData.initial===undefined)m.userData.initial=[m.position.x,m.scale.x];
- const [x,w]=m.userData.initial,right=i===4&&!showing?Math.min(-.19,x+w/2):x+w/2,left=i===4&&showing?Math.max(.18,x-w/2):x-w/2;
- m.visible=right>left&&!(i===4&&n===1&&m.position.y<-.26);m.scale.x=Math.max(.001,right-left);m.position.x=(right+left)/2})});
- target=[515,279,i===3?31:i===4?25:i===2?27:24,i===4?(showing?-1.73:1.73):-.32,i===4?.21:i===3?.57:1.12];current=target.slice();
- note.textContent=streetNames[showing]+' · '+cutNames[i]+' · Illustrative single unit'
+ const [[x,y,X,Y],runs]=traces[showing][i-1],k=.08,w=(X-x)*k,d=(Y-y)*k;
+ study.clear();studio.add(study);avenue.visible=false;
+ study.userData.width=w+1;study.userData.depth=d+.8;
+ const map=planMaps[showing]??=new T.TextureLoader().load(assets['b-'+(13+showing)+'.webp'],undefined,undefined,()=>{if(sectionMode)note.textContent='Drawing unavailable · Open Floor plans'});
+ map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ map.repeat.set((X-x)/1650,(Y-y)/1137);map.offset.set((865+x)/1650,1-(330+Y)/1137);
+ const sheet=new T.Mesh(paper,printMaterials[showing]??=new T.MeshBasicMaterial({map}));
+ sheet.rotation.x=-Math.PI/2;sheet.scale.set(w,d,1);sheet.position.y=3.1;study.add(sheet);
+ const slab=new T.Mesh(cube,baseMat);slab.scale.set(w,.24,d);slab.position.y=2.97;study.add(slab);
+ for(const run of runs)for(let j=2;j<run.length;j+=2){
+  const [a,b,u,v]=run.slice(j-2,j+2),len=Math.hypot(u-a,v-b)*k;
+  for(const [mat,h,z] of [[plaster,.83,.415],[ink,.036,.848]]){
+   const m=new T.Mesh(cube,mat);m.position.set((a+u-x-X)*k/2,3.1+z,(b+v-y-Y)*k/2);
+   m.scale.set(len+.11,h,.14);m.rotation.y=-Math.atan2(v-b,u-a);study.add(m)
+  }
+ }
+ target=[515,279,1.05,0,1.16];current=target.slice();
+ note.textContent=streetNames[showing]+' · '+cutNames[i]+' · Illustrative 3D plan'
 }
 function skyStudy(){
  menu(0);
