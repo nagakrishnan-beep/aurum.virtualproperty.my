@@ -104,7 +104,7 @@ aside button{width:46px;padding:0;display:grid;place-items:center}
 #explorer{position:fixed;left:14px;top:14px;z-index:13;display:grid;gap:6px;justify-items:start}
 #explorer>div{display:flex;align-items:center;padding:3px;background:#fffdf6;border-radius:16px;box-shadow:0 4px 20px #12382f20}
 #explorer :is(select,button){background:transparent;color:#12382f;border:none;border-radius:12px;font:600 13px Arial;height:42px;padding:0 10px;cursor:pointer}
-#explorer #perspective,#explorer button[aria-pressed=true]{background:#12382f;color:white}
+#explorer #perspective,#explorer button[aria-pressed=true]{background-color:#12382f;color:white}
 #explorer #alignPlan,#explorer #resetCamera{min-width:40px}
 #explorer #bearing{display:inline-block;color:#976421;font-size:20px}
 #explorer input{width:108px;accent-color:#12382f}
@@ -1315,7 +1315,7 @@ function roadPoint(lane,f){
  return [x,u[1]+(x-u[0])*slope,Math.atan(slope)]
 }
 function autoplay(on){
- walk.play=on;playWalk.textContent=on?'Pause':'Play walk';playWalk.setAttribute('aria-pressed',String(on))
+ walk.play=on;playWalk.innerHTML=glyph(on?'walkPause':'Play')+(on?'Pause':'Play walk');playWalk.setAttribute('aria-pressed',String(on))
 }
 function enterStreet(fresh=false){
  const h=fresh?null:pickedHome,lane=h?.lane||roadChoice.selectedIndex+1;
@@ -2207,6 +2207,29 @@ document.querySelectorAll('#angles button,#cuts button').forEach(b=>{
  const title=['Zoom out','Zoom in','Auto-rotate','Time of day'][i];b.setAttribute('aria-label',title);
  explain(b,()=>i===2?(spin?'Stop rotation':'Rotate automatically'):i===3?'Change lighting · '+lightControl.value:title)
 });
+Object.assign(dayPaths,{
+ map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',
+ park:'M9 3L2 15h14zM9 15v6m7-11 3-5 4 10h-4v6',
+ homes:'M2 21V9l6-5 6 5v12H2zm12-12 3-3 5 4v11h-8M6 21v-7h4v7',
+ chat:'M3 4h18v13H9l-6 4zm5 5h8m-8 4h5',
+ road:'M8 3L3 21M16 3l5 18M12 4v3m0 4v3m0 4v3',
+ compass:'M12 2a10 10 0 1 0 .01 0M12 5l4 12-4-3-4 3z',
+ walkPause:'M8 5v14M16 5v14'
+});
+align.firstChild.innerHTML=glyph('compass');
+resetCamera.innerHTML=glyph('view0');
+playWalk.insertAdjacentHTML('afterbegin',glyph('Play'));
+for(const [el,key,colour] of [[perspective,'map','white'],[filter,'homes','#12382f'],[roadChoice,'road','#12382f']]){
+ const svg=glyph(key).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"').replaceAll('currentColor',colour);
+ el.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'
+}
+[...dock.children].forEach((el,i)=>{
+ if(i)el.insertAdjacentHTML('afterbegin',glyph(['','map','park','homes','chat'][i]));
+ explain(el,()=>bm?el.textContent:['Return to the arrival film','Return to the estate overview','Explore parks and amenities','Browse homes and floor plans','Contact the sales team'][i])
+});
+[perspective,filter,align,resetCamera,roadChoice,slider,playWalk,goDay].forEach((el,i)=>{
+ explain(el,()=>['Switch viewing mode','Highlight a home type',walk?'Face along the road':'Align with the masterplan',walk?'Restart this street':'Reset the estate camera','Choose a residential road','Move along the road',walk?.play?'Pause the walk':'Start the guided walk','Start the guided estate tour'][i])
+});
 function avenueReset(){avenue.visible=true;[...cutBar.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===sectionMode))}
 // Type A: align the 111-unit plan bay with the paired facade's 7.925 m
 // module (party axis x=.125, outside x=8.05 in the exported typeA mesh).
@@ -2604,6 +2627,12 @@ window.addEventListener('hashchange',()=>{
 #angles svg,#cuts svg{width:17px;height:17px;flex:none}
 #cuts button[aria-pressed=false]:hover{background:#31594f}
 :is(#angles,#cuts,aside) button:focus-visible{outline:2px solid #c58231;outline-offset:-3px}
+#dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding-block:4px}
+#dock button svg,#explorer button svg{width:18px;height:18px;vertical-align:middle}
+#explorer select,#explorer #perspective{padding-left:30px;background-position:8px center;background-repeat:no-repeat;background-size:17px}
+#explorer button[aria-pressed] svg{margin-right:4px;width:14px}
+#explorer button:hover,#explorer button:focus-visible{box-shadow:inset 0 0 0 2px #c99c54}
+@media(max-width:390px){#explorer>div{max-width:calc(100vw - 18px)}#explorer input{width:clamp(46px,calc(100vw - 270px),90px)}#explorer select,#explorer #perspective{padding-left:23px;background-position:4px center;background-size:15px}#explorer button{white-space:nowrap}}
 #cameraHint{position:fixed;z-index:500;pointer-events:none;border-radius:8px;padding:8px 12px;background:#10342f;color:white;font:600 12px Arial;box-shadow:0 4px 12px #0002}
 @media(max-width:650px){
  #angles button{flex-direction:column;gap:2px;padding:0 4px;font-size:10px;min-width:41px}
