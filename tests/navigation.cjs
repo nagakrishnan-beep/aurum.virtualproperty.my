@@ -60,6 +60,12 @@ async function run(width){
   for(const floor of [1,2]){
    controls[floor].click();
    assert.equal(controls[floor].getAttribute('aria-pressed'),'true');
+   if(type===0){
+    const meshes=q.study.children[0].children;
+    assert(meshes.every(m=>m.isInstancedMesh&&Array.from(m.instanceMatrix.array).every(Number.isFinite)));
+    assert(meshes.reduce((n,m)=>n+m.count,0)>150);
+    continue
+   }
    assert(q.study.children.length>20);
    const texture=q.study.children[0].material.map;
    assert.equal(texture.image.src.split('/').pop(),JSON.parse(html.match(/const assets=\/\*manifest\*\/(.*);/)[1])['b-'+(13+type)+'.webp']);
