@@ -44,7 +44,7 @@ async function test(width,timeout){
  }
  w.menu(4);tap('body>.utilities .locale');
  assert.equal(q('#sheet h2').textContent,'Pertanyaan');
- assert(decodeURIComponent(q('#sheet .wa').href).includes('Banglo Auvera'));
+ assert(decodeURIComponent(q('#sheet .wa').href).includes('Banglo (Avera)'));
  const form=q('#viewing');await form.onsubmit({preventDefault(){}});
  assert(w.dataLayer.some(e=>e[1]==='enquiry_submit'));
  assert(!q('#project').open);

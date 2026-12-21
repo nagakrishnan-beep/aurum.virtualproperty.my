@@ -21,7 +21,7 @@ add_filter('template_include', static function ($path) {
 add_action('customize_register', static function ($manager) {
     $manager->add_section('aurum_media', ['title'=>'Aurum Hills media']);
     foreach (['landscape'=>'Landscape film','portrait'=>'Portrait film','poster'=>'Film poster',
-              'a'=>'Aurelle photo','b'=>'Aurora photo','c'=>'Auvera photo'] as $key=>$label) {
+              'a'=>'Aurelle photo','b'=>'Aurora photo','c'=>'Avera photo'] as $key=>$label) {
         $id = 'aurum_' . $key;
         $manager->add_setting($id, ['type'=>'option','sanitize_callback'=>'absint']);
         $manager->add_control(new WP_Customize_Media_Control($manager, $id, [
@@ -35,7 +35,7 @@ add_action('customize_register', static function ($manager) {
 function aurum_tour_labels() {
     return [
         'main'=>'Landing page · Main 360° tour', 'aerial'=>'Aerial masterplan', 'ground'=>'Street View',
-        'a'=>'Type A · Aurelle', 'b'=>'Type B · Aurora', 'c'=>'Bungalow · Auvera',
+        'a'=>'Type A · Aurelle', 'b'=>'Type B · Aurora', 'c'=>'Bungalow (Avera)',
         'f0'=>'Multipurpose Hall', 'f1'=>'Zen Wellness Garden', 'f2'=>'Therapeutic Reflexology Walk',
         'f3'=>'Serene Recreational Park', 'f4'=>'Garden Courtyard', 'f5'=>'Pickleball Court',
         'f6'=>'Outdoor Fitness Station', 'f7'=>'Children’s Playground', 'f8'=>'Basketball Court',

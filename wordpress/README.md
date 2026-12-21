@@ -2,7 +2,7 @@
 
 Run `python3 wordpress/build.py /tmp/aurum-hills.zip` from the repository root. Install the ZIP on a staging WordPress site with PHP 8.1+ and same-origin plugin assets. Activate it and create a draft page using the Aurum Hills interactive estate template. Leave the body empty for the original tagline or enter one plain paragraph to replace it. Preview before publishing.
 
-The template owns the entire screen and skips theme headers and scripts. Keep JS optimisation off for this page. Verify the arrival film, #3d, #aurelle, #aurora, #auvera and enquiry.php on staging. The server must allow PHP at the plugin endpoint and private storage above the document root. On aurum.virtualproperty.my only, the plugin sets up the initial homepage if none is assigned and seeds the main tour with the homepage URL until replaced. It does not migrate leads. Rebuild the ZIP after app changes.
+The template owns the entire screen and skips theme headers and scripts. Keep JS optimisation off for this page. Verify the arrival film, #3d, #aurelle, #aurora, #avera and enquiry.php on staging. The server must allow PHP at the plugin endpoint and private storage above the document root. On aurum.virtualproperty.my only, the plugin sets up the initial homepage if none is assigned and seeds the main tour with the homepage URL until replaced. It does not migrate leads. Rebuild the ZIP after app changes.
 
 ## Isolated Hostinger preview
 

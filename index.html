@@ -28,7 +28,7 @@
 </style><main id="overview"><h1>Aurum Hills</h1>
 <p>Residensi Bukit Emas · Seberang Perai Tengah, Penang</p>
 <p>Golden Village Properties Sdn Bhd</p>
-<p>Type A Aurelle · Type B Aurora · Bungalow Auvera</p>
+<p>Type A Aurelle · Type B Aurora · Bungalow (Avera)</p>
 <p>Zen Garden · Sky Wellness Deck · Pickleball · Basketball</p>
 <p id="priceFrom" data-amount="{{PRICE_FROM}}">Prices on request</p></main>
 <aside><button title="Zoom out">−</button> <button title="Zoom in">+</button> <button>Orbit</button><select id="light" aria-label="Time of day"><option value="Sunrise">Sunrise</option><option value="Day" selected>Day</option><option value="Dusk">Dusk</option><option value="Night">Night</option></select></aside>
@@ -263,13 +263,13 @@ body:has(#levels[open]) :is(aside,#angles,#dock,#note){visibility:hidden}
 <dt>Total units</dt><dd>{{TOTAL_UNITS}}</dd>
 <dt>Type A · Aurelle</dt><dd>RM {{A_MIN}} – RM {{A_MAX}}</dd>
 <dt>Type B · Aurora</dt><dd>RM {{B_MIN}} – RM {{B_MAX}}</dd>
-<dt>Bungalow · Auvera</dt><dd>RM {{C_MIN}} – RM {{C_MAX}}</dd>
+<dt>Bungalow (Avera)</dt><dd>RM {{C_MIN}} – RM {{C_MAX}}</dd>
 </dl>
 <p>Artist’s impression. The model and images are illustrative.</p>
 </dialog>
 <div hidden id="staticPlan"></div><script>
 // Supply approved IDs here. No third-party requests until opt-in.
-const assets=/*manifest*/{"0.webp": "0.234cf5ec63c4.webp", "1.webp": "1.44bd901cc870.webp", "10.webp": "10.7ecba7305424.webp", "11.webp": "11.37eb21bff80c.webp", "12.webp": "12.13bbddd22975.webp", "13.webp": "13.8b45a127c056.webp", "14.webp": "14.2a5ccf3ae151.webp", "15.webp": "15.fcb392e2454f.webp", "15475654.bin": "15475654.50a853fbd5fc.bin", "16.webp": "16.ad76d04abb45.webp", "16022462.bin": "16022462.d6de242fdedd.bin", "2.webp": "2.37ee38056f3c.webp", "3.webp": "3.fcb89ee9294a.webp", "4.webp": "4.5d727ad70976.webp", "5.webp": "5.f60f60c88e28.webp", "6.webp": "6.beebffc196ca.webp", "7.webp": "7.29e9537b9fb0.webp", "8.webp": "8.433ecc5b8de6.webp", "9.webp": "9.40d9c9bfc72d.webp", "apple.png": "apple.7c63c55c317d.png", "aurum-film.mp4": "aurum-film.58721852fb36.mp4", "aurum-portrait.mp4": "aurum-portrait.47cae4799a35.mp4", "aurum-story.mp3": "aurum-story.a4de40218789.mp3", "b-10.webp": "b-10.1468723aba8f.webp", "b-11.webp": "b-11.56b1817b01c7.webp", "b-12.webp": "b-12.073b54041595.webp", "b-13.webp": "b-13.4ee6528e5206.webp", "b-14.webp": "b-14.e1ff4eab1ac2.webp", "b-15.webp": "b-15.33e5addf5a08.webp", "b-16.webp": "b-16.eadff5f91c01.webp", "b-17.webp": "b-17.907293161c00.webp", "b-18.webp": "b-18.1cac380c6177.webp", "bark.png": "bark.fd3e33434e6d.png", "bungalow.bin": "bungalow.55b00114f707.bin", "concrete.png": "concrete.61d5000d1950.png", "estate.mp3": "estate.e09446e3f886.mp3", "grass.png": "grass.6712622c3adf.png", "hall.bin": "hall.c60919f1266d.bin", "hero.jpg": "hero.0b8ce6d3b313.jpg", "icon.png": "icon.88b82edf51be.png", "ivy.png": "ivy.ab61f2ce4e35.png", "leaf.png": "leaf.41df4b659b3a.png", "paving.png": "paving.0cd27e6a9ad6.png", "road.png": "road.a85191180d37.png", "shrub.png": "shrub.0fd92b414503.png", "soil.png": "soil.67c9215128a1.png", "stone.png": "stone.785614e512ec.png", "street.webp": "street.6661d457b1eb.webp", "three.r170.js": "three.r170.35fc18da0de5.js", "typeA.bin": "typeA.aaa15172833b.bin", "typeB.bin": "typeB.1cc8aecb4be8.bin", "veneer.png": "veneer.61ab8a6d6d39.png", "wood.png": "wood.85e1f1800e9a.png", "zen-1.webp": "zen-1.4dc2379c722b.webp", "zen-2.webp": "zen-2.b076cac54345.webp", "zen-3.webp": "zen-3.52963cddbf5b.webp", "zen-4.webp": "zen-4.c09b674e1c0d.webp", "zen-5.webp": "zen-5.6b2e6b7056bb.webp", "zen-6.webp": "zen-6.3ea2c3a82b1c.webp", "zen-7.webp": "zen-7.64ec59f61592.webp"};
+const assets=/*manifest*/{"0.webp": "0.234cf5ec63c4.webp", "1.webp": "1.44bd901cc870.webp", "10.webp": "10.7ecba7305424.webp", "11.webp": "11.37eb21bff80c.webp", "12.webp": "12.13bbddd22975.webp", "13.webp": "13.8b45a127c056.webp", "14.webp": "14.2a5ccf3ae151.webp", "15.webp": "15.fcb392e2454f.webp", "15475654.bin": "15475654.50a853fbd5fc.bin", "16.webp": "16.ad76d04abb45.webp", "16022462.bin": "16022462.d6de242fdedd.bin", "2.webp": "2.37ee38056f3c.webp", "3.webp": "3.fcb89ee9294a.webp", "4.webp": "4.5d727ad70976.webp", "5.webp": "5.f60f60c88e28.webp", "6.webp": "6.beebffc196ca.webp", "7.webp": "7.29e9537b9fb0.webp", "8.webp": "8.433ecc5b8de6.webp", "9.webp": "9.40d9c9bfc72d.webp", "apple.png": "apple.7c63c55c317d.png", "aurum-film.mp4": "aurum-film.58721852fb36.mp4", "aurum-portrait.mp4": "aurum-portrait.47cae4799a35.mp4", "aurum-story.mp3": "aurum-story.a4de40218789.mp3", "b-10.webp": "b-10.1468723aba8f.webp", "b-11.webp": "b-11.56b1817b01c7.webp", "b-12.webp": "b-12.073b54041595.webp", "b-13.webp": "b-13.4ee6528e5206.webp", "b-14.webp": "b-14.e1ff4eab1ac2.webp", "b-15.webp": "b-15.f6daf8cb8ed7.webp", "b-16.webp": "b-16.eadff5f91c01.webp", "b-17.webp": "b-17.907293161c00.webp", "b-18.webp": "b-18.1cac380c6177.webp", "bark.png": "bark.fd3e33434e6d.png", "bungalow.bin": "bungalow.55b00114f707.bin", "concrete.png": "concrete.61d5000d1950.png", "estate.mp3": "estate.e09446e3f886.mp3", "grass.png": "grass.6712622c3adf.png", "hall.bin": "hall.c60919f1266d.bin", "hero.jpg": "hero.0b8ce6d3b313.jpg", "icon.png": "icon.88b82edf51be.png", "ivy.png": "ivy.ab61f2ce4e35.png", "leaf.png": "leaf.41df4b659b3a.png", "paving.png": "paving.0cd27e6a9ad6.png", "road.png": "road.a85191180d37.png", "shrub.png": "shrub.0fd92b414503.png", "soil.png": "soil.67c9215128a1.png", "stone.png": "stone.785614e512ec.png", "street.webp": "street.6661d457b1eb.webp", "three.r170.js": "three.r170.35fc18da0de5.js", "typeA.bin": "typeA.aaa15172833b.bin", "typeB.bin": "typeB.1cc8aecb4be8.bin", "veneer.png": "veneer.61ab8a6d6d39.png", "wood.png": "wood.85e1f1800e9a.png", "zen-1.webp": "zen-1.4dc2379c722b.webp", "zen-2.webp": "zen-2.b076cac54345.webp", "zen-3.webp": "zen-3.52963cddbf5b.webp", "zen-4.webp": "zen-4.c09b674e1c0d.webp", "zen-5.webp": "zen-5.6b2e6b7056bb.webp", "zen-6.webp": "zen-6.3ea2c3a82b1c.webp", "zen-7.webp": "zen-7.64ec59f61592.webp"};
 const tracking={ga:'',pixel:''};
 window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments)}
@@ -386,15 +386,15 @@ document.addEventListener('click',e=>{
  const link=e.target.closest('a[data-tour]');
  if(link)track('tour_open',{destination:link.dataset.tour})
 });
-function home(i,picked=false){priceLater(5000);track('home_view',{type:'ABC'[i]});preferred=i;updateContacts();let key='ABC'[i],name=['Aurelle','Aurora','Auvera'][i],img=[4,6,1][i];
- sheet(name+' · '+unitType(key),hero(img)+(i===2?'':'<p>Semi-detached homes</p>')+`<a class="wa pricing" target="_blank" rel="noopener noreferrer" href="${waLink(true)}">Request pricing on WhatsApp</a>`+button('View floor plans',"view('b-"+(13+i)+"','Floor plans')",'primary')+(engine?button('Furnished dollhouse','engine.openDoll('+i+')','row'):'')+(engine?button('View 3D model','engine.architecture('+i+')','row')+(picked?button('Street View at this home','engine.street()','row')+button('Locate this home','engine.pin()','row'):button('Locate example on plan','engine.example('+i+')','row')):'')+tourButton('abc'[i])+(i===1?button('Living & dining','view(16)','row')+button('Family corner','view(5)','row'):''),()=>menu(2))}
+function home(i,picked=false){priceLater(5000);track('home_view',{type:'ABC'[i]});preferred=i;updateContacts();let key='ABC'[i],name=['Aurelle','Aurora','Avera'][i],img=[4,6,1][i];
+ sheet(i===2?unitNames[i]:name+' · '+unitType(key),hero(img)+(i===2?'':'<p>Semi-detached homes</p>')+`<a class="wa pricing" target="_blank" rel="noopener noreferrer" href="${waLink(true)}">Request pricing on WhatsApp</a>`+button('View floor plans',"view('b-"+(13+i)+"','Floor plans')",'primary')+(engine?button('Furnished dollhouse','engine.openDoll('+i+')','row'):'')+(engine?button('View 3D model','engine.architecture('+i+')','row')+(picked?button('Street View at this home','engine.street()','row')+button('Locate this home','engine.pin()','row'):button('Locate example on plan','engine.example('+i+')','row')):'')+tourButton('abc'[i])+(i===1?button('Living & dining','view(16)','row')+button('Family corner','view(5)','row'):''),()=>menu(2))}
 function menu(i){track('menu_open',{tab:['estate','facilities','homes','tours','enquire'][i]});engine?.cancel();highlight(i);
 if(i===0){closeSheet();if(engine)engine.reset();return}
 if(i===1)sheet('Facilities',[['Gardens & walks',1,2,3,4,12],['Sports & play',5,6,7,8],['Hall & hillside',0,10,9,11]].map(([category,...ids])=>'<h3>'+category+'</h3>'+ids.map(j=>button('<b>'+String.fromCharCode(65+j)+'</b>'+spots[j][0],'spot('+j+')','row')).join('')).join(''));
-if(i===2)sheet('Residences',hero('street','Artist’s impression · AI-assisted street concept')+(engine?button('Street View','engine.street(true)','primary'):'')+tourButton('ground','Street 360°')+['Aurelle','Aurora','Auvera'].map((n,j)=>button(`<img ${imageAttrs([4,6,1][j])} alt="" src="${assets[[4,6,1][j]+'.webp']}"><div>${n}<small>${j===2?'Bungalow':unitType('ABC'[j])+' · Semi-D'}</small></div>`,'home('+j+')','row house')).join(''));
+if(i===2)sheet('Residences',hero('street','Artist’s impression · AI-assisted street concept')+(engine?button('Street View','engine.street(true)','primary'):'')+tourButton('ground','Street 360°')+['Aurelle','Aurora','Avera'].map((n,j)=>button(`<img ${imageAttrs([4,6,1][j])} alt="" src="${assets[[4,6,1][j]+'.webp']}"><div>${n}<small>${j===2?'Bungalow':unitType('ABC'[j])+' · Semi-D'}</small></div>`,'home('+j+')','row house')).join(''));
 if(i===4)enquire()}
 function unitType(key){return key==='C'?'Bungalow':'Type '+key}
-const unitNames=['Type A Aurelle','Type B Aurora','Bungalow Auvera'];
+const unitNames=['Type A Aurelle','Type B Aurora','Bungalow (Avera)'];
 let preferred=-1;
 function waLink(pricing=false){
  if(pricing&&preferred>=0){
@@ -612,9 +612,9 @@ Object.assign(ms,{
  "Aurora interior views": "Paparan dalaman Aurora",
  "Aurora ground floor plan": "Pelan aras bawah Aurora",
  "Aurora first floor plan": "Pelan aras satu Aurora",
- "Auvera interior views": "Paparan dalaman Auvera",
- "Auvera ground floor plan": "Pelan aras bawah Auvera",
- "Auvera first floor plan": "Pelan aras satu Auvera",
+ "Avera interior views": "Paparan dalaman Avera",
+ "Avera ground floor plan": "Pelan aras bawah Avera",
+ "Avera first floor plan": "Pelan aras satu Avera",
  "Multipurpose Hall": "Dewan Serbaguna",
  "Zen Wellness Garden": "Taman Kesejahteraan Zen",
  "Therapeutic Reflexology Walk": "Laluan Terapi Refleksologi",
@@ -1550,7 +1550,7 @@ const explorer=document.createElement('div');
 explorer.id='explorer';
 explorer.innerHTML=`<div>
 <select id="perspective" aria-label="Viewing mode"><option value="Estate View">Estate View</option><option value="Street View">Street View</option><option value="Residence View">Residence View</option></select>
-<select aria-label="Highlight homes" id="filterHomes"><option value="">All homes</option><option value="A">Type A</option><option value="B">Type B</option><option value="C">Bungalow</option></select>
+<select aria-label="Highlight homes" id="filterHomes"><option value="">All homes</option><option value="A">Type A</option><option value="B">Type B</option><option value="C">Bungalow (Avera)</option></select>
 <button title="Align to plan" aria-label="Compass · Align to plan" id="alignPlan"><b id="bearing">↑</b></button>
 <button title="Reset camera" aria-label="Reset camera" id="resetCamera" style="font-size:20px">↺</button></div>
 <div hidden><select aria-label="Residential road"><option value="Park road">Park road</option><option value="Middle road">Middle road</option><option value="South road">South road</option></select>
@@ -1569,7 +1569,7 @@ filter.onchange=()=>{
   m.setPosition(h.a,h.level+8.86,h.b);caps.setMatrixAt(caps.count++,m)
  }
  caps.instanceMatrix.needsUpdate=true;caps.visible=!!caps.count;
- if(caps.visible){select(0);note.textContent=unitType(filter.value)+' · Tap a gold roof for details'}
+ if(caps.visible){select(0);note.textContent=(filter.value==='C'?unitNames[2]:unitType(filter.value))+' · Tap a gold roof for details'}
  else note.textContent='Tap a home or facility'
 };
 function clearNavigation(){
@@ -2002,7 +2002,7 @@ function plotView(angle,elevation){
  if(sectionMode)changeCut(0);
  spin=false;buttons[2].classList.remove('on');target[2]=46;target[3]=angle;target[4]=elevation
 }
-const finishes={},streetNames=['Aurelle','Aurora','Auvera'];
+const finishes={},streetNames=['Aurelle','Aurora','Avera'];
 function buildStreet(){
  if(built)return;built=true;
  const batches=new Map(),pose=new T.Object3D();
@@ -2210,7 +2210,7 @@ function showFacade(i,overview=false){clearNavigation();
  cv.style.background='';avenue.children.forEach(m=>{m.visible=wide||m.userData.plot===i});avenue.position.x=(1-i)*31;
  root.visible=false;studio.visible=true;
  target=[515,279,overview?48:46,overview?-.82:-.63,overview?.026:.42];current=target.slice();
- note.textContent=overview?'Showcase street · Illustrative layout':unitType('ABC'[i])+' · '+streetNames[i]+' · Exterior study';
+ note.textContent=overview?'Showcase street · Illustrative layout':(i===2?unitNames[2]:unitType('ABC'[i])+' · '+streetNames[i])+' · Exterior study';
 }
 function renderStreet(aspect,size,a,b){
  const night=lighting===times.Night,day=lighting===times.Day;
@@ -2259,7 +2259,7 @@ async function architecture(i){clearNavigation();
  select(1);
  document.body.classList.remove('plot');showing=-1;cv.style.background='';studio.clear();let model=new T.Mesh(g,m);model.castShadow=model.receiveShadow=true;studio.add(model);
  let base=studio.userData.base??=new T.Mesh(new T.BoxGeometry(46,.34,45),new T.MeshStandardMaterial({color:0xd8ceba}));base.position.y=-.24;studio.add(base);base.receiveShadow=true;
- studio.visible=true;root.visible=false;target=[515,279,i===3?35:innerWidth<550?39:45,i===2?-1.16:-.27,.26];current=target.slice();note.textContent=['Type A · Aurelle','Type B · Aurora','Bungalow · Auvera','Multipurpose Hall'][i]+' · Illustrative 3D model'
+ studio.visible=true;root.visible=false;target=[515,279,i===3?35:innerWidth<550?39:45,i===2?-1.16:-.27,.26];current=target.slice();note.textContent=['Type A · Aurelle','Type B · Aurora','Bungalow (Avera)','Multipurpose Hall'][i]+' · Illustrative 3D model'
 }
 const sunDir=new T.Vector3(),across=new T.Vector3(),upLight=new T.Vector3();
 function focusLight(){
@@ -2392,7 +2392,7 @@ const levelsPanel=document.querySelector('#levels'),drawingBox=document.querySel
 let planZoom=1,levelIndex=0,planSpin=false;
 planLaunch.id='openPlans';planLaunch.textContent='Floor plans';document.querySelector('#angles').append(planLaunch);
 planLaunch.onclick=()=>{track('floorplan_view',{type:'ABC'[showing]});
- planSpin=spin;spin=false;levelsPanel.querySelector('h2').textContent=unitType('ABC'[showing])+' · '+streetNames[showing];
+ planSpin=spin;spin=false;levelsPanel.querySelector('h2').textContent=(showing===2?unitNames[2]:unitType('ABC'[showing])+' · '+streetNames[showing]);
  levelsPanel.querySelector('a').href=assets['b-'+(13+showing)+'.webp'];levelsPanel.showModal();drawLevel(sectionMode===2?1:0)
 };
 levelsPanel.onclose=()=>{spin=planSpin;planLaunch.focus()};
@@ -2524,7 +2524,7 @@ function furnished(type,f){
   batches.get(g).push([pose.matrix.clone(),new T.Color(c)])
  }
  const round=(x,z,w,h,c,y=0)=>put(x,z,w,w,h,c,y,0,disc);
- // Aurelle, Aurora and Auvera brochures, Floor Finishes. Tiles are one of three listed
+ // Aurelle, Aurora and Avera brochures, Floor Finishes. Tiles are one of three listed
  // dry-area options. Colour and module are illustrative on both levels.
  function tiles(x,z,X,Z,y,h,c){
   const step=12;
@@ -2754,7 +2754,7 @@ function furnished(type,f){
 }
 function openDoll(type,floor=1){
  if(type===undefined){
-  type=streetNames.findIndex(n=>location.hash.startsWith('#'+n.toLowerCase()));
+  type=streetNames.findIndex(n=>location.hash.replace(/^#auvera/,'#avera').startsWith('#'+n.toLowerCase()));
   floor=location.hash.endsWith('-first')?2:1
  }
  if(movie)endDay.click();
@@ -2807,9 +2807,9 @@ if(location.hash==='#water-tower'){
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 requestAnimationFrame(frame)
  if(location.hash==='#sky-deck')skyStudy();
- if(/^#(aurelle|aurora|auvera)(-first)?$/.test(location.hash))openDoll();
+ if(/^#(aurelle|aurora|avera|auvera)(-first)?$/.test(location.hash))openDoll();
  if(location.hash==='#lot-141'){
-  skyStudy();current=[692,276,78,-.29,.95];target=current.slice();note.textContent='Lot 141 · Bungalow · Auvera'
+  skyStudy();current=[692,276,78,-.29,.95];target=current.slice();note.textContent='Lot 141 · Bungalow (Avera)'
  }
  if(/^#(deck-rear|frontage)$/.test(location.hash))groundView();
  if(/^#(park|zen)$/.test(location.hash))parkStudy();
@@ -2886,7 +2886,7 @@ function legacyEstateLink(){
 legacyEstateLink();
 window.addEventListener('hashchange',()=>{
  if(location.hash==='#3d'){document.getElementById('arrival')?.dismiss();engine?.stop();menu(0)}
- else if(/^#(aurelle|aurora|auvera)(-first)?$/.test(location.hash)){document.getElementById('arrival')?.dismiss();engine?.openDoll()}
+ else if(/^#(aurelle|aurora|avera|auvera)(-first)?$/.test(location.hash)){document.getElementById('arrival')?.dismiss();engine?.openDoll()}
  else if(/^#(deck-rear|frontage)$/.test(location.hash))engine?.groundView();else if(location.hash==='#lot-141')location.reload();else if(location.hash==='#sky-deck')engine?.skyStudy();else if(/^#(park|zen)$/.test(location.hash))engine?.parkStudy();else if(location.hash==='#cinematic'||!location.hash)openArrival()
  else if(/^#(grounded|surroundings|aerial-[ac])$/.test(location.hash))legacyEstateLink()
  else if(location.hash==='#water-tower')location.reload()

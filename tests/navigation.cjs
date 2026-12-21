@@ -48,7 +48,7 @@ async function run(width){
  const h=q.homeTargets.find(h=>h.type==='C');
  const point=h.bounds.max.clone().set(0,8,0).applyMatrix4(h.world).project(q.cam);
  q.focusHome({clientX:(point.x+1)*width/2,clientY:(1-point.y)*406});
- assert($('#sheet').textContent.includes('Auvera'));
+ assert($('#sheet').textContent.includes('Avera'));
  w.eval('engine.street()');await wait(80);assert.equal(q.walk.lane,1);
  w.eval('menu(0)');assert.equal(q.walk,null);
  change($('#perspective'),2);assert($('#sheet').textContent.includes('Aurelle'));
