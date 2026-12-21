@@ -28,7 +28,7 @@
 </style><main id="overview"><h1>Aurum Hills</h1>
 <p>Residensi Bukit Emas · Seberang Perai Tengah, Penang</p>
 <p>Golden Village Properties Sdn Bhd</p>
-<p>Type A Aurelle · Type B Aurora · Type C Auvera</p>
+<p>Type A Aurelle · Type B Aurora · Bungalow Auvera</p>
 <p>Zen Garden · Sky Wellness Deck · Pickleball · Basketball</p>
 <p id="priceFrom" data-amount="{{PRICE_FROM}}">Prices on request</p></main>
 <aside><button title="Zoom out">−</button> <button title="Zoom in">+</button> <button>Orbit</button><select id="light" aria-label="Time of day"><option value="Sunrise">Sunrise</option><option value="Day" selected>Day</option><option value="Dusk">Dusk</option><option value="Night">Night</option></select></aside>
@@ -263,7 +263,7 @@ body:has(#levels[open]) :is(aside,#angles,#dock,#note){visibility:hidden}
 <dt>Total units</dt><dd>{{TOTAL_UNITS}}</dd>
 <dt>Type A · Aurelle</dt><dd>RM {{A_MIN}} – RM {{A_MAX}}</dd>
 <dt>Type B · Aurora</dt><dd>RM {{B_MIN}} – RM {{B_MAX}}</dd>
-<dt>Type C · Auvera</dt><dd>RM {{C_MIN}} – RM {{C_MAX}}</dd>
+<dt>Bungalow · Auvera</dt><dd>RM {{C_MIN}} – RM {{C_MAX}}</dd>
 </dl>
 <p>Artist’s impression. The model and images are illustrative.</p>
 </dialog>
@@ -387,13 +387,14 @@ document.addEventListener('click',e=>{
  if(link)track('tour_open',{destination:link.dataset.tour})
 });
 function home(i,picked=false){priceLater(5000);track('home_view',{type:'ABC'[i]});preferred=i;updateContacts();let key='ABC'[i],name=['Aurelle','Aurora','Auvera'][i],img=[4,6,1][i];
- sheet(name+' · Type '+key,hero(img)+'<p>'+(i===2?'Bungalow':'Semi-detached homes')+'</p>'+`<a class="wa pricing" target="_blank" rel="noopener noreferrer" href="${waLink(true)}">Request pricing on WhatsApp</a>`+button('View floor plans',"view('b-"+(13+i)+"','Floor plans')",'primary')+(engine?button('Furnished dollhouse','engine.openDoll('+i+')','row'):'')+(engine?button('View 3D model','engine.architecture('+i+')','row')+(picked?button('Street View at this home','engine.street()','row')+button('Locate this home','engine.pin()','row'):button('Locate example on plan','engine.example('+i+')','row')):'')+tourButton('abc'[i])+(i===1?button('Living & dining','view(16)','row')+button('Family corner','view(5)','row'):''),()=>menu(2))}
+ sheet(name+' · '+unitType(key),hero(img)+(i===2?'':'<p>Semi-detached homes</p>')+`<a class="wa pricing" target="_blank" rel="noopener noreferrer" href="${waLink(true)}">Request pricing on WhatsApp</a>`+button('View floor plans',"view('b-"+(13+i)+"','Floor plans')",'primary')+(engine?button('Furnished dollhouse','engine.openDoll('+i+')','row'):'')+(engine?button('View 3D model','engine.architecture('+i+')','row')+(picked?button('Street View at this home','engine.street()','row')+button('Locate this home','engine.pin()','row'):button('Locate example on plan','engine.example('+i+')','row')):'')+tourButton('abc'[i])+(i===1?button('Living & dining','view(16)','row')+button('Family corner','view(5)','row'):''),()=>menu(2))}
 function menu(i){track('menu_open',{tab:['estate','facilities','homes','tours','enquire'][i]});engine?.cancel();highlight(i);
 if(i===0){closeSheet();if(engine)engine.reset();return}
 if(i===1)sheet('Facilities',[['Gardens & walks',1,2,3,4,12],['Sports & play',5,6,7,8],['Hall & hillside',0,10,9,11]].map(([category,...ids])=>'<h3>'+category+'</h3>'+ids.map(j=>button('<b>'+String.fromCharCode(65+j)+'</b>'+spots[j][0],'spot('+j+')','row')).join('')).join(''));
-if(i===2)sheet('Residences',hero('street','Artist’s impression · AI-assisted street concept')+(engine?button('Street View','engine.street(true)','primary'):'')+tourButton('ground','Street 360°')+['Aurelle','Aurora','Auvera'].map((n,j)=>button(`<img ${imageAttrs([4,6,1][j])} alt="" src="${assets[[4,6,1][j]+'.webp']}"><div>${n}<small>Type ${'ABC'[j]} · ${j===2?'Bungalow':'Semi-D'}</small></div>`,'home('+j+')','row house')).join(''));
+if(i===2)sheet('Residences',hero('street','Artist’s impression · AI-assisted street concept')+(engine?button('Street View','engine.street(true)','primary'):'')+tourButton('ground','Street 360°')+['Aurelle','Aurora','Auvera'].map((n,j)=>button(`<img ${imageAttrs([4,6,1][j])} alt="" src="${assets[[4,6,1][j]+'.webp']}"><div>${n}<small>${j===2?'Bungalow':unitType('ABC'[j])+' · Semi-D'}</small></div>`,'home('+j+')','row house')).join(''));
 if(i===4)enquire()}
-const unitNames=['Type A Aurelle','Type B Aurora','Type C Auvera'];
+function unitType(key){return key==='C'?'Bungalow':'Type '+key}
+const unitNames=['Type A Aurelle','Type B Aurora','Bungalow Auvera'];
 let preferred=-1;
 function waLink(pricing=false){
  if(pricing&&preferred>=0){
@@ -422,7 +423,7 @@ const ms={
  'Close ×':'Tutup ×','‹ Back':'‹ Kembali','View floor plans':'Lihat pelan lantai','View 3D model':'Lihat model 3D','Get the price list':'Dapatkan senarai harga',
  'Explore 3D Masterplan':'Terokai Pelan Induk 3D','A day in your future home.':'Sehari di kediaman impian anda.'
 };
-for(const unit of unitNames)for(const name of [unit,unit.replace(/ ([A-Z][a-z]+)/,' · $1')])ms[name]=name.replace('Type','Jenis');
+for(const unit of unitNames)for(const name of [unit,unit.replace(/ ([A-Z][a-z]+)/,' · $1')])ms[name]=name.replace('Type','Jenis').replace('Bungalow','Banglo');
 Object.assign(ms,{
  '360° Tour':'Lawatan 360°','Request pricing on WhatsApp':'Tanya harga melalui WhatsApp',
  'Street tour':'Lawatan jalan','Aerial tour':'Lawatan udara','Aerial 360°':'Udara 360°','Street 360°':'Jalan 360°','Open separately':'Tab baharu',
@@ -605,7 +606,6 @@ Object.assign(ms,{
  "NIGHT": "MALAM",
  "Type A": "Jenis A",
  "Type B": "Jenis B",
- "Type C": "Jenis C",
  "Aurelle interior views": "Paparan dalaman Aurelle",
  "Aurelle ground floor plan": "Pelan aras bawah Aurelle",
  "Aurelle first floor plan": "Pelan aras satu Aurelle",
@@ -1550,7 +1550,7 @@ const explorer=document.createElement('div');
 explorer.id='explorer';
 explorer.innerHTML=`<div>
 <select id="perspective" aria-label="Viewing mode"><option value="Estate View">Estate View</option><option value="Street View">Street View</option><option value="Residence View">Residence View</option></select>
-<select aria-label="Highlight homes" id="filterHomes"><option value="">All homes</option><option value="A">Type A</option><option value="B">Type B</option><option value="C">Type C</option></select>
+<select aria-label="Highlight homes" id="filterHomes"><option value="">All homes</option><option value="A">Type A</option><option value="B">Type B</option><option value="C">Bungalow</option></select>
 <button title="Align to plan" aria-label="Compass · Align to plan" id="alignPlan"><b id="bearing">↑</b></button>
 <button title="Reset camera" aria-label="Reset camera" id="resetCamera" style="font-size:20px">↺</button></div>
 <div hidden><select aria-label="Residential road"><option value="Park road">Park road</option><option value="Middle road">Middle road</option><option value="South road">South road</option></select>
@@ -1569,7 +1569,7 @@ filter.onchange=()=>{
   m.setPosition(h.a,h.level+8.86,h.b);caps.setMatrixAt(caps.count++,m)
  }
  caps.instanceMatrix.needsUpdate=true;caps.visible=!!caps.count;
- if(caps.visible){select(0);note.textContent='Type '+filter.value+' · Tap a gold roof for details'}
+ if(caps.visible){select(0);note.textContent=unitType(filter.value)+' · Tap a gold roof for details'}
  else note.textContent='Tap a home or facility'
 };
 function clearNavigation(){
@@ -2210,7 +2210,7 @@ function showFacade(i,overview=false){clearNavigation();
  cv.style.background='';avenue.children.forEach(m=>{m.visible=wide||m.userData.plot===i});avenue.position.x=(1-i)*31;
  root.visible=false;studio.visible=true;
  target=[515,279,overview?48:46,overview?-.82:-.63,overview?.026:.42];current=target.slice();
- note.textContent=overview?'Showcase street · Illustrative layout':'Type '+'ABC'[i]+' · '+streetNames[i]+' · Exterior study';
+ note.textContent=overview?'Showcase street · Illustrative layout':unitType('ABC'[i])+' · '+streetNames[i]+' · Exterior study';
 }
 function renderStreet(aspect,size,a,b){
  const night=lighting===times.Night,day=lighting===times.Day;
@@ -2259,7 +2259,7 @@ async function architecture(i){clearNavigation();
  select(1);
  document.body.classList.remove('plot');showing=-1;cv.style.background='';studio.clear();let model=new T.Mesh(g,m);model.castShadow=model.receiveShadow=true;studio.add(model);
  let base=studio.userData.base??=new T.Mesh(new T.BoxGeometry(46,.34,45),new T.MeshStandardMaterial({color:0xd8ceba}));base.position.y=-.24;studio.add(base);base.receiveShadow=true;
- studio.visible=true;root.visible=false;target=[515,279,i===3?35:innerWidth<550?39:45,i===2?-1.16:-.27,.26];current=target.slice();note.textContent=['Type A · Aurelle','Type B · Aurora','Type C · Auvera','Multipurpose Hall'][i]+' · Illustrative 3D model'
+ studio.visible=true;root.visible=false;target=[515,279,i===3?35:innerWidth<550?39:45,i===2?-1.16:-.27,.26];current=target.slice();note.textContent=['Type A · Aurelle','Type B · Aurora','Bungalow · Auvera','Multipurpose Hall'][i]+' · Illustrative 3D model'
 }
 const sunDir=new T.Vector3(),across=new T.Vector3(),upLight=new T.Vector3();
 function focusLight(){
@@ -2392,7 +2392,7 @@ const levelsPanel=document.querySelector('#levels'),drawingBox=document.querySel
 let planZoom=1,levelIndex=0,planSpin=false;
 planLaunch.id='openPlans';planLaunch.textContent='Floor plans';document.querySelector('#angles').append(planLaunch);
 planLaunch.onclick=()=>{track('floorplan_view',{type:'ABC'[showing]});
- planSpin=spin;spin=false;levelsPanel.querySelector('h2').textContent='Type '+'ABC'[showing]+' · '+streetNames[showing];
+ planSpin=spin;spin=false;levelsPanel.querySelector('h2').textContent=unitType('ABC'[showing])+' · '+streetNames[showing];
  levelsPanel.querySelector('a').href=assets['b-'+(13+showing)+'.webp'];levelsPanel.showModal();drawLevel(sectionMode===2?1:0)
 };
 levelsPanel.onclose=()=>{spin=planSpin;planLaunch.focus()};
@@ -2809,7 +2809,7 @@ requestAnimationFrame(frame)
  if(location.hash==='#sky-deck')skyStudy();
  if(/^#(aurelle|aurora|auvera)(-first)?$/.test(location.hash))openDoll();
  if(location.hash==='#lot-141'){
-  skyStudy();current=[692,276,78,-.29,.95];target=current.slice();note.textContent='Lot 141 · Type C · Auvera'
+  skyStudy();current=[692,276,78,-.29,.95];target=current.slice();note.textContent='Lot 141 · Bungalow · Auvera'
  }
  if(/^#(deck-rear|frontage)$/.test(location.hash))groundView();
  if(/^#(park|zen)$/.test(location.hash))parkStudy();

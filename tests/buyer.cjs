@@ -31,8 +31,8 @@ async function test(width,timeout){
  await Promise.resolve();
  assert.deepEqual(errors,[]);
  assert(q('#arrival').open);tap('#arrival section button');
- assert.equal(q('[data-tab="0"]').textContent,'Aurum Masterplan');
- assert(!q('#staticPlan').hidden);assert.equal(q('#dock').children.length,5);
+ assert.equal(q('[data-tab="0"]').textContent,'Masterplan');
+ assert(!q('#staticPlan').hidden);assert.equal(q('#dock').children.length,4);
  tap('#returnHome');assert(q('#arrival').open);assert.equal(q('#arrival h1').textContent,'Aurum Hills');
  tap('#arrival section button');assert(!q('#arrival'));
  for(const btn of w.document.querySelectorAll('#staticPlan button')){btn.click();assert(q('#sheet h2'));w.closeSheet()}
@@ -44,7 +44,7 @@ async function test(width,timeout){
  }
  w.menu(4);tap('body>.utilities .locale');
  assert.equal(q('#sheet h2').textContent,'Pertanyaan');
- assert(decodeURIComponent(q('#sheet .wa').href).includes('Type C'));
+ assert(decodeURIComponent(q('#sheet .wa').href).includes('Banglo Auvera'));
  const form=q('#viewing');await form.onsubmit({preventDefault(){}});
  assert(w.dataLayer.some(e=>e[1]==='enquiry_submit'));
  assert(!q('#project').open);

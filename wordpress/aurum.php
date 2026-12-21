@@ -35,7 +35,7 @@ add_action('customize_register', static function ($manager) {
 function aurum_tour_labels() {
     return [
         'main'=>'Landing page · Main 360° tour', 'aerial'=>'Aerial masterplan', 'ground'=>'Street View',
-        'a'=>'Type A · Aurelle', 'b'=>'Type B · Aurora', 'c'=>'Type C · Auvera',
+        'a'=>'Type A · Aurelle', 'b'=>'Type B · Aurora', 'c'=>'Bungalow · Auvera',
         'f0'=>'Multipurpose Hall', 'f1'=>'Zen Wellness Garden', 'f2'=>'Therapeutic Reflexology Walk',
         'f3'=>'Serene Recreational Park', 'f4'=>'Garden Courtyard', 'f5'=>'Pickleball Court',
         'f6'=>'Outdoor Fitness Station', 'f7'=>'Children’s Playground', 'f8'=>'Basketball Court',
