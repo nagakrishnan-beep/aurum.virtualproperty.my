@@ -27,14 +27,14 @@ async function test(width,timeout){
  }});
  try{
  const q=s=>w.document.querySelector(s),tap=s=>q(s).click();
- if(timeout)deadline();
+ if(timeout)assert.equal(deadline,undefined);
  await Promise.resolve();
  assert.deepEqual(errors,[]);
- assert(q('#arrival').open);tap('#arrival section button');
+ assert(q('#arrival').open);tap('#arrival section button');if(timeout)deadline();
  assert.equal(q('[data-tab="0"]').textContent,'Masterplan');
  assert(!q('#staticPlan').hidden);assert.equal(q('#dock').children.length,4);
  tap('#returnHome');assert(q('#arrival').open);assert.equal(q('#arrival h1').textContent,'Aurum Hills');
- tap('#arrival section button');assert(!q('#arrival'));
+ tap('#arrival section button'); assert(!q('#arrival'));
  for(const btn of w.document.querySelectorAll('#staticPlan button')){btn.click();assert(q('#sheet h2'));w.closeSheet()}
  tap('[data-tab="1"]');assert(q('#sheet h2'));
  for(const i of [0,1,2]){

@@ -1,4 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset=utf-8>
+<meta name="format-detection" content="telephone=no">
+<link rel="preload" as="image" fetchpriority="high" href="0.234cf5ec63c4.webp">
 <meta name="description" content="Explore Aurum Hills, a residential development by Golden Village Properties Sdn Bhd in Seberang Perai Tengah, Penang. Browse three home types, floor plans and park facilities.">
 <link rel="canonical" href="https://aurum.virtualproperty.my/">
 <meta property="og:type" content="website">
@@ -19,7 +21,14 @@
  {"@type":"RealEstateListing","url":"https://aurum.virtualproperty.my/","name":"Aurum Hills | Residensi Bukit Emas","publisher":{"@id":"https://aurum.virtualproperty.my/#developer"},"mainEntity":{"@type":"Residence","name":"Aurum Hills","address":{"@type":"PostalAddress","streetAddress":"Lot 593, Mukim 14","addressLocality":"Seberang Perai Tengah","addressRegion":"Penang","addressCountry":"MY"}}}
 ]}</script>
 <style>*{box-sizing:border-box}body{margin:0;color:#2c211c;background:#faf6ee;font:14px Arial;overflow:hidden}canvas{display:block;touch-action:none;cursor:grab}header,aside,footer,nav{position:absolute;z-index:1}header{top:5%;left:4%;pointer-events:none}small{letter-spacing:2px;font:bold 10px Arial}h1{font:normal clamp(29px,4vw,54px) Georgia;margin:5px 0;letter-spacing:-.04em}aside{right:4%;top:5%}button{background:#fffffff2;border:none;border-radius:32px;padding:12px 16px;color:inherit;font:bold 13px Arial;cursor:pointer}button:hover,.on{background:#574035;color:white}footer{bottom:3%;left:4%;right:4%}nav{bottom:13%;left:4%;right:3%;display:flex;flex-wrap:wrap;gap:5px}#note,span{background:#fffef5ee;border-radius:7px;padding:7px 10px;font-size:12px;display:inline-block}span{position:absolute;transform:translate(-50%,-100%);pointer-events:none;white-space:nowrap;background:#2c211c;color:white;z-index:1}#error{position:absolute;top:45%;left:8%;right:8%}@media(max-width:650px){button{padding:9px;font-size:11px}aside{top:12%}footer{bottom:2%}nav{bottom:14%}header{top:3%}small{font-size:9px}}@media(min-width:651px) and (max-width:990px){nav button{padding:10px 9px;font-size:11px}}@media(max-height:480px){nav{bottom:20%;gap:3px}nav button{padding:6px;font-size:10px}aside{top:4%}footer{bottom:1%}}</style>
-</head><body>
+<style>
+.floating .dots{display:none}
+@media(max-width:768px),(pointer:coarse){
+ .floating .receiver{display:none}
+ .floating .dots{display:inline}
+ body:not(.reading)>.floating{bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+</style></head><body>
 <style>
 #arrival #overview p{font:14px/1.5 Arial;margin:0;color:#faf6ee;text-shadow:0 1px 4px #2c211c}
 #arrival #overview{margin-bottom:18px}#arrival #overview h1{margin-bottom:16px}
@@ -34,7 +43,7 @@
 <aside><button title="Zoom out">−</button> <button title="Zoom in">+</button> <button>Orbit</button><select id="light" aria-label="Time of day"><option value="Sunrise">Sunrise</option><option value="Day" selected>Day</option><option value="Dusk">Dusk</option><option value="Night">Night</option></select></aside>
 <nav><button class=on>Estate</button><button>North park</button><button>Play area</button><button>East path</button><button>Family walk</button><button>Pickleball</button><button>Basketball</button><button>Joggers</button></nav>
 <footer><div id=note>Tap a home · Double-tap to zoom · Two fingers to pan</div></footer><div id=error>Loading 3D model…</div>
-<script async id="threeLib" onerror="this.dataset.failed='yes'" src="three.r170.35fc18da0de5.js"></script>
+<script async id="threeLib" onerror="this.dataset.failed='yes'" data-src="three.r170.35fc18da0de5.js"></script>
 <style>
 nav{display:none}aside{top:15px;right:14px;display:grid;gap:5px}aside button{min-height:41px}
 header{top:22px;left:5%}footer{bottom:calc(86px + env(safe-area-inset-bottom));text-align:center;pointer-events:none}input{pointer-events:auto;display:block;margin:auto}
@@ -687,7 +696,7 @@ function mountContact(el){
  if(el.id==='arrival') el.querySelector('.tools').append(lang);
  else {tools.append(lang);el.append(tools)}
  const a=document.createElement('a');a.className='wa floating';a.href=waLink();a.target='_blank';a.rel='noopener';a.setAttribute('aria-label','WhatsApp');
- a.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 18 3 22l5-1.5A10 10 0 1 0 5 18Z"/><path d="M8 7q-2 5 6 9l2-2-3-1-1 1-3-3 1-1-1-3Z"/></svg>';el.append(a)
+ a.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 18 3 22l5-1.5A10 10 0 1 0 5 18Z"/><path class="receiver" d="M8 7q-2 5 6 9l2-2-3-1-1 1-3-3 1-1-1-3Z"/><path class="dots" stroke-linecap="round" stroke-width="2.3" d="M8 11h.01M12 11h.01M16 11h.01"/></svg>';el.append(a)
 }
 mountContact(document.body);
 for(const el of [gallery,document.getElementById('levels')]){
@@ -2829,12 +2838,18 @@ function bootEstate(){
   initEstate(new T.WebGLRenderer({canvas,context,antialias:true,alpha:true}));
  }catch(error){console.warn('Estate unavailable',error);staticEstate()}
 }
-const launchDeadline=setTimeout(()=>{if(!ready)staticEstate()},15000);
-if(typeof T!=='undefined')bootEstate();
-else{
- const lib=document.getElementById('threeLib');
- lib.onload=()=>{if(!failed)bootEstate()};lib.onerror=staticEstate;if(lib.dataset.failed)staticEstate()
+let launchDeadline;
+function startEstate(){
+ if(launchDeadline || failed || ready)return;
+ launchDeadline=setTimeout(()=>{if(!ready)staticEstate()},15000);
+ if(typeof T!=='undefined')return bootEstate();
+ const tag=document.getElementById('threeLib'),lib=document.createElement('script');
+ lib.onload=()=>{if(!failed)bootEstate()};
+ lib.onerror=staticEstate;
+ lib.src=tag.dataset.src;
+ document.head.append(lib)
 }
+if(innerWidth>768 || (location.hash && location.hash!=='#cinematic'))startEstate();
 </script><script>
 let soundChoice='';
 try{soundChoice=sessionStorage.getItem('aurum-film-sound')||''}catch{}
@@ -2950,7 +2965,7 @@ function openArrival(){
  card.oncancel=e=>e.preventDefault();
  card.dismiss=enter.onclick=()=>{if(ready&&engine)track('enter_3d');else if(!failed)entryPending=true;
   document.removeEventListener('visibilitychange',visibility);
-  priceLater();film.pause();project.querySelector('dl').before(overview);card.close();card.remove()
+  priceLater();film.pause();project.querySelector('dl').before(overview);card.close();card.remove();startEstate()
  };
  for(const detail of overview.querySelectorAll('p'))project.querySelector('dl').before(detail);
  card.prepend(overview);mountContact(card);document.body.append(card);card.showModal();translate();
