@@ -615,7 +615,9 @@ Object.assign(ms,{
  "DUSK": "SENJA",
  "NIGHT": "MALAM",
  "Type A": "Jenis A",
+ "Type A (Aurelle)": "Jenis A (Aurelle)",
  "Type B": "Jenis B",
+ "Type B (Aurora)": "Jenis B (Aurora)",
  "Aurelle interior views": "Paparan dalaman Aurelle",
  "Aurelle ground floor plan": "Pelan aras bawah Aurelle",
  "Aurelle first floor plan": "Pelan aras satu Aurelle",
@@ -1560,8 +1562,8 @@ let press=null;
 const explorer=document.createElement('div');
 explorer.id='explorer';
 explorer.innerHTML=`<div>
-<select id="perspective" aria-label="Viewing mode"><option value="Estate View">Estate View</option><option value="Residence View">Residence View</option></select>
-<select aria-label="Highlight homes" id="filterHomes"><option value="">All homes</option><option value="A">Type A</option><option value="B">Type B</option><option value="C">Bungalow (Avera)</option></select>
+<div class="choice"><select id="perspective" aria-label="Viewing mode"><option value="Estate View">Estate View</option><option value="Residence View">Residence View</option></select></div>
+<div class="choice"><select aria-label="Highlight homes" id="filterHomes"><option value="">All homes</option><option value="A">Type A (Aurelle)</option><option value="B">Type B (Aurora)</option><option value="C">Bungalow (Avera)</option></select></div>
 <button title="Align to plan" aria-label="Compass · Align to plan" id="alignPlan"><b id="bearing">↑</b></button>
 <button title="Reset camera" aria-label="Reset camera" id="resetCamera" style="font-size:20px">↺</button></div>
 `;
@@ -1569,6 +1571,7 @@ explorer.innerHTML=`<div>
 document.body.append(explorer);
 const [perspective,filter]=explorer.querySelectorAll('select');
 const [align,resetCamera]=explorer.querySelectorAll('button');
+const filterLabels=Array.from(filter.options,option=>option.textContent);
 
 let pickedHome=null,tapTimer,priorTap;
 const caps=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0xffb42c}),homeTargets.length);
@@ -1580,7 +1583,7 @@ filter.onchange=()=>{
   m.setPosition(h.a,h.level+8.86,h.b);caps.setMatrixAt(caps.count++,m)
  }
  caps.instanceMatrix.needsUpdate=true;caps.visible=!!caps.count;
- if(caps.visible){select(0);note.textContent=(filter.value==='C'?unitNames[2]:unitType(filter.value))+' · Tap a gold roof for details'}
+ if(caps.visible){select(0);note.textContent=filterLabels[filter.selectedIndex]+' · Tap a gold roof for details'}
  else note.textContent='Tap a home or facility'
 };
 function clearNavigation(){
@@ -3222,4 +3225,33 @@ body:not(.plot,.reading,.playing,.fallback) #periods{top:calc(var(--tools-top) +
 @media(max-width:480px){
  html[lang] #explorer #filterHomes{padding-left:7px;background-image:none!important}
 }
-</style></body></html>
+#explorer .choice{display:block;position:relative;min-width:0}
+#explorer .choice:has(select[hidden]){display:none}
+#explorer .choice:after{content:"";position:absolute;pointer-events:none;top:50%;right:16px;width:6px;height:6px;border:solid var(--mocha);border-width:0 1.6px 1.6px 0;transform:translateY(-70%) rotate(45deg)}
+#explorer .choice:first-child:after{border-color:var(--ivory)}
+html[lang] #explorer .choice select{appearance:none;-webkit-appearance:none;padding-right:34px}
+@media(min-width:901px){#explorer #filterHomes{width:184px}}
+@media(max-width:900px){
+ #explorer>div{grid-template-columns:1fr 1.12fr auto}
+ #explorer .choice:after{right:12px}
+ html[lang] #explorer .choice select{padding-right:26px}
+}
+@media(max-width:475px){
+ html[lang] #explorer .choice select{padding-left:10px;background-image:none!important}
+}
+@media(max-width:420px){
+ html[lang] #explorer #dayGo{font-size:0;gap:0;width:44px;padding:0}
+}
+@media(min-width:370px) and (max-width:420px){
+ html[lang=en] #explorer #dayGo{width:68px;gap:4px}
+ html[lang=en] #explorer #dayGo:after{content:"Tour";font:750 12px Detail,Arial,sans-serif}
+ html[lang=ms] #explorer #dayGo{width:82px;gap:4px}
+}
+@media(max-width:389px){
+ html[lang] #explorer .choice select{font-size:11px;padding-left:7px;padding-right:23px}
+}
+@media(forced-colors:active){
+ #explorer .choice:after{display:none}
+ html[lang] #explorer .choice select{appearance:auto;padding-right:4px}
+}
+@media(max-width:350px){#explorer>div{grid-template-columns:1fr 1.34fr auto}}</style></body></html>
