@@ -3192,15 +3192,31 @@ body:not(.plot,.reading,.playing,.fallback) aside button[aria-expanded]{order:3}
 body:not(.plot,.reading,.playing,.fallback)>.utilities{right:calc(var(--tools-gap) + 294px);top:calc(var(--tools-top) + 5px)}
 body:not(.plot,.reading,.playing,.fallback) #periods{top:calc(var(--tools-top) + 60px);right:var(--tools-gap)}
 @media(max-width:900px){
- body:not(.plot,.reading,.playing,.fallback){--tools-gap:max(9px,env(safe-area-inset-left));--tools-top:max(9px,env(safe-area-inset-top))}
- #explorer{left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 2 * var(--tools-gap)))}
- #explorer>div{width:100%;max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto}
- html[lang] #explorer #filterHomes{width:100%;min-width:0;max-width:none;font-size:12px;padding-left:26px;background-size:15px;background-position:6px center;padding-right:0}
- html[lang] #explorer #dayGo{font-size:12px;padding:0 10px;gap:5px}
- body:not(.plot,.reading,.playing,.fallback) aside{top:calc(var(--tools-top) + 60px);left:calc(50% + 26px);right:auto;transform:translateX(-50%);gap:0;width:min(428px,calc(100% - 2 * var(--tools-gap) - 52px))}
+ body:not(.plot,.reading,.playing,.fallback){
+  --tools-gap:max(9px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --tools-top:max(10px,env(safe-area-inset-top));
+  --bar:min(376px,calc(100vw - 2 * var(--tools-gap)))
+ }
+ #explorer{left:50%;transform:translateX(-50%);width:var(--bar)}
+ #explorer>div{width:100%;max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto;padding:5px 55px 5px 5px;border-radius:19px 19px 0 0;border-bottom:0;box-shadow:0 2px 12px #45230e0c}
+ html[lang] #explorer #filterHomes{width:100%;min-width:0;max-width:none;font-size:12px;padding-left:30px;background-size:16px;background-position:8px center}
+ html[lang] #explorer #dayGo{font-size:12px;padding:0 12px;gap:6px}
+ body:not(.plot,.reading,.playing,.fallback) aside{top:calc(var(--tools-top) + 55px);left:50%;right:auto;transform:translateX(-50%);gap:0;width:var(--bar);border-radius:0 0 19px 19px;padding:2px 5px 4px;box-shadow:0 8px 14px #45230e0d}
  body:not(.plot,.reading,.playing,.fallback) aside button{flex:1;min-width:0}
- body:not(.plot,.reading,.playing,.fallback)>.utilities{left:max(var(--tools-gap),calc(50% - 240px));right:auto;top:calc(var(--tools-top) + 65px)}
- body:not(.plot,.reading,.playing,.fallback) #periods{top:calc(var(--tools-top) + 118px);right:max(var(--tools-gap),calc(50% - 240px))}
+ body:not(.plot,.reading,.playing,.fallback) aside button:is(:nth-child(3),#resetCamera){position:relative}
+ body:not(.plot,.reading,.playing,.fallback) aside button:is(:nth-child(3),#resetCamera):before{content:"";position:absolute;left:0;height:16px;width:1px;background:#80563432}
+ body:not(.plot,.reading,.playing,.fallback)>.utilities{left:calc(50% + var(--bar) / 2 - 50px);right:auto;top:calc(var(--tools-top) + 6px);z-index:14}
+ body:not(.plot,.reading,.playing,.fallback)>.utilities .locale{border:none;background:transparent;box-shadow:none;color:var(--mocha)}
+ body:not(.plot,.reading,.playing,.fallback) #periods{top:calc(var(--tools-top) + 112px);right:calc(50% - var(--bar) / 2)}
+ #explorer select:focus:not(:focus-visible){outline:none}
+}
+@media(max-width:385px){
+ html[lang] #explorer .choice #filterHomes{padding-left:7px;background-image:none!important}
+}
+@media(max-width:364px){
+ html[lang] #explorer #dayGo{font-size:0;padding:0 8px;gap:0}
+ html[lang] #explorer #dayGo:after{content:"Tour";font:700 12px Detail,Arial,sans-serif;margin-left:5px}
+ html[lang=ms] #explorer #dayGo:after{content:"Lawatan"}
 }
 #explorer .choice{display:block;position:relative;min-width:0}
 #explorer .choice:has(select[hidden]){display:none}
@@ -3213,10 +3229,7 @@ html[lang] #explorer .choice select{appearance:none;-webkit-appearance:none;padd
  html[lang] #explorer .choice select{padding-right:26px}
  html[lang] #explorer #dayGo{width:auto;white-space:nowrap}
 }
-@media(max-width:355px){
- html[lang] #explorer .choice select{padding-left:8px;background-image:none!important;font-size:11px}
- html[lang] #explorer #dayGo{font-size:11px;padding:0 7px}
-}
+
 @media(forced-colors:active){
  #explorer .choice:after{display:none}
  html[lang] #explorer .choice select{appearance:auto;padding-right:4px}
