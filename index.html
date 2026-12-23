@@ -2475,7 +2475,7 @@ function explain(b,description){
   hint.textContent=bm?localText(description()):description();hint.hidden=false;b.setAttribute('aria-describedby',hint.id);
   const rect=b.getBoundingClientRect(),w=hint.offsetWidth;
   hint.style.left=Math.max(6,Math.min(innerWidth-w-6,rect.left+(rect.width-w)/2))+'px';
-  const bottom=b.closest('#angles,#cuts')?document.querySelector('#angles').getBoundingClientRect().bottom:rect.bottom;
+  const bottom=b.closest('#angles,#cuts')?Math.max(...['#angles','aside'].map(sel=>document.querySelector(sel).getBoundingClientRect().bottom)):rect.bottom;
   hint.style.top=(bottom+hint.offsetHeight+8<innerHeight?bottom+6:rect.top-hint.offsetHeight-6)+'px'
  }
  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show()});
