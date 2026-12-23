@@ -644,6 +644,7 @@ Object.assign(ms,{
 });
 
 // Keep the English source per node. Several controls share the same Malay label.
+Object.assign(ms,{'Somewhere life':'Di sini, hidup','slows down.':'lebih tenang.','Terrace':'Teres','Facade':'Fasad','Playground':'Taman permainan','Court':'Gelanggang','Aerial':'Udara','Film chapters':'Bab filem'});
 const originals=new WeakMap();
 function localText(text){
  return text.split(/(·|↗)/).map(part=>{
@@ -2843,6 +2844,35 @@ function openArrival(){
  film.autoplay=!paused;film.preload=paused?'none':'metadata';
  film.setAttribute('aria-label','A day at Aurum Hills');
  card.querySelector('section').before(film);
+ const title=card.querySelector('section p');
+ if(title.textContent==='A day in your future home.')title.innerHTML='Somewhere life<i>slows down.</i>';
+ const mark=document.createElement('div');
+ mark.innerHTML='<svg aria-hidden="true" viewBox="0 0 60 48" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="30" cy="12" r="8"/><path d="M2 42 24 17 46 42M14 42 36 17 58 42M4 42H56M22 42 30 33 38 42"/></svg>';
+ const symbol=mark.firstChild;
+ overview.prepend(symbol);
+ const chapters=document.createElement('div');
+ chapters.className='chapters';chapters.setAttribute('role','group');chapters.setAttribute('aria-label','Film chapters');
+ const scenes=['Terrace','Facade','Playground','Court','Aerial'];
+ const steps=scenes.map((name,j)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<b>0'+(j+1)+'</b>'+name;
+  b.onclick=()=>{
+   const seek=()=>{film.currentTime=(j+.16)*film.duration/scenes.length};
+   if(film.readyState)seek();else film.addEventListener('loadedmetadata',seek,{once:true});
+   if(film.paused)play()
+  };
+  chapters.append(b);return b
+ });
+ card.append(chapters);
+ function progress(){
+  const pos=film.duration?film.currentTime*steps.length/film.duration:0;
+  steps.forEach((b,j)=>{
+   b.style.setProperty('--pct',Math.max(0,Math.min(1,pos-j))*100+'%');
+   b.setAttribute('aria-current',String(j===Math.floor(pos)))
+  })
+ }
+ film.ontimeupdate=progress;progress();
+ film.addEventListener('error',()=>chapters.hidden=true);
  function controls(){
   toggle.title=film.paused?'Play film':'Pause film';
   toggle.setAttribute('aria-label',toggle.title);
@@ -2868,10 +2898,10 @@ function openArrival(){
  card.oncancel=e=>e.preventDefault();
  card.dismiss=enter.onclick=()=>{if(ready&&engine)track('enter_3d');else if(!failed)entryPending=true;
   document.removeEventListener('visibilitychange',visibility);
-  priceLater();film.pause();project.querySelector('dl').before(overview);card.close();card.remove()
+  priceLater();film.pause();symbol.remove();project.querySelector('dl').before(overview);card.close();card.remove()
  };
  for(const detail of overview.querySelectorAll('p'))project.querySelector('dl').before(detail);
- card.querySelector('section p').before(overview);mountContact(card);document.body.append(card);card.showModal();translate();
+ card.prepend(overview);mountContact(card);document.body.append(card);card.showModal();translate();
  document.addEventListener('visibilitychange',visibility);
  if(!paused)film.src=source;
  controls();if(!paused&&!document.hidden)play()
@@ -2963,4 +2993,61 @@ a.tourExternal:after{content:'↗';font-size:18px}
 }
 @media(max-width:380px){#arrival section>button{font-size:14px;padding-inline:14px;gap:8px}}
 @media(max-width:600px){#arrival section>button:after{margin-left:10px}}
+@font-face{font-family:Golden;src:url(fonts/roman.ttf);font-display:swap}
+@font-face{font-family:Golden;src:url(fonts/italic.ttf);font-style:italic;font-display:swap}
+@font-face{font-family:Detail;src:url(fonts/manrope.ttf);font-display:swap}
+#arrival[open]{--edge:5vw;--gold:#f4d59f;padding:0 var(--edge) clamp(142px,20vh,230px);align-items:flex-end!important;color:#fffaf2}
+#arrival:before{animation:none}
+#arrival:after{background:linear-gradient(0deg,#1c110df5,transparent 48%,transparent 78%,#20140d99),linear-gradient(75deg,#21130ecf,transparent 75%)}
+#arrival #overview{position:absolute;top:max(26px,env(safe-area-inset-top));left:var(--edge);z-index:3;display:flex;align-items:center;gap:14px;margin:0}
+#arrival #overview h1{font:24px Golden,Georgia;letter-spacing:.115em;text-transform:uppercase;margin:0;color:inherit}
+#arrival #overview h1:after{display:none}
+#arrival #overview svg{color:var(--gold);width:54px}
+#arrival .tools{right:var(--edge);top:max(24px,env(safe-area-inset-top))}
+#arrival .tools button,#arrival .floating{border:1px solid #fff7;background:#2819104d;backdrop-filter:blur(10px);box-shadow:none;color:inherit;width:44px;height:44px}
+#arrival section{margin:0;padding:0}
+#arrival small{display:flex;align-items:center;gap:14px;font:11px Detail,Arial;letter-spacing:.23em;color:var(--gold)}
+#arrival small:before{content:'';height:1px;width:40px;background:currentColor}
+#arrival section p{font:clamp(58px,min(8.3vw,13vh),152px)/.92 Golden,Georgia;letter-spacing:-.035em;word-spacing:.045em;margin:26px 0 38px;text-shadow:0 2px 24px #29150944;max-width:13em}
+#arrival section i{display:block;color:var(--gold)}
+#arrival section>button,#arrival a.tourExternal{font:14px Detail,Arial;letter-spacing:.015em;display:inline-flex;align-items:center;margin:0 28px 0 0;height:54px;border-radius:2px;padding:0 24px;gap:24px}
+#arrival a.tourExternal{padding:0;background:none;border:none;border-bottom:1px solid #fff8;gap:13px;color:inherit;margin:0}
+#arrival a.tourExternal:hover{color:var(--gold)}
+#arrival .chapters[hidden]{display:none}#arrival .chapters{display:flex;position:absolute;bottom:max(44px,6vh);left:var(--edge);width:min(64vw,820px);gap:14px;z-index:2}
+#arrival .chapters button{flex:1;position:relative;background:none;border-radius:0;color:#fff;padding:12px 0;text-align:left;font:13px Detail,Arial;min-height:46px}
+#arrival .chapters b{color:var(--gold);font:italic 19px Golden,Georgia;margin-right:12px}
+#arrival .chapters button:after{content:'';position:absolute;left:0;bottom:0;width:100%;height:2px;background:linear-gradient(to right,var(--gold) var(--pct,0%),#fff5 0)}
+#arrival .chapters button:is(:hover,[aria-current=true]){color:var(--gold)}
+#arrival .floating{bottom:max(44px,6vh);right:var(--edge)}
+#arrival em{right:var(--edge);bottom:12px;font:10px Detail,Arial;opacity:.8}
+#arrival :focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+@media(max-width:750px){
+#arrival[open]{--edge:5.5vw;padding-bottom:max(150px,19svh)}
+#arrival #overview{gap:7px;top:24px}
+#arrival #overview svg{width:34px}
+#arrival #overview h1{font-size:17px;letter-spacing:.06em}
+#arrival .tools{gap:2px;top:16px}
+#arrival .tools button{border:0;background:none;width:40px}
+#arrival:after{background:linear-gradient(0deg,#21120dfa,#24150dbc 35%,transparent 74%,#21120dc7)}
+#arrival small{font-size:9px;letter-spacing:.16em;gap:9px}
+#arrival section p{font-size:min(14vw,9vh);margin:20px 0 26px}
+#arrival section>button,#arrival a.tourExternal{padding:0 12px;font-size:12px;gap:8px;height:48px;margin-right:14px}
+#arrival a.tourExternal{padding:0;margin:0}
+#arrival .chapters{width:89%;bottom:64px;gap:6px}
+#arrival .chapters button{font-size:clamp(9px,2.5vw,12px)}
+#arrival .chapters b{display:block;font-size:16px;margin:0 0 3px}#arrival .chapters button{white-space:normal;line-height:1.2;padding:6px 0;height:58px;display:flex;flex-direction:column;align-items:flex-start}
+#arrival .floating{bottom:10px}
+#arrival em{left:var(--edge);right:auto;bottom:24px}
+}
+@media(max-height:560px){
+#arrival[open]{padding-bottom:80px}
+#arrival #overview,#arrival .tools{top:8px}
+#arrival section p{font-size:10vh;margin:10px 0 14px}
+#arrival .chapters{bottom:20px;width:76vw}
+#arrival .chapters b{display:inline;margin-right:4px}
+#arrival .floating{bottom:22px}
+#arrival em{bottom:4px;left:auto}
+#arrival section>button,#arrival a.tourExternal{height:44px;min-height:44px}
+}
+@media(max-width:365px){#arrival section>button,#arrival a.tourExternal{font-size:11px;gap:4px;margin-right:5px}#arrival .chapters{gap:2px}}
 </style></body></html>
