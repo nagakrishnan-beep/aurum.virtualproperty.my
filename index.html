@@ -2846,41 +2846,57 @@ function openArrival(){
  film.setAttribute('aria-label','A day at Aurum Hills');
  card.querySelector('section').before(film);
  const title=card.querySelector('section p');
- if(title.textContent==='A day in your future home.')title.innerHTML='Somewhere life<i>slows down.</i>';
+ // Seconds in the 20-second Marcus mix, shared by both video crops.
+ const cues=[
+  [0,'Somewhere life','slows down.','Di sini, hidup','lebih tenang.'],
+  [4.65,'Room to','breathe.','Ruang untuk','bernafas.'],
+  [7.15,'Little moments.','Lasting memories.','Detik kecil.','Kenangan abadi.'],
+  [9.25,'More time','together.','Lebih masa','bersama.'],
+  [13.05,'Welcome home','to Aurum Hills.','Selamat pulang','ke Aurum Hills.'],
+  [16.45,'A place','to call home.','Di sinilah','rumah kita.']
+ ];
+ const custom=title.textContent!=='A day in your future home.'?title.textContent:'';
  const chapters=document.createElement('div');
  chapters.className='chapters';chapters.setAttribute('role','group');chapters.setAttribute('aria-label','Film chapters');
- const scenes=['First Light','Coming Home','Little Moments','Together','Golden Hours'];
- const caption=document.createElement('div');
- caption.className='sceneName';
- chapters.append(caption);
- let active=-1;
- const steps=scenes.map((name,j)=>{
+ let active=-1, pending=0;
+ const steps=cues.map(([start,first,last,msFirst,msLast],j)=>{
+  const label=first+' '+last;
+  ms[first]=msFirst;ms[last]=msLast;ms[label]=msFirst+' '+msLast;
   const b=document.createElement('button');
-  b.title=name;b.setAttribute('aria-label',name);
+  b.setAttribute('aria-label',label);
   b.onclick=()=>{
-   const seek=()=>{film.currentTime=(j+.16)*film.duration/scenes.length};
-   if(film.readyState)seek();else film.addEventListener('loadedmetadata',seek,{once:true});
+   pending=start;
+   if(film.readyState)seek();
+   else film.addEventListener('loadedmetadata',seek,{once:true});
    if(film.paused)play()
   };
   chapters.append(b);return b
  });
+ function seek(){film.currentTime=pending;progress()}
  card.append(chapters);
  function progress(){
-  const pos=film.duration?film.currentTime*steps.length/film.duration:0;
-  const next=Math.min(steps.length-1,Math.floor(pos));
+  const t=film.currentTime||0;
+  let next=0;
+  while(next+1<cues.length && t>=cues[next+1][0])next++;
   if(active!==next){
    active=next;
-   caption.innerHTML='<b>0'+(active+1)+'</b>'+scenes[active];
-   localizeTree(caption);
-   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
-    caption.animate?.([{opacity:.25,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:450})
+   const accent=document.createElement('i');
+   accent.textContent=cues[next][2];
+   if(!next&&custom)title.textContent=custom;
+   else title.replaceChildren(cues[next][1]+' ',accent);
+   localizeTree(title);
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    title.getAnimations?.().forEach(a=>a.cancel());
+    title.animate?.([{opacity:0,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:430,easing:'ease-out'})
+   }
   }
   steps.forEach((b,j)=>{
-   b.style.setProperty('--pct',Math.max(0,Math.min(1,pos-j))*100+'%');
+   const start=cues[j][0],end=cues[j+1]?.[0]||film.duration||20;
+   b.style.setProperty('--pct',Math.max(0,Math.min(1,(t-start)/(end-start)))*100+'%');
    b.setAttribute('aria-current',String(j===active))
   })
  }
- film.ontimeupdate=progress;progress();
+ film.ontimeupdate=film.onseeked=progress;progress();
  film.addEventListener('error',()=>chapters.hidden=true);
  function controls(){
   toggle.title=film.paused?'Play film':'Pause film';
@@ -3024,8 +3040,6 @@ a.tourExternal:after{content:'↗';font-size:18px}
 #arrival a.tourExternal:hover{color:var(--gold)}
 #arrival .chapters[hidden]{display:none}
 #arrival .chapters{display:flex;position:absolute;bottom:max(22px,4vh);left:var(--edge);width:min(46vw,540px);gap:9px;z-index:2}
-#arrival .sceneName{position:absolute;bottom:37px;left:0;pointer-events:none;white-space:nowrap;font:13px Detail,Arial;letter-spacing:.06em}
-#arrival .sceneName b{font:italic 22px Golden,Georgia;color:var(--gold);margin-right:16px}
 #arrival .chapters button{flex:1;position:relative;background:none;border-radius:0;padding:0;height:44px}
 #arrival .chapters button:after{content:'';position:absolute;left:0;top:50%;width:100%;height:2px;background:linear-gradient(to right,var(--gold) var(--pct,0%),#fff5 0)}
 #arrival .chapters button:is(:hover,:focus-visible):after{height:4px;background:var(--gold)}
@@ -3045,7 +3059,6 @@ a.tourExternal:after{content:'↗';font-size:18px}
 #arrival section>button,#arrival a.tourExternal{padding:0 12px;font-size:12px;gap:8px;height:48px;margin-right:14px}
 #arrival a.tourExternal{padding:0;margin:0}
 #arrival .chapters{width:calc(89% - 64px);bottom:max(34px,env(safe-area-inset-bottom));gap:6px}
-#arrival .sceneName{font-size:12px}
 #arrival .floating{bottom:10px}
 #arrival em{left:var(--edge);right:auto;bottom:24px}
 }
@@ -3054,7 +3067,6 @@ a.tourExternal:after{content:'↗';font-size:18px}
 #arrival #overview,#arrival .tools{top:8px}
 #arrival section p{font-size:10vh;margin:10px 0 14px}
 #arrival .chapters{bottom:20px;width:76vw}
-#arrival .sceneName{bottom:32px;font-size:11px}
 #arrival .chapters{bottom:2px;width:55vw}
 #arrival em{bottom:4px;left:auto}
 #arrival section>button,#arrival a.tourExternal{height:44px;min-height:44px}
@@ -3076,5 +3088,19 @@ a.tourExternal:after{content:'↗';font-size:18px}
  #arrival[open]{padding-bottom:76px}
  #arrival #overview{top:14px}
  #arrival section p{margin:7px 0 10px;font-size:10vh}
+}
+#arrival section p{font-size:min(6.6vw,10.8vh);line-height:1;height:2em}
+#arrival .chapters button:after{transition:background-color .2s}
+@media(max-width:750px){
+ #arrival section p{font-size:min(11.4vw,7.5vh)}
+ #arrival .chapters{width:89%;gap:0;bottom:12px}
+ #arrival .chapters button:after{left:3px;width:calc(100% - 6px)}
+ #arrival .floating{bottom:63px}
+ #arrival em{bottom:6px;left:var(--edge)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #arrival section p{font-size:min(6.5vw,10vh)}
+ #arrival .chapters{width:60vw;bottom:10px}
+ #arrival .floating{bottom:14px}
 }
 </style></body></html>
