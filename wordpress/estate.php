@@ -1,6 +1,15 @@
 <?php
 defined('ABSPATH') || exit;
-nocache_headers();
+header_remove('X-Powered-By');
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header("Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests");
+header('X-Frame-Options: SAMEORIGIN');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+$public = !is_user_logged_in() && !is_preview() && !is_customize_preview()
+    && !$_COOKIE && !$_GET && !headers_sent() && !preg_grep('/^Set-Cookie:/i',headers_list())
+    && in_array($_SERVER['REQUEST_METHOD'], ['GET','HEAD'], true);
+if (!$public) nocache_headers();
 $base = plugin_dir_url(__FILE__) . 'app/';
 $page = get_queried_object();
 $tagline = trim(wp_strip_all_tags($page->post_content, true));
@@ -16,7 +25,7 @@ $changes = [
         'card.querySelector("section p").textContent=' .
         wp_json_encode($tagline ?: 'A day in your future home.', JSON_HEX_TAG | JSON_HEX_AMP) . ';'
 ];
-foreach (['landscape'=>'aurum-film.054036c2e605.mp4','portrait'=>'aurum-portrait.e211dd020bf7.mp4',
+foreach (['landscape'=>'aurum-film.054036c2e605.mp4','portrait'=>'aurum-portrait.1825493ac518.mp4',
           'poster'=>'0.234cf5ec63c4.webp','a'=>'4.webp','b'=>'6.webp','c'=>'1.webp'] as $key=>$file) {
     $attachment = absint(get_option('aurum_' . $key));
     if (!$attachment) continue;
@@ -29,4 +38,17 @@ foreach (['landscape'=>'aurum-film.054036c2e605.mp4','portrait'=>'aurum-portrait
         $changes[$file] = $url;
     }
 }
-echo strtr($html, $changes);
+$body = strtr($html, $changes);
+if ($public) {
+    header_remove('Expires');
+    header('Cache-Control: public, max-age=0, s-maxage=60, must-revalidate');
+    header('Vary: Cookie', false);
+    header('X-LiteSpeed-Cache-Control: public,max-age=60');
+    $etag = 'W/"'.hash('sha256', $body).'"';
+    header('ETag: '.$etag);
+    if (trim($_SERVER['HTTP_IF_NONE_MATCH'] ?? '') === $etag) {
+        status_header(304);
+        exit;
+    }
+}
+echo $body;

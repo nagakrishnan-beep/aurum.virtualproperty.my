@@ -2,6 +2,9 @@
 // Hostinger PHP 8.1+. Never expose a read endpoint or put leads in the web root.
 declare(strict_types=1);
 ini_set('display_errors','0');
+header_remove('X-Powered-By');
+header('X-Content-Type-Options: nosniff');
+header("Content-Security-Policy: default-src 'none'; frame-ancestors 'none'");
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 function finish(int $code): never {
