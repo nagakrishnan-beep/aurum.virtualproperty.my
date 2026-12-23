@@ -3,7 +3,7 @@ const {JSDOM}=require('jsdom'),fs=require('fs'),assert=require('node:assert/stri
 const html=fs.readFileSync('index.html','utf8').replace(/<script async id="threeLib".*?<\/script>/,(_,i)=>'<script>'+fs.readFileSync(fs.readdirSync('.').find(f=>/^three.*\.js$/.test(f)),'utf8')+'</script>')
 .replace('new T.WebGLRenderer({canvas,context,antialias:true,alpha:true})','{domElement:canvas,shadowMap:{},setDrawingBufferSize(){},render(scene,camera){scene.updateMatrixWorld();camera.updateMatrixWorld()}}')
 .replace('planMaps[showing]??=new T.TextureLoader().load(assets[', 'planMaps[showing]??=((src)=>new T.Texture({src}))(assets[')
-.replace('engine={street:', 'window.qa={study,homeTargets,caps,cam,eye,cv,focusHome,get walk(){return walk},get target(){return target}};engine={street:');
+.replace('engine={pin,', 'window.qa={study,homeTargets,caps,cam,cv,focusHome,get target(){return target}};engine={pin,');
 async function run(width){
  const errors=[];
  const {window:w}=new JSDOM(html,{url:'https://example.org/#3d',runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){
@@ -27,13 +27,11 @@ async function run(width){
   change($('#filterHomes'),i);assert.equal(q.caps.count,[0,30,118,1][i]);
  }
  change($('#filterHomes'),0);
- change($('#perspective'),1);
- for(let i=0;i<3;i++){
-  change($('#explorer div+div select'),i);
-  $('#explorer div+div button').click();await wait(90);assert(q.walk.f>0);assert.equal(q.walk.lane,i+1);
-  assert(q.eye.position.toArray().every(Number.isFinite))
- }
- change($('#perspective'),0);
+ assert.equal($('#perspective').options.length,2);
+ assert(!$('#explorer input'));
+ change($('#perspective'),1);assert($('#sheet').textContent.includes('Aurelle'));
+ assert(!$('#sheet').textContent.includes('Street View'));
+ w.eval('menu(0)');
  await wait(100);
  const pointer=(type,id,x)=>q.cv['onpointer'+type]({type:'pointer'+type,pointerId:id,clientX:x,clientY:406,button:0});
  const initial=q.target.slice();
@@ -49,9 +47,8 @@ async function run(width){
  const point=h.bounds.max.clone().set(0,8,0).applyMatrix4(h.world).project(q.cam);
  q.focusHome({clientX:(point.x+1)*width/2,clientY:(1-point.y)*406});
  assert($('#sheet').textContent.includes('Avera'));
- w.eval('engine.street()');await wait(80);assert.equal(q.walk.lane,1);
- w.eval('menu(0)');assert.equal(q.walk,null);
- change($('#perspective'),2);assert($('#sheet').textContent.includes('Aurelle'));
+ assert(!$('#sheet').textContent.includes('Street View'));
+ w.eval('menu(0)');
  for(let type=0;type<3;type++){
   w.eval('home('+type+');engine.architecture('+type+')');await wait(180);
   assert(w.document.body.classList.contains('plot'));

@@ -16,7 +16,7 @@ $changes = [
         'card.querySelector("section p").textContent=' .
         wp_json_encode($tagline ?: 'A day in your future home.', JSON_HEX_TAG | JSON_HEX_AMP) . ';'
 ];
-foreach (['landscape'=>'aurum-film.58721852fb36.mp4','portrait'=>'aurum-portrait.e2e241c5a698.mp4',
+foreach (['landscape'=>'aurum-film.054036c2e605.mp4','portrait'=>'aurum-portrait.e211dd020bf7.mp4',
           'poster'=>'0.234cf5ec63c4.webp','a'=>'4.webp','b'=>'6.webp','c'=>'1.webp'] as $key=>$file) {
     $attachment = absint(get_option('aurum_' . $key));
     if (!$attachment) continue;
