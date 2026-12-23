@@ -2516,6 +2516,8 @@ for(const [el,key,colour] of [[perspective,'map','white'],[filter,'homes','#5740
 [perspective,filter,align,resetCamera,goDay].forEach((el,i)=>{
  explain(el,()=>['Switch viewing mode','Highlight a home type','Align with the masterplan','Reset the estate camera','Start the guided estate tour'][i])
 });
+explorer.firstElementChild.append(goDay);
+document.querySelector('aside').append(align,resetCamera);
 function avenueReset(){avenue.visible=true;[...cutBar.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===sectionMode))}
 // Type A: align the 111-unit plan bay with the paired facade's 7.925 m
 // module (party axis x=.125, outside x=8.05 in the exported typeA mesh).
@@ -3169,5 +3171,55 @@ a.tourExternal:after{content:'↗';font-size:18px}
  #arrival section>button{margin-right:10px;gap:4px;padding-inline:10px}
  #arrival section>button:after{margin-left:0}
  #arrival a.tourExternal{gap:4px;margin-right:0;min-height:48px}
+}
+/* Estate controls: destinations on the left, camera tools on the right. */
+body:not(.plot,.reading,.playing,.fallback) {--tools-top:max(16px,env(safe-area-inset-top));--tools-gap:18px}
+#explorer{top:var(--tools-top);left:var(--tools-gap)}
+#explorer>div,body:not(.plot,.reading,.playing,.fallback) aside{
+ display:flex;align-items:center;gap:2px;padding:4px;border-radius:18px;
+ background:#fffaf2f5;border:1px solid #73523a30;box-shadow:0 3px 12px #45230e0d,0 10px 25px #45230e08}
+#explorer #perspective,#explorer #filterHomes{height:44px;font:700 13px Detail,Arial,sans-serif;padding-right:6px;cursor:pointer}
+#explorer #perspective{width:166px}
+#explorer #filterHomes{width:132px}
+#explorer #dayGo{position:static;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;font:750 13px Detail,Arial,sans-serif;border:0;box-shadow:none;border-radius:13px;background:#eed3a2;color:#39271b}
+#explorer #dayGo svg{width:14px;height:14px;color:#764019}
+#explorer #dayGo:hover{background:#eac486}
+#explorer :is(button,select):focus-visible{outline:2px solid #ae5424;outline-offset:-2px}
+aside #bearing{display:grid;place-items:center;color:#985625}
+aside #bearing svg,aside #resetCamera svg{width:19px;height:19px}
+:is(.plot,.reading,.playing,.fallback) aside :is(#alignPlan,#resetCamera){display:none!important}
+body:not(.plot,.reading,.playing,.fallback) aside{position:fixed;right:var(--tools-gap);top:var(--tools-top);z-index:13}
+body:not(.plot,.reading,.playing,.fallback) aside button{height:44px;min-width:44px;width:44px;border:0;border-radius:12px;font-size:19px}
+body:not(.plot,.reading,.playing,.fallback) aside button:nth-child(2){order:-1}
+body:not(.plot,.reading,.playing,.fallback) aside button[aria-expanded]{order:3}
+body:not(.plot,.reading,.playing,.fallback)>.utilities{right:calc(var(--tools-gap) + 294px);top:calc(var(--tools-top) + 5px)}
+body:not(.plot,.reading,.playing,.fallback) #periods{top:calc(var(--tools-top) + 60px);right:var(--tools-gap)}
+@media(max-width:900px){
+ body:not(.plot,.reading,.playing,.fallback){--tools-gap:max(9px,env(safe-area-inset-left));--tools-top:max(9px,env(safe-area-inset-top))}
+ #explorer{left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 2 * var(--tools-gap)))}
+ #explorer>div{width:100%;max-width:none;display:grid;grid-template-columns:1.15fr 1fr auto}
+ html[lang] #explorer #perspective,html[lang] #explorer #filterHomes{width:100%;min-width:0;max-width:none;font-size:12px;padding-left:26px;background-size:15px;background-position:6px center;padding-right:0}
+ html[lang] #explorer #dayGo{font-size:12px;padding:0 10px;gap:5px}
+ body:not(.plot,.reading,.playing,.fallback) aside{top:calc(var(--tools-top) + 60px);left:calc(50% + 26px);right:auto;transform:translateX(-50%);gap:0;width:min(428px,calc(100% - 2 * var(--tools-gap) - 52px))}
+ body:not(.plot,.reading,.playing,.fallback) aside button{flex:1;min-width:0}
+ body:not(.plot,.reading,.playing,.fallback)>.utilities{left:max(var(--tools-gap),calc(50% - 240px));right:auto;top:calc(var(--tools-top) + 65px)}
+ body:not(.plot,.reading,.playing,.fallback) #periods{top:calc(var(--tools-top) + 118px);right:max(var(--tools-gap),calc(50% - 240px))}
+}
+@media(max-width:399px){
+ html[lang] #explorer #dayGo{font-size:0;gap:0;width:44px;padding:0}
+ html[lang] #explorer #dayGo svg{width:17px;height:17px}
+}
+@media(max-width:460px){html[lang=ms] #explorer #dayGo{font-size:0;gap:0;width:44px;padding:0}}
+@media(max-width:350px){html[lang] #explorer #perspective,html[lang] #explorer #filterHomes{padding-left:6px;background-image:none!important}}
+@media(min-width:370px) and (max-width:399px){
+ html[lang=en] #explorer #dayGo{width:68px;gap:4px}
+ html[lang=en] #explorer #dayGo:after{content:"Tour";font:750 12px Detail,Arial,sans-serif}
+}
+@media(min-width:370px) and (max-width:460px){
+ html[lang=ms] #explorer #dayGo{width:86px;gap:4px}
+ html[lang=ms] #explorer #dayGo:after{content:"Lawatan";font:750 12px Detail,Arial,sans-serif}
+}
+@media(max-width:480px){
+ html[lang] #explorer #filterHomes{padding-left:7px;background-image:none!important}
 }
 </style></body></html>
