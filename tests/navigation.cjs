@@ -27,9 +27,9 @@ async function run(width){
   change($('#filterHomes'),i);assert.equal(q.caps.count,[0,30,118,1][i]);
  }
  change($('#filterHomes'),0);
- assert.equal($('#perspective').options.length,2);
+ assert(!$('#perspective'));assert($('#explorer #dayGo'));
  assert(!$('#explorer input'));
- change($('#perspective'),1);assert($('#sheet').textContent.includes('Aurelle'));
+ $('#dock button[data-tab="2"]').click();assert($('#sheet').textContent.includes('Aurelle'));
  assert(!$('#sheet').textContent.includes('Street View'));
  w.eval('menu(0)');
  await wait(100);

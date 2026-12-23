@@ -113,7 +113,7 @@ aside button{width:46px;padding:0;display:grid;place-items:center}
 #explorer{position:fixed;left:14px;top:14px;z-index:13;display:grid;gap:6px;justify-items:start}
 #explorer>div{display:flex;align-items:center;padding:3px;background:#faf6ee;border-radius:16px;box-shadow:0 4px 20px #2c211c20}
 #explorer :is(select,button){background:transparent;color:#2c211c;border:none;border-radius:12px;font:600 13px Arial;height:42px;padding:0 10px;cursor:pointer}
-#explorer #perspective,#explorer button[aria-pressed=true]{background-color:#2c211c;color:white}
+#explorer button[aria-pressed=true]{background-color:#2c211c;color:white}
 #explorer #alignPlan,#explorer #resetCamera{min-width:40px}
 #explorer #bearing{display:inline-block;color:#976421;font-size:20px}
 #explorer input{width:108px;accent-color:#2c211c}
@@ -1562,14 +1562,13 @@ let press=null;
 const explorer=document.createElement('div');
 explorer.id='explorer';
 explorer.innerHTML=`<div>
-<div class="choice"><select id="perspective" aria-label="Viewing mode"><option value="Estate View">Estate View</option><option value="Residence View">Residence View</option></select></div>
 <div class="choice"><select aria-label="Highlight homes" id="filterHomes"><option value="">All homes</option><option value="A">Type A (Aurelle)</option><option value="B">Type B (Aurora)</option><option value="C">Bungalow (Avera)</option></select></div>
 <button title="Align to plan" aria-label="Compass · Align to plan" id="alignPlan"><b id="bearing">↑</b></button>
 <button title="Reset camera" aria-label="Reset camera" id="resetCamera" style="font-size:20px">↺</button></div>
 `;
 
 document.body.append(explorer);
-const [perspective,filter]=explorer.querySelectorAll('select');
+const filter=explorer.querySelector('#filterHomes');
 const [align,resetCamera]=explorer.querySelectorAll('button');
 const filterLabels=Array.from(filter.options,option=>option.textContent);
 
@@ -1589,14 +1588,9 @@ filter.onchange=()=>{
 function clearNavigation(){
  clearTimeout(tapTimer);priorTap=null;
 
- perspective.selectedIndex=0;filter.hidden=false;
+ filter.hidden=false;
  filter.value='';caps.visible=false
 }
-perspective.onchange=()=>{
- const residence=perspective.selectedIndex===1;
- perspective.selectedIndex=0;
- menu(residence?2:0)
-};
 resetCamera.onclick=()=>menu(0);
 align.onclick=()=>{spin=false;target[3]=current[3]-Math.atan2(Math.sin(current[3]),Math.cos(current[3]));buttons[2].classList.remove('on')};
 
@@ -2508,7 +2502,7 @@ Object.assign(dayPaths,{
 });
 align.firstChild.innerHTML=glyph('compass');
 resetCamera.innerHTML=glyph('view0');
-for(const [el,key,colour] of [[perspective,'map','white'],[filter,'homes','#574035']]){
+for(const [el,key,colour] of [[filter,'homes','#574035']]){
  const svg=glyph(key).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"').replaceAll('currentColor',colour);
  el.style.backgroundImage='url("data:image/svg+xml,'+encodeURIComponent(svg)+'")'
 }
@@ -2516,8 +2510,8 @@ for(const [el,key,colour] of [[perspective,'map','white'],[filter,'homes','#5740
  if(i)el.insertAdjacentHTML('afterbegin',glyph(['','map','park','homes'][i]));
  explain(el,()=>['Return to the arrival film','Return to the estate overview','Explore parks and amenities','Browse homes and floor plans'][i])
 });
-[perspective,filter,align,resetCamera,goDay].forEach((el,i)=>{
- explain(el,()=>['Switch viewing mode','Highlight a home type','Align with the masterplan','Reset the estate camera','Start the guided estate tour'][i])
+[filter,align,resetCamera,goDay].forEach((el,i)=>{
+ explain(el,()=>['Highlight a home type','Align with the masterplan','Reset the estate camera','Start the guided estate tour'][i])
 });
 explorer.firstElementChild.append(goDay);
 document.querySelector('aside').append(align,resetCamera);
@@ -3021,7 +3015,7 @@ body.playing>.utilities{display:none}
 @media(max-width:379px) and (orientation:portrait){
  #dayGo{font-size:0;width:44px;gap:0;justify-content:center}
  #dayGo svg{width:16px;height:16px}
- #explorer #perspective,#explorer select{max-width:32vw;font-size:11px;padding-right:0}
+ #explorer select{max-width:32vw;font-size:11px;padding-right:0}
  #dock button[data-tab="0"]{font-size:10px}
 }
 a.tourExternal{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:12px 20px;border-radius:30px;text-decoration:none;font:600 15px Arial}
@@ -3031,10 +3025,10 @@ a.tourExternal:after{content:'↗';font-size:18px}
 #arrival a.tourExternal:focus-visible{outline:3px solid #ffdc93;outline-offset:3px}
 #sheet a.tourExternal{display:flex;justify-content:space-between;background:#e6c994;color:#2c211c;margin:8px 0}
 #dock button svg,#explorer button svg{width:18px;height:18px;vertical-align:middle}
-#explorer select,#explorer #perspective{padding-left:30px;background-position:8px center;background-repeat:no-repeat;background-size:17px}
+#explorer select{padding-left:30px;background-position:8px center;background-repeat:no-repeat;background-size:17px}
 #explorer button[aria-pressed] svg{margin-right:4px;width:14px}
 #explorer button:hover,#explorer button:focus-visible{box-shadow:inset 0 0 0 2px #b96832}
-@media(max-width:390px){#explorer>div{max-width:calc(100vw - 18px)}#explorer input{width:clamp(46px,calc(100vw - 270px),90px)}#explorer select,#explorer #perspective{padding-left:23px;background-position:4px center;background-size:15px}#explorer button{white-space:nowrap}}
+@media(max-width:390px){#explorer>div{max-width:calc(100vw - 18px)}#explorer input{width:clamp(46px,calc(100vw - 270px),90px)}#explorer select{padding-left:23px;background-position:4px center;background-size:15px}#explorer button{white-space:nowrap}}
 #cameraHint{position:fixed;z-index:500;pointer-events:none;border-radius:8px;padding:8px 12px;background:#2c211c;color:white;font:600 12px Arial;box-shadow:0 4px 12px #0002}
 @media(max-width:650px){
  #angles button{flex-direction:column;gap:2px;padding:0 4px;font-size:10px;min-width:41px}
@@ -3044,7 +3038,7 @@ a.tourExternal:after{content:'↗';font-size:18px}
 }
 @media(max-width:350px){#cuts svg{display:none}#angles button{min-width:38px}}
 
-@media(max-width:379px){#explorer #perspective{width:35vw;max-width:35vw}html[lang=ms] #explorer #filterHomes{max-width:29vw}}
+@media(max-width:379px){html[lang=ms] #explorer #filterHomes{max-width:29vw}}
 :root{--espresso:#2c211c;--mocha:#574035;--champagne:#e6c994;--amber:#b96832;--ivory:#faf6ee;--taupe:#b9a798}
 #arrival h1,#arrival small{color:var(--champagne)}
 #arrival h1{text-shadow:0 2px 18px #21160e66}
@@ -3058,7 +3052,7 @@ a.tourExternal:after{content:'↗';font-size:18px}
 .landmark{background:#574035ed;color:var(--ivory);border:1px solid #e6c9944d}
 #angles,#explorer>div,aside{border:1px solid #b9a79866}
 #angles button,#explorer :is(select,button),aside button{color:var(--mocha)}
-#angles #openPlans,#explorer #perspective,#explorer button[aria-pressed=true]{background-color:var(--mocha);color:var(--ivory)}
+#angles #openPlans,#explorer button[aria-pressed=true]{background-color:var(--mocha);color:var(--ivory)}
 #cuts button[aria-pressed=true]{background:var(--champagne);color:var(--espresso)}
 @media(hover:hover){
  #dock button:not(.active):hover,#angles button:hover,aside button:hover,#arrival .tools button:hover,.landmark:hover{background:var(--mocha);color:var(--ivory);box-shadow:inset 0 -3px var(--amber)}
@@ -3181,8 +3175,8 @@ body:not(.plot,.reading,.playing,.fallback) {--tools-top:max(16px,env(safe-area-
 #explorer>div,body:not(.plot,.reading,.playing,.fallback) aside{
  display:flex;align-items:center;gap:2px;padding:4px;border-radius:18px;
  background:#fffaf2f5;border:1px solid #73523a30;box-shadow:0 3px 12px #45230e0d,0 10px 25px #45230e08}
-#explorer #perspective,#explorer #filterHomes{height:44px;font:700 13px Detail,Arial,sans-serif;padding-right:6px;cursor:pointer}
-#explorer #perspective{width:166px}
+#explorer #filterHomes{height:44px;font:700 13px Detail,Arial,sans-serif;padding-right:6px;cursor:pointer}
+
 #explorer #filterHomes{width:132px}
 #explorer #dayGo{position:static;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px;font:750 13px Detail,Arial,sans-serif;border:0;box-shadow:none;border-radius:13px;background:#eed3a2;color:#39271b}
 #explorer #dayGo svg{width:14px;height:14px;color:#764019}
@@ -3200,58 +3194,31 @@ body:not(.plot,.reading,.playing,.fallback) #periods{top:calc(var(--tools-top) +
 @media(max-width:900px){
  body:not(.plot,.reading,.playing,.fallback){--tools-gap:max(9px,env(safe-area-inset-left));--tools-top:max(9px,env(safe-area-inset-top))}
  #explorer{left:50%;transform:translateX(-50%);width:min(480px,calc(100% - 2 * var(--tools-gap)))}
- #explorer>div{width:100%;max-width:none;display:grid;grid-template-columns:1.15fr 1fr auto}
- html[lang] #explorer #perspective,html[lang] #explorer #filterHomes{width:100%;min-width:0;max-width:none;font-size:12px;padding-left:26px;background-size:15px;background-position:6px center;padding-right:0}
+ #explorer>div{width:100%;max-width:none;display:grid;grid-template-columns:minmax(0,1fr) auto}
+ html[lang] #explorer #filterHomes{width:100%;min-width:0;max-width:none;font-size:12px;padding-left:26px;background-size:15px;background-position:6px center;padding-right:0}
  html[lang] #explorer #dayGo{font-size:12px;padding:0 10px;gap:5px}
  body:not(.plot,.reading,.playing,.fallback) aside{top:calc(var(--tools-top) + 60px);left:calc(50% + 26px);right:auto;transform:translateX(-50%);gap:0;width:min(428px,calc(100% - 2 * var(--tools-gap) - 52px))}
  body:not(.plot,.reading,.playing,.fallback) aside button{flex:1;min-width:0}
  body:not(.plot,.reading,.playing,.fallback)>.utilities{left:max(var(--tools-gap),calc(50% - 240px));right:auto;top:calc(var(--tools-top) + 65px)}
  body:not(.plot,.reading,.playing,.fallback) #periods{top:calc(var(--tools-top) + 118px);right:max(var(--tools-gap),calc(50% - 240px))}
 }
-@media(max-width:399px){
- html[lang] #explorer #dayGo{font-size:0;gap:0;width:44px;padding:0}
- html[lang] #explorer #dayGo svg{width:17px;height:17px}
-}
-@media(max-width:460px){html[lang=ms] #explorer #dayGo{font-size:0;gap:0;width:44px;padding:0}}
-@media(max-width:350px){html[lang] #explorer #perspective,html[lang] #explorer #filterHomes{padding-left:6px;background-image:none!important}}
-@media(min-width:370px) and (max-width:399px){
- html[lang=en] #explorer #dayGo{width:68px;gap:4px}
- html[lang=en] #explorer #dayGo:after{content:"Tour";font:750 12px Detail,Arial,sans-serif}
-}
-@media(min-width:370px) and (max-width:460px){
- html[lang=ms] #explorer #dayGo{width:86px;gap:4px}
- html[lang=ms] #explorer #dayGo:after{content:"Lawatan";font:750 12px Detail,Arial,sans-serif}
-}
-@media(max-width:480px){
- html[lang] #explorer #filterHomes{padding-left:7px;background-image:none!important}
-}
 #explorer .choice{display:block;position:relative;min-width:0}
 #explorer .choice:has(select[hidden]){display:none}
 #explorer .choice:after{content:"";position:absolute;pointer-events:none;top:50%;right:16px;width:6px;height:6px;border:solid var(--mocha);border-width:0 1.6px 1.6px 0;transform:translateY(-70%) rotate(45deg)}
-#explorer .choice:first-child:after{border-color:var(--ivory)}
+
 html[lang] #explorer .choice select{appearance:none;-webkit-appearance:none;padding-right:34px}
 @media(min-width:901px){#explorer #filterHomes{width:184px}}
 @media(max-width:900px){
- #explorer>div{grid-template-columns:1fr 1.12fr auto}
  #explorer .choice:after{right:12px}
  html[lang] #explorer .choice select{padding-right:26px}
+ html[lang] #explorer #dayGo{width:auto;white-space:nowrap}
 }
-@media(max-width:475px){
- html[lang] #explorer .choice select{padding-left:10px;background-image:none!important}
-}
-@media(max-width:420px){
- html[lang] #explorer #dayGo{font-size:0;gap:0;width:44px;padding:0}
-}
-@media(min-width:370px) and (max-width:420px){
- html[lang=en] #explorer #dayGo{width:68px;gap:4px}
- html[lang=en] #explorer #dayGo:after{content:"Tour";font:750 12px Detail,Arial,sans-serif}
- html[lang=ms] #explorer #dayGo{width:82px;gap:4px}
-}
-@media(max-width:389px){
- html[lang] #explorer .choice select{font-size:11px;padding-left:7px;padding-right:23px}
+@media(max-width:355px){
+ html[lang] #explorer .choice select{padding-left:8px;background-image:none!important;font-size:11px}
+ html[lang] #explorer #dayGo{font-size:11px;padding:0 7px}
 }
 @media(forced-colors:active){
  #explorer .choice:after{display:none}
  html[lang] #explorer .choice select{appearance:auto;padding-right:4px}
 }
-@media(max-width:350px){#explorer>div{grid-template-columns:1fr 1.34fr auto}}</style></body></html>
+</style></body></html>
