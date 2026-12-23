@@ -53,7 +53,7 @@ async function run(width){
   w.eval('home('+type+');engine.architecture('+type+')');await wait(180);
   assert(w.document.body.classList.contains('plot'));
   const controls=$('#cuts').children;
-  assert.equal(controls.length,3);
+  assert.equal(controls.length,4);assert.equal(controls[3].id,'openPlans');
   for(const floor of [1,2]){
    controls[floor].click();
    assert.equal(controls[floor].getAttribute('aria-pressed'),'true');
