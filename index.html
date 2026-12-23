@@ -375,7 +375,7 @@ function tourButton(key,label='360° tour'){
  if(!/^https:\/\//i.test(tourURLs[key]||''))return '';
  const link=document.createElement('a');
  link.href=tourURLs[key];
- if(link.origin===location.origin && /^\/(index\.(php|html))?$/.test(link.pathname) && !link.search && !link.hash)return '';
+ if(key!=='main' && link.origin===location.origin && /^\/(index\.(php|html))?$/.test(link.pathname) && !link.search && !link.hash)return '';
  link.target='_blank';
  link.rel='noopener noreferrer';
  link.className='tourExternal';
@@ -3149,5 +3149,10 @@ a.tourExternal:after{content:'↗';font-size:18px}
 @media(max-height:500px) and (orientation:landscape){
  #arrival .chapters,#arrival .floating{bottom:16px}
  #arrival em{bottom:4px}
+}
+@media(max-width:390px){
+ #arrival section>button{margin-right:10px;gap:4px;padding-inline:10px}
+ #arrival section>button:after{margin-left:0}
+ #arrival a.tourExternal{gap:4px;margin-right:0;min-height:48px}
 }
 </style></body></html>
